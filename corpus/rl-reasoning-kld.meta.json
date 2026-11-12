@@ -1,0 +1,217 @@
+{
+  "version": "rl-reasoning-kld",
+  "created_utc": "2026-11-06T22:53:24+00:00",
+  "base": {
+    "path": "/mnt/Vsio/MERNIK/corpus/rl_reasoning_mini.raw",
+    "sha256": "82b2e153233eb79c2f9034763554758a644d1707422e85db7be84de400866fbe",
+    "rows": 343
+  },
+  "threejs": {
+    "path": "/mnt/Vsio/Downloads/train-00000.parquet",
+    "sha256": "aaf98fe253e72da5e416de6d1aedb8b054b1914b6ab99e3a35d3357c06f95720",
+    "rows": 1024
+  },
+  "selection": {
+    "removed_tag": "RL/music",
+    "trimmed_code": 24,
+    "scenes": 6,
+    "scene_min_total": 28000,
+    "scene_max_total": 60000,
+    "scene_rule": "deterministic sha256 order, one domain per pick, full reasoning and answer",
+    "trimmed_code_ids": [
+      {
+        "id": 2494,
+        "chars": 874
+      },
+      {
+        "id": 2375,
+        "chars": 1312
+      },
+      {
+        "id": 1017,
+        "chars": 1973
+      },
+      {
+        "id": 281,
+        "chars": 1868
+      },
+      {
+        "id": 2434,
+        "chars": 710
+      },
+      {
+        "id": 2294,
+        "chars": 1971
+      },
+      {
+        "id": 675,
+        "chars": 5748
+      },
+      {
+        "id": 1326,
+        "chars": 1620
+      },
+      {
+        "id": 253,
+        "chars": 3486
+      },
+      {
+        "id": 769,
+        "chars": 1236
+      },
+      {
+        "id": 422,
+        "chars": 3417
+      },
+      {
+        "id": 160,
+        "chars": 492
+      },
+      {
+        "id": 1401,
+        "chars": 2028
+      },
+      {
+        "id": 1229,
+        "chars": 2308
+      },
+      {
+        "id": 2666,
+        "chars": 3796
+      },
+      {
+        "id": 2352,
+        "chars": 2444
+      },
+      {
+        "id": 1186,
+        "chars": 692
+      },
+      {
+        "id": 1497,
+        "chars": 1386
+      },
+      {
+        "id": 617,
+        "chars": 1728
+      },
+      {
+        "id": 1738,
+        "chars": 1746
+      },
+      {
+        "id": 371,
+        "chars": 5919
+      },
+      {
+        "id": 1838,
+        "chars": 2103
+      },
+      {
+        "id": 2616,
+        "chars": 1874
+      },
+      {
+        "id": 2027,
+        "chars": 2690
+      }
+    ]
+  },
+  "counts": {
+    "RL/code": 75,
+    "RL/cyber": 6,
+    "RL/general": 99,
+    "RL/threejs": 6,
+    "RL/webdev": 91
+  },
+  "rows": 277,
+  "chars": 650065,
+  "estimated_chunks_1024": 158.7,
+  "added": [
+    {
+      "id": 5001,
+      "scene_id": "scene-000015",
+      "source_index": 13,
+      "title": "Ceramic disc capacitor on splayed leads",
+      "domain": "electronics_computers",
+      "level": 1,
+      "voxel": false,
+      "chars_prompt": 116,
+      "chars_reasoning": 19188,
+      "chars_answer": 15038,
+      "chars_total": 34566
+    },
+    {
+      "id": 5002,
+      "scene_id": "scene-000039",
+      "source_index": 37,
+      "title": "Brass Plumb Bob with Suspension Loop",
+      "domain": "scientific_instruments",
+      "level": 1,
+      "voxel": false,
+      "chars_prompt": 284,
+      "chars_reasoning": 31117,
+      "chars_answer": 19178,
+      "chars_total": 50803
+    },
+    {
+      "id": 5003,
+      "scene_id": "scene-000044",
+      "source_index": 42,
+      "title": "Ball of wool with trailing strand",
+      "domain": "textiles_crafts",
+      "level": 1,
+      "voxel": false,
+      "chars_prompt": 103,
+      "chars_reasoning": 29682,
+      "chars_answer": 25130,
+      "chars_total": 55139
+    },
+    {
+      "id": 5004,
+      "scene_id": "scene-000171",
+      "source_index": 157,
+      "title": "Circular Medallion with Rosette",
+      "domain": "classical_architecture",
+      "level": 2,
+      "voxel": false,
+      "chars_prompt": 108,
+      "chars_reasoning": 25583,
+      "chars_answer": 16758,
+      "chars_total": 42673
+    },
+    {
+      "id": 5005,
+      "scene_id": "scene-000284",
+      "source_index": 258,
+      "title": "Christian Altar with Reredos and Six Candlesticks",
+      "domain": "religious_architecture",
+      "level": 3,
+      "voxel": false,
+      "chars_prompt": 324,
+      "chars_reasoning": 26278,
+      "chars_answer": 31298,
+      "chars_total": 58124
+    },
+    {
+      "id": 5006,
+      "scene_id": "scene-000971",
+      "source_index": 871,
+      "title": "Rows of molded adobe bricks drying on the ground",
+      "domain": "vernacular_homes",
+      "level": 1,
+      "voxel": false,
+      "chars_prompt": 422,
+      "chars_reasoning": 31104,
+      "chars_answer": 21407,
+      "chars_total": 53157
+    }
+  ],
+  "result": {
+    "path": "/mnt/Vsio/MERNIK/corpus/rl-reasoning-kld.raw",
+    "sha256": "633b7d524de3a2232406ccb1c8633e92ecc4e258bdc533a63ba528d4b7b6529b"
+  },
+  "actual_chunks_1024": 188,
+  "actual_n_ctx": 1024,
+  "actual_chunks_source": "llama-perplexity log, 2026-11-07"
+}

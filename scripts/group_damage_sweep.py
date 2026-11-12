@@ -36,7 +36,7 @@ WIKI = os.environ.get("WIKITEXT_DATA", "/mnt/Vsio/wikitext-2-raw/wiki.test.raw")
 
 def run_ppl(model_path: str, ctx: int = 1024, n: int = 64,
             wiki: str | None = None, kld_base: str | None = None,
-            timeout: int = 1200, ngl: int = 99,
+            timeout: int = 1200, ngl: int = 99, ncmoe: int = 0,
             do_plain: bool = True):
     """Returns (ppl, kld|None, extra dict).
 
@@ -58,6 +58,8 @@ def run_ppl(model_path: str, ctx: int = 1024, n: int = 64,
            "--load-mode", "mmap",
            "-c", str(ctx), "-n", str(n), "-b",
            os.environ.get("LLAMA_PPL_BATCH", "512"), "--seed", "7"]
+    if ncmoe > 0:
+        cmd += ["--n-cpu-moe", str(ncmoe)]
     thr = os.environ.get("LLAMA_THREADS")  # forge has 8 logical CPUs, the
     if thr:                                # default is half — KLD softmax
         cmd += ["-t", str(thr)]            # and ubatch prep are CPU-side
@@ -129,6 +131,9 @@ def main():
     ap.add_argument("--ngl", type=int, default=99,
                     help="GPU layers for PPL (big BF16 on small VRAM: "
                          "lower until context fits, e.g. 24-32 on 8GB)")
+    ap.add_argument("--ncmoe", type=int, default=0,
+                    help="--n-cpu-moe for PPL: keep attention on GPU, "
+                         "offload N MoE layers to CPU (big models on 8GB)")
     ap.add_argument("--units", default=None,
                     help="comma-separated unit tags to measure (subset mode "
                          "for the active loop); default: all unfinished")
@@ -165,14 +170,19 @@ def main():
 
     # pool = everything the queue would fight over (no MTP here by construction
     # on dense models; keep pins as fixed like production)
-    from constants import get_tensor_type, EMBD_PIN_TYPES, ROUTER_PIN_TYPES
+    from constants import (get_tensor_type, EMBD_PIN_TYPES, ROUTER_PIN_TYPES,
+                           is_mtp_tensor)
     pool = set(ne_map.keys())
     for pin in (EMBD_PIN_TYPES, ROUTER_PIN_TYPES):
         pool = {n for n in pool
                 if imp_table.get(n, {}).get("type", get_tensor_type(n)) not in pin}
     pool = {n for n in pool if "norm" not in n}
+    mtp_n = model.get("features", {}).get("n_layers", 32)
+    pool = {n for n in pool if not is_mtp_tensor(n, mtp_n)}
 
-    os.makedirs(os.path.join(REPO_ROOT, "models"), exist_ok=True)
+    sweep_tmp = os.environ.get("SWEEP_TMP_DIR",
+                               os.path.join(REPO_ROOT, "models"))
+    os.makedirs(sweep_tmp, exist_ok=True)
     if args.per_tensor:
         units = [[n] for n in sorted(pool)]  # v2: finer labels, no sharing
     else:
@@ -288,12 +298,12 @@ def main():
 
     build_file = build_file_inner
 
-    tmp = os.path.join(REPO_ROOT, "models", ".sweep_tmp.gguf")
+    tmp = os.path.join(sweep_tmp, ".sweep_tmp.gguf")
     # crash orphans: stale .sweep_* buffers from killed runs (else disk death)
-    for fn in os.listdir(os.path.join(REPO_ROOT, "models")):
+    for fn in os.listdir(sweep_tmp):
         if fn.startswith(".sweep_") and fn.endswith(".gguf"):
             try:
-                os.remove(os.path.join(REPO_ROOT, "models", fn))
+                os.remove(os.path.join(sweep_tmp, fn))
                 print(f"orphan removed: {fn}", flush=True)
             except OSError:
                 pass
@@ -304,6 +314,7 @@ def main():
         base_ppl, base_kld, base_extra = run_ppl(tmp, args.ppl_ctx, args.ppl_n,
                                       args.wiki_file, kb,
                                       timeout=args.timeout, ngl=args.ngl,
+                                      ncmoe=args.ncmoe,
                                       do_plain=not kld_only)
         rec = {"unit": "BASELINE",
                "ppl": None if kld_only else base_ppl}
@@ -353,7 +364,7 @@ def main():
         if idx < 0 or idx >= len(todo) or idx in submitted:
             return
         tag, unit = todo[idx]
-        buf = os.path.join(REPO_ROOT, "models",
+        buf = os.path.join(sweep_tmp,
                             f".sweep_{idx}_{safe(tag, idx)}.gguf")
         prev = submitted[idx - 1][3] if idx - 1 in submitted else None
         if prev is None:
@@ -397,7 +408,8 @@ def main():
                 try:
                     p, k, extra = run_ppl(buf, args.ppl_ctx, args.ppl_n,
                                     args.wiki_file, kb, timeout=args.timeout,
-                                    ngl=args.ngl, do_plain=not kld_only)
+                                    ngl=args.ngl, ncmoe=args.ncmoe,
+                                    do_plain=not kld_only)
                 except Exception as e:
                     print(f"[{idx + 1}/{n_total}] {tag} PPL failed "
                           f"({type(e).__name__}: {str(e)[:100]}), skipped",

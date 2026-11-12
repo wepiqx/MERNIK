@@ -57,7 +57,7 @@ CLASS_MAX_TIER = {
     "ffn_down": "Q8_0",
     "norms": "F16",
     "ssm_params": "F16",
-    "mtp": "Q8_0",
+    "mtp": "F16",
     "embd": "Q8_0",
 }
 
@@ -70,7 +70,7 @@ ALLOW_LOWER_FLOOR = "IQ2_XXS"  # first fallback when the Q4_K floor does not fit
 EXTREME_FLOOR = "IQ1_S"        # last resort for budgets below the IQ2 floor
 
 # Tier for MTP head deployment
-MTP_DEPLOY_TIER = "Q8_0"
+MTP_DEPLOY_TIER = "F16"
 
 # Sub-4-bit toxicity: tensors sitting below 4.0 real bpw poison PPL far worse
 # than the theoretical MSE suggests (verified empirically). Their effective
