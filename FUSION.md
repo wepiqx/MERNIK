@@ -131,6 +131,45 @@ formats with channel-aligned groups (GPTQ/AWQ-style). Our quants can't
 exploit it. smooth_probe.py/smooth_quant.py parked; the `_scale()` lesson
 (normalize before comparing) survives them.
 
+**Update 2026-11-11 — v1 fold bug found; KLD still rejects smoothing.**
+The v1 ffn_down compensation scaled BOTH ffn_gate and ffn_up output rows
+by 1/s. That changes SiLU's input: silu(g/s)*(u/s) != h/s. Scaling only
+ffn_up gives silu(g)*(u/s) = h/s exactly. The old smooth_probe measured
+W' vs Q(W'), ignoring the inverse x/s, so it flattered smoothing; the new
+`smooth_e2e_probe.py` measures the actual block output y=Wx vs
+Q(W')(x/s).
+
+The exact fold does improve the small reasoning corpus canary: Spark 1.7B
+Q4_K_M, alpha=0.2, 128 chunks: PPL **25.3447 -> 24.8024** (-2.1%; paired
+per-chunk -1.95%, t=-19.3, 117/128 better). But the wiki KLD verdict, vs
+the F16 reference (302 chunks, ctx 1024), reverses it: baseline mean KLD
+**0.409913**, alpha=0.2 **0.460183 (+12.3%)**, alpha=0.1 **0.473337
+(+15.5%)**; all 302 chunks worse at both alphas. Alpha=0.1 is the clearest
+canary lie: wiki PPL 62.08 -> 49.09 (-20.9%, 302/302 chunks better) while
+KLD is worse on 302/302 chunks. The exact fold is necessary but not
+sufficient; K-quant flat blocks still lose. Smoothing remains parked for
+our formats.
+
+**Update 2026-11-12 — smoothing on top of MERNIK+Gnom: PPL knob, not a free win.**
+Built Spark 1.7B MERNIK+Gnom at the stock Q4_K_M size (1056 MiB; 1,112,488,000 B
+vs 1,107,457,856 B). Wiki 302 chunks, F16 ref:
+
+| arm | PPL | mean KLD | median KLD | max KLD | same-top |
+|:---|---:|---:|---:|---:|---:|
+| stock Q4_K_M | 62.08 | 0.409913 | 0.252067 | 13.568 | 70.60% |
+| MERNIK+Gnom 1056 | 65.29 | **0.266588** | **0.150556** | **12.032** | **75.996%** |
+| + Smooth alpha=0.05 | 50.13 | 0.410661 | 0.237774 | 15.671 | 70.640% |
+| + Smooth alpha=0.10 | **42.70** | 0.430432 | 0.250042 | 14.781 | 69.957% |
+| + Smooth alpha=0.20 | 57.19 | 0.331247 | 0.189242 | 14.667 | 73.059% |
+
+MERNIK+Gnom beats stock Q4_K_M on every KLD column (mean -35%, median -40%,
+max -11%) while losing PPL (+5.2%) — the canary disagrees again. Smoothing
+on top is a trade-off curve, not a free win: alpha=0.05 ties stock KLD
+(+0.2%) while PPL drops -19%; alpha=0.10 is worse than stock KLD (+5.0%)
+while PPL drops -31%; alpha=0.20 is the best KLD compromise (-19% vs stock,
++27% vs unsmoothed MERNIK) with PPL -7.9%. Lower alpha buys PPL by giving
+back fidelity. KLD remains the verdict column.
+
 ## RSQ positional heuristics: don't transfer (2026-09-19)
 
 RSQ's First-N / First&Last-N (positional token importance) ported via

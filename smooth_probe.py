@@ -10,6 +10,9 @@ v1 probe (CPU only, no GPU, no quant binary): fake-Q4 SSIM damage of W vs
 smoothed W'. Necessary (not sufficient) condition — real duel decides.
 Sweep --alpha 0.25/0.5/0.75.
 
+NOTE: this measures W' vs Q(W'), not the folded block output. Use
+smooth_e2e_probe.py for the end-to-end check; this probe flatters smoothing.
+
 Usage:
   python smooth_probe.py --model Spark-1.7B-F16.gguf \\
       --imatrix Spark-1.7B-imatrix.gguf [--alpha 0.5]

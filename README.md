@@ -37,6 +37,32 @@ water-fill allocator).
 
 ## 0. TL;DR — what the last weeks produced
 
+### Last session (2026-11-12): smoothing v2 — exact fold, parked not dead
+
+Smoothing v1 was filed dead because the probe measured the wrong object. The
+exact fold reopened it: only `ffn_up` is scaled by `1/s`, and the activation is
+inverse-scaled (`x/s`) before the block. The end-to-end probe now measures
+`Wx` against `Q(W') (x/s)`; the old probe compared `W'` to `Q(W')` and missed
+the activation drift.
+
+On Spark-X2.5-1.7B, wiki 302 chunks, F16 ref:
+
+| arm | PPL | mean KLD | median KLD | max KLD | same-top |
+|:---|---:|---:|---:|---:|---:|
+| stock Q4_K_M | 62.08 | 0.409913 | 0.252067 | 13.568 | 70.60% |
+| MERNIK+Gnom 1056 | 65.29 | **0.266588** | **0.150556** | **12.032** | **75.996%** |
+| + Smooth α=0.05 | 50.13 | 0.410661 | 0.237774 | 15.671 | 70.640% |
+| + Smooth α=0.10 | **42.70** | 0.430432 | 0.250042 | 14.781 | 69.957% |
+| + Smooth α=0.20 | 57.19 | 0.331247 | 0.189242 | 14.667 | 73.059% |
+
+Stock Q4_K_M still rejects smoothing: α=0.1/0.2 lose KLD in 302/302 chunks.
+MERNIK+Gnom is the interesting case — a real trade-off curve, not a dead end.
+α=0.05 ties stock KLD (+0.2%) while PPL drops −19%; α=0.10 is worse than stock
+KLD (+5.0%) while PPL drops −31%; α=0.20 is the only smoothed arm that keeps a
+KLD win over stock (−19.2%) with PPL −7.9%. No free lunch, but not dead:
+**parked, not dead**, with the exact fold and the numbers on file. Details:
+§8 and `FUSION.md`.
+
 ### Gnom v5 + water-fill (2026-10-31): the retrained ranker is measured on a real model — **best mean/median KLD on the shelf at both Ling rungs**; greedy NETPURE still owns the tail
 
 The 5-fold within-family Gnom (v5, mean OOF **+0.527**;
@@ -451,8 +477,12 @@ the collapse threshold.
    tag). A claim without all three is a story, not a measurement.
 6. **One table per subject.** The same numbers must not appear in two sections — link
    instead. Family tables live on their own cards for exactly this reason.
-7. **Dead results stay filed**, with the number that killed them — that is how we avoid
-   re-testing them.
+7. **Dead results stay filed; parked results get a precise retest.** A result is dead
+   only when the mechanism is understood and the retest is closed. Smoothing v1 was
+   filed dead on the old probe; the exact fold reopened it. Smoothing v2 is **parked,
+   not dead**: stock Q4_K_M still loses KLD, but MERNIK+Gnom gives a real PPL/fidelity
+   curve (α=0.20 keeps a KLD win over stock; α=0.05/0.10 buy PPL by giving it back).
+   Keep the number, the date, and the door open — see §0 last session and §8.
 8. **A censored unit is never imputed.** TERMINAL records (`damage: null`,
    `retryable: false`) are visible and excluded by construction, not filled in.
 9. **Cross-family verdicts are void** — different models, different rulers.
@@ -981,6 +1011,11 @@ notebooks, not required reading: each records one line of experiments, including
 the scars and dead ends. This README is the active documentation; `LEGACY.md` is
 the only one needed to reproduce archived flags.
 
+**Smoothing v2 (2026-11-12)** is filed as **parked, not dead** — the exact fold
+changed the mechanism, stock Q4_K_M still rejects it, and MERNIK+Gnom exposes a
+real PPL/fidelity curve. The table and verdict live in §0; the probe history and
+the old double-scaling bug live in `FUSION.md`.
+
 | file | what it is |
 |:---|:---|
 | `DIARY.md` | chronological session journal (2026-09-22 → 27), the context-restore file |
@@ -1104,6 +1139,8 @@ Special cases are derived from the same metadata:
 - 📊 [MERNIK-Fracture](https://huggingface.co/datasets/wepiqx/MERNIK-Fracture) — **the labels**:
   KLD-only, 5-column, reasoning-corpus damage (the origin of L2/L3)
 - 📊 [MERNIK-rlmini-kld](https://huggingface.co/datasets/wepiqx/MERNIK-rlmini-kld) — early KLD labels
+- 🧠 [MERNIK-gnom](https://huggingface.co/wepiqx/MERNIK-gnom) — Gnom ranker code and artifacts
+  live in their own HF repo, not in this tree
 - 📊 [MERNIK-gnom-labels](https://huggingface.co/datasets/wepiqx/MERNIK-gnom-labels) — legacy PPL-era
   labels (retired prototype)
 

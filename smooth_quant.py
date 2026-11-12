@@ -4,13 +4,20 @@
 Per-input-channel scales s = rms_act^a / rms_w^(1-a) (geometric-mean
 normalized), migrated offline:
   - linear input side:  W' = W * s          (exact)
-  - compensation:       preceding RMSNorm g' = g / s, or paired-linear
-                        output rows /s through SiLU (standard approx).
-FFN-down input (post-SiLU, no norm) folds into up/gate output rows.
+  - compensation:       preceding RMSNorm g' = g / s, or ffn_down folded
+                        into ffn_up output rows only: silu(g)*(u/s)=h/s.
+                        Scaling gate too changes SiLU's input (v1 bug).
 Attention Q/K outputs untouched (RoPE/softmax don't commute).
 
 v1 scope: ffn_gate/up/down, attn_output, attn_qkv (input side only).
 Verify numerically (block-output drift), then real quant duel.
+
+Verdict 2026-11-12: the exact ffn_up-only fold fixes the v1 math, but this
+is a PPL knob, not a free win. On stock Spark 1.7B Q4_K_M the wiki KLD vs
+F16 is worse at alpha 0.1/0.2 (all 302 chunks). On MERNIK+Gnom 1056,
+alpha 0.2 improves PPL -12.4% but gives back +27% KLD vs unsmoothed;
+alpha 0.05/0.1 buy more PPL but fall to stock KLD or worse. Do not deploy
+without a KLD pass.
 
 Usage:
   python smooth_quant.py --model M-F16.gguf --imatrix M.imatrix.gguf \\
@@ -116,6 +123,8 @@ def main():
         if ".weight" not in name or name not in im_raw:
             continue
         W = get(name)
+        if W.ndim != 2:
+            continue
         e = im_raw[name]
         if e.shape[0] < W.shape[-1]:
             continue
@@ -128,10 +137,8 @@ def main():
         plan[name] = s
         # compensation target
         if b.startswith("ffn_down"):
-            folds[name] = [n for n in
-                           (f"blk.{layer_of(name)}.ffn_gate.weight",
-                            f"blk.{layer_of(name)}.ffn_up.weight")
-                           if n in T]
+            up = f"blk.{layer_of(name)}.ffn_up.weight"
+            folds[name] = [up] if up in T else []
         else:
             nn = preceding_norm(name, T)
             folds[name] = [nn] if nn else []
