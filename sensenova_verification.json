@@ -1,0 +1,48 @@
+{
+  "file": "SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf",
+  "bytes": 5568302304,
+  "sha256": "61b848f838a12cd5f1d9e89bd76857535ee809340d8dce0d72e3f30bce2da46a",
+  "architecture": "sensenova_loop",
+  "tensors": 538,
+  "types": {
+    "Q5_K": 7,
+    "F32": 328,
+    "Q4_K": 198,
+    "Q6_K": 4,
+    "Q8_0": 1
+  },
+  "ssm_alpha_beta": {
+    "count": 48,
+    "all_f32": true,
+    "types": {
+      "F32": 48
+    },
+    "layers": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      52,
+      53,
+      54
+    ]
+  },
+  "small_2d_non_f32_under_8mib": []
+}
