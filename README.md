@@ -1,8 +1,8 @@
 # MERNIK v1.0
 
-**MERNIK** ("the one who measures") is a measure-first, imatrix-driven GGUF quantization protocol. It inspects tensor metadata + llama.cpp importance data, allocates per-tensor precision under `--size`, checks intended vs actual llama.cpp output, and emits or executes `llama-quantize`. Allocation can use imatrix, learned Gnom damage, protected pins, `--pin-small`, bottom-up or `--top-down`; hard F32/F16 pins, embeddings, routers, MTP, SSM/mHC and architecture-specific tensors are preserved according to llama.cpp.
+A measure-first, `imatrix`-driven GGUF quantization and model-engineering engine built on top of [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
-MERNIK does not implement a new inference or quantization engine. It builds on [llama.cpp](https://github.com/ggml-org/llama.cpp); any model that llama.cpp can load can be quantized, with no architecture whitelist in MERNIK.
+Rather than reinventing the core runtime, it builds directly on `llama.cpp`. Any model that `llama.cpp` can load is supported out of the box with no architecture whitelist. Under the hood, tensor metadata + `llama.cpp` importance data are used to allocate per-tensor precision under `--size`, with bottom-up or `--top-down`, learned `Gnom` damage, protected pins, `--pin-small`, layer fusion/merging, smoothing experiments, dry-run preflight verification, and intended-vs-actual `llama-quantize` checks.
 
 ## Quick start
 
@@ -42,14 +42,21 @@ python main.py \
 
 Choose a `--netpred` table trained for the same family; shipped `gnom/models/*.json` tables are per-model-group predictions, not raw model weights.
 
-## What MERNIK changes
+## Features
 
-- Allocates per-tensor tiers: `IQ1_S`, `IQ2_*`, `IQ3_*`, `Q3_K`, `IQ4_*`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `F16`, plus unavoidable `F32` pins.
+- Per-tensor tiers: `IQ1_S`, `IQ2_*`, `IQ3_*`, `Q3_K`, `IQ4_*`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `F16`, plus unavoidable `F32` pins.
 - Starts from a Q4_K-class floor, spends remaining bytes on measured or modeled damage, protects small control tensors (`--pin-small`, default **5 MiB** F16 payload threshold), and accounts for tied groups, MoE padding, embeddings, output, routers, MTP, F32/F16, and SSM/mHC pins.
-- Supports bottom-up greedy allocation and `--top-down` F16 blending.
-- Uses imatrix importance; multiple `--imatrix` files are checked for consistency but llama.cpp receives only the first unless you merge upstream.
-- Runs llama.cpp dry-run preflight to compare intended vs actual tensor types and real size.
-- Optional verification: `--verify gpqa|he|all`; verify-only can score an existing `--output`.
+- Bottom-up greedy allocation + `--top-down` F16 blending; imatrix scoring; `Gnom`; `SMSE`; `SMAPE`; `MSE`.
+- [Layer-interleaved fusion + model soup](FUSION.md); [MTP head grafting](MTP.md); [SAGA](SAGA.md); [RINIQ](RINIQ-NEXT.md); [MiMo](MIMO.md); [Ornith](ORNITH.md); [Sensenova](SENSENOVA_LOOP.md).
+- [Smoothing v1](smooth_quant.py) + [Smoothing v2 experiments](FUSION.md); **parked, not default; verify KLD before deployment**.
+- Real llama.cpp dry-run; intended vs actual tensor types + real size; optional `--verify gpqa|he|all`, verify-only.
+- Multiple `--imatrix` consistency checks; llama.cpp receives only the first unless merged upstream.
+
+## Why not flat Q4_K_M / Q8_0?
+
+Flat `Q4_K_M` uses a generic tensor-type mixture; it does not measure which individual tensors are fragile for your checkpoint + calibration. `Q8_0` costs more bytes for stronger precision. The point here is **fidelity per byte at a chosen size**: spend flexible budget on measured/model-predicted damage, protect cheap-but-critical tensors, retain source-required pins, and verify actual output. Wins are model/family + metric dependent, not a blanket claim that every quantization beats every baseline.
+
+Published checkpoints + per-family cards + measured results live in Hugging Face [`wepiqx`](https://huggingface.co/wepiqx); see [research notes](docs/research-notes.md) only for reproducible lab detail.
 
 ## Documentation
 
