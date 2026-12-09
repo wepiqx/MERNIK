@@ -1,4 +1,4 @@
-# MERNIK v1.0
+# MERNIK
 
 A measure-first, `imatrix`-driven GGUF quantization and model-engineering engine built on top of [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
