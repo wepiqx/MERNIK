@@ -52,9 +52,9 @@ Choose a `--netpred` table trained for the same family; shipped `gnom/models/*.j
 - Real llama.cpp dry-run; intended vs actual tensor types + real size; optional `--verify gpqa|he|all`, verify-only.
 - Multiple `--imatrix` consistency checks; llama.cpp receives only the first unless merged upstream.
 
-## Why not flat Q4_K_M / Q8_0?
+## Why not standard llama quants?
 
-Flat `Q4_K_M` uses a generic tensor-type mixture; it does not measure which individual tensors are fragile for your checkpoint + calibration. `Q8_0` costs more bytes for stronger precision. The point here is **fidelity per byte at a chosen size**: spend flexible budget on measured/model-predicted damage, protect cheap-but-critical tensors, retain source-required pins, and verify actual output. Wins are model/family + metric dependent, not a blanket claim that every quantization beats every baseline.
+Standard `llama.cpp` quants such as `Q4_K_M`, `Q5_K_M`, `Q8_0`, etc. use built-in tensor-type mixtures, not per-tensor damage measured for your checkpoint + calibration. The engine tries to squeeze **maximum intelligence + fidelity to the original BF16 model from the requested `--size`**: spend flexible bytes where they preserve output + capability best, protect cheap-but-critical tensors, retain required pins, and verify actual output. It does not promise every model wins every baseline on every metric; results are model/family + metric dependent.
 
 Published checkpoints + per-family cards + measured results live in Hugging Face [`wepiqx`](https://huggingface.co/wepiqx); see [research notes](docs/research-notes.md) only for reproducible lab detail.
 
@@ -99,8 +99,6 @@ Model quantizations and calibration datasets live under [`wepiqx`](https://huggi
 - [MERNIK-Fracture](https://huggingface.co/datasets/wepiqx/MERNIK-Fracture)
 - [MERNIK-gnom-labels](https://huggingface.co/datasets/wepiqx/MERNIK-gnom-labels)
 - [MERNIK-rlmini-kld](https://huggingface.co/datasets/wepiqx/MERNIK-rlmini-kld)
-
-Code canonical repository: [`wepiqx/MERNIK`](https://github.com/wepiqx/MERNIK).
 
 ## License
 
