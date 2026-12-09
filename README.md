@@ -1,8 +1,8 @@
-# MERNIK
+# MERNIK v1.0
 
-**MERNIK** ("the one who measures") is a measure-first GGUF quantization protocol. It inspects every tensor in a source model, reads llama.cpp importance data, spends a size budget on per-tensor precision, checks what llama.cpp will actually write, and emits or executes a `llama-quantize` command.
+**MERNIK** ("the one who measures") is a measure-first, imatrix-driven GGUF quantization protocol. It inspects tensor metadata + llama.cpp importance data, allocates per-tensor precision under `--size`, checks intended vs actual llama.cpp output, and emits or executes `llama-quantize`. Allocation can use imatrix, learned Gnom damage, protected pins, `--pin-small`, bottom-up or `--top-down`; hard F32/F16 pins, embeddings, routers, MTP, SSM/mHC and architecture-specific tensors are preserved according to llama.cpp.
 
-MERNIK does not implement a new inference engine. It builds on [llama.cpp](https://github.com/ggml-org/llama.cpp); any model that llama.cpp can load can be quantized, with no architecture whitelist in MERNIK.
+MERNIK does not implement a new inference or quantization engine. It builds on [llama.cpp](https://github.com/ggml-org/llama.cpp); any model that llama.cpp can load can be quantized, with no architecture whitelist in MERNIK.
 
 ## Quick start
 
