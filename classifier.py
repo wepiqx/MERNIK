@@ -655,6 +655,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
                              free_pins: bool = False,
                              uopt: Dict[str, Any] | None = None,
                              legacy_1d: bool = False,
+                             pin_small: float = 0.0,
                              low_floor: str | None = None) -> Tuple[dict, dict]:
     """Top-down classification: start at F16, downgrade to fit."""
     if target_size_mib <= 0:
@@ -697,9 +698,6 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
         n for n in rest
         if importance_table.get(n, {}).get("type", get_tensor_type(n)) in EMBD_PIN_TYPES
     } if not free_pins else set()
-    # No pinning here: every other 2D tensor starts at F16 and fights for
-    # budget — except MoE routers (F16) and 1D tensors (F32, physically:
-    # llama.cpp does not quantize 1D, verified via --dry-run).
     flex_names = rest - embd_names
     router_names = {
         n for n in flex_names
@@ -708,6 +706,13 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
     flex_names -= router_names
     one_d_names = {n for n in flex_names if f32_map.get(n, False)}
     flex_names -= one_d_names
+    small_names = set()
+    if pin_small > 0 and not free_pins:
+        small_names = {
+            n for n in flex_names
+            if ne_map.get(n, 0) * 2.0 / (1024 * 1024) < pin_small
+        }
+        flex_names -= small_names
     tensor_importance = {}
     for name in flex_names:
         tensor_importance[name] = importance_table.get(name, {}).get("importance_mean", 0.0)
@@ -719,6 +724,8 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
         assignments[n] = "F16"
     for n in one_d_names:
         assignments[n] = "F32"
+    for n in small_names:
+        assignments[n] = "F16"
     for n in flex_names:
         assignments[n] = "F16"
 
@@ -742,6 +749,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
         + sum(_size_mib(EMBD_DEPLOY_TIER, ne_map.get(n, 0), f32_map.get(n, False)) for n in embd_names)
         + sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in router_names)
         + sum(_size_mib("F32", ne_map.get(n, 0), True) for n in one_d_names)
+        + sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in small_names)
     )
     effective_target = target_size_mib - fixed_cost
     current_size = sum(_size_mib("F16", ne_map.get(n, 0)) for n in flex_names)
@@ -765,7 +773,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
             return optimal_classify_topdown(
                 importance_table, tied_groups, model, target_size_mib,
                 allow_q3=True, free_pins=free_pins, uopt=uopt,
-                legacy_1d=legacy_1d, low_floor=EXTREME_FLOOR)
+                legacy_1d=legacy_1d, pin_small=pin_small, low_floor=EXTREME_FLOOR)
         warnings.warn(f"Top-down hit all floors at {current_size:.1f} MiB, "
                       f"still over target {effective_target:.1f} MiB", RuntimeWarning)
         return assignments, padded_ne_map

@@ -62,8 +62,11 @@ def main():
                         help=argparse.SUPPRESS)
     parser.add_argument("--free-pins", action="store_true",
                         help=argparse.SUPPRESS)
-    parser.add_argument("--pin-small", type=float, default=0.0, metavar="MIB",
-                        help=argparse.SUPPRESS)
+    parser.add_argument("--pin-small", type=float, default=5.0, metavar="MIB", nargs="?",
+                        const=5.0,
+                        help="Pin source-compressible 2D tensors whose F16 payload is under MIB; "
+                             "protect small control/gate/expert tensors outside budget; "
+                             "0 disables (default: 5)")
     parser.add_argument("--max-tier", default=None,
                         help=argparse.SUPPRESS)
     parser.add_argument("--utility", default="mse",
@@ -153,8 +156,6 @@ def main():
         legacy_used.append("--mix-*")
     if args.free_pins:
         legacy_used.append("--free-pins")
-    if args.pin_small > 0.0:
-        legacy_used.append("--pin-small")
     if args.max_tier is not None:
         legacy_used.append("--max-tier")
     if args.imatrix_legacy_combine:
@@ -356,12 +357,12 @@ def main():
         free_pins=args.free_pins,
         uopt=uopt,
         legacy_1d=args.legacy_1d,
+        pin_small=args.pin_small,
         **({"ceiling": args.max_tier} if (args.max_tier and not args.top_down) else {}),
         **({} if args.top_down else {
             "relief": relief,
             "relief_thr": args.relief_thr,
             "allowed_tiers": (["IQ1_S", "F16"] if args.squeeze else None),
-            "pin_small": args.pin_small,
         }),
     )
     if args.squeeze:

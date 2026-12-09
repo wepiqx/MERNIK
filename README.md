@@ -37,6 +37,14 @@ water-fill allocator).
 
 ## 0. TL;DR — what the last weeks produced
 
+### `--pin-small` is ON by default at **5 MiB**
+
+MERNIK now protects small, inexpensive-but-important 2D tensors automatically. Any source-compressible tensor whose **F16 payload is under `--pin-small N` MiB** is assigned **F16 outside the size budget**, unless it is already pinned F32/F16 or `--pin-small 0`. The default is `5`; users can change it (`--pin-small 1`, `--pin-small 10`, `--pin-small 50`, `--pin-small 100`, `--pin-small 0`), and `--pin-small` with no value also means `5`. No `--legacy-modes` is required.
+
+Why this matters: `pin-small` catches **most free but important small tensors**. It protects small `attn_k`, `attn_v`, `attn_q`, `attn_gate`, shared-expert `ffn_*_shexp`, small `ffn_gate`, `ffn_up`, `ffn_down`, SSM/control gates, and other per-layer control-plane weights that would otherwise sink to Q4_K. On Qwen3.5-style SSM/MoE checkpoints, `ssm_alpha`, `ssm_beta`, `ssm_conv1d`, `mhc_attn`, `mhc_ffn` are already force-F32 pins; `pin-small` covers remaining small BF16 tensors. On other MoE families, `ffn_gate_inp`, `exp_probs_b`, `ffn_gate_tid2eid`, `output`, `token_embd`, and MTP pins have their own F16/F32 routing; `pin-small` helps only tensors not already protected. Source-F32 and rank-1 tensors are not made more precise than they already are.
+
+The trade is **size, not quality in theory**: small tensors are cheap per tensor, but many small tensors can add up; run dry-run/preflight. `pin-small=1` and `pin-small=5` were a no-op on Nanbeige4.3-3B at `size=2500` because no additional small BF16 2D tensor existed; `pin-small=10` starts pinning `attn_k`, `attn_v`, but needs `size>2500`. Models where Q4 would quantize small control tensors can benefit immediately.
+
 ### Last session (2026-11-12): smoothing v2 — exact fold, parked not dead
 
 Smoothing v1 was filed dead because the probe measured the wrong object. The
@@ -653,6 +661,7 @@ override with `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER`.
 | `--imatrix-tol F` | Max relative importance spread across repeated `--imatrix` files before refusal (default 1%) |
 | `--size MIB` | Target file size in MiB (default: 6800). The Q4_K floor is tried first; if it does not fit, the allocator falls back to IQ2_XXS, then IQ1_S |
 | `--dont-allow-q3` | Keep the Q4_K floor even when `--size` is smaller; fail instead of dropping to IQ2/IQ1 |
+| `--pin-small MIB` | **ON by default at `5`.** Pin source-compressible 2D tensors whose F16 payload is under `MIB` at F16 outside budget; `0` disables; `--pin-small` alone means `5`; no `--legacy-modes`. Already F32/F16-pinned, rank-1, router, embd, output, MTP tensors are not re-pinned. `--free-pins` disables this protection too. Applies bottom-up and top-down |
 | `--output O.gguf` | Output path (default: `<model-basename>-MERNIK.gguf` in the current directory) |
 | `--run` | Execute `llama-quantize`; without it: allocation + dry-run only |
 | `--utility NAME` | Queue gain: `mse` (default), `smse`, `smape`, `gnom` (active path). `netpure`/`netfd` are deprecated aliases for `gnom` |
@@ -665,7 +674,7 @@ override with `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER`.
 | `--dump-alloc PATH` | Write the final tensor map + stats as JSON; real dry-run geometry is included only when preflight ran |
 | `--no-preflight` / `--strict-preflight` | Skip the dry-run audit, or abort if any assigned tier cannot fire (default: audit runs, ~1s) |
 
-Archived flags (`--pin-small`, `--max-tier`, `--free-pins`, `--legacy-1d`,
+Archived flags (`--max-tier`, `--free-pins`, `--legacy-1d`,
 `--imatrix-legacy-combine`, `--allow-q3-or-lower`, plus the legacy utility
 knobs) are hidden from `--help` and require `--legacy-modes`; see `LEGACY.md`.
 

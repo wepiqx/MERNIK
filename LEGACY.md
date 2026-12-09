@@ -43,8 +43,6 @@ These are accepted only with `--legacy-modes`:
 - `--relief`, `--relief-thr` — measured relief ceilings.
 - `--hinge-w`, `--huber-delta`, `--pow-alpha`, `--ssim-table`, `--frag-w`,
   `--mix-base`, `--mix-top-frac` — formula parameters for archived modes.
-- `--pin-small MIB` — experimental: pin every sub-MIB tensor at F16, outside
-  the budget (bottom-up only).
 - `--max-tier T` — experimental runtime override of `CLASS_MAX_TIER`
   (bottom-up only; top-down starts at F16 by construction).
 - `--free-pins` — experimental: let output/token_embd/MTP/routers compete for
