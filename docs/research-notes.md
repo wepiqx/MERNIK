@@ -16,7 +16,7 @@ Any tier below Q4 hurts; fewer is better. Sub-4 exposure at ~4 GB is lava across
 
 ### L1 — Budget law
 
-SMAPE owns small budgets; MSE owns big ones, direction only when sample size resolves. Above Q4, allocations often tie on capability; fidelity-per-megabyte wins. Blind spreading vs measured importance differs. No crown inside noise.
+`SMSE` is simple + robust: it blends SMAPE-relative + MSE-absolute scoring and is better than plain `SMAPE` + `MSE` on almost every budget, especially low-budget / sub-Q4. `Gnom` can outperform `SMSE` when a matching per-group damage table is available. Above Q4, allocations often tie on capability; fidelity-per-megabyte wins. Results remain model/family dependent; no crown inside noise. Historical per-family notes may contain older contradictory runs.
 
 ### L2 — Depth law: early blocks carry damage
 

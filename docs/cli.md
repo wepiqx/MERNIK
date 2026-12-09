@@ -62,6 +62,26 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
 
 Hidden reproduction flags accepted only with `--legacy-modes` include `--legacy-1d`, `--free-pins`, `--max-tier`, `--imatrix-legacy-combine`, `--squeeze`, `--invert`, `--invert-keep`, `--relief`, `--hinge-w`, `--huber-delta`, `--pow-alpha`, `--ssim-table`, `--frag-w`, `--mix-base`, `--mix-top-frac`. `--relief-thr` configures `--relief`; `--allow-q3-or-lower` aliases `--dont-allow-q3`'s inverse but is a hidden reproduction flag. See [LEGACY.md](../LEGACY.md) for exact archived behavior. `--free-pins` lets output/token embeddings/routers/MTP compete for budget instead of fixed pins; `--pin-small` still applies only when `--free-pins` is not set.
 
+### Allocation modes
+
+| `--utility` | When to use |
+|:--|:--|
+| `mse` | Simplest/default MSE-style baseline; no external damage table. |
+| `smse` | Simple robust built-in mixed relative + absolute scoring; no `--netpred`. Better than plain `mse` / `smape` on almost every budget, especially low-budget / sub-Q4; choose `gnom` when matching predictions are available. |
+| `smape` | Relative-error barbell allocation; no `--netpred`. |
+| **`gnom`** | **Better results when a matching `--netpred` table is available**; learned per-tensor damage replaces hand-coded gains. Requires `--netpred`. |
+
+`smse` is self-contained and easy; `gnom` needs model/family-matched predictions but has stronger measured quality in tested cases, not a blanket guarantee.
+
+```bash
+# Simple built-in
+python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 --utility smse
+
+# Learned, matching family
+python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
+  --utility gnom --netpred gnom/models/netpred_ling_v5_2026-10-31.json
+```
+
 ## Executables and environment
 
 | Env | Default purpose |
