@@ -51,17 +51,17 @@ python main.py \
   --model M.gguf --imatrix M.imatrix.gguf \
   --size 6800 \
   --utility gnom \
-  --netpred gnom/models/netpred_ling_v5_2026-10-31.json \
+  --netpred PRED.json \
   --run
 ```
 
-Choose a `--netpred` table trained for the same family; shipped `gnom/models/*.json` tables are per-model-group predictions, not raw model weights.
+Choose a `--netpred` table generated for the same model + imatrix; matching family + measured labels improve confidence. `Gnom` can run zero-shot on unseen models. `Gnom` tables are per-model-group predictions, not raw model weights. `Gnom v5.3.1` currently has the best zero-shot behavior; it is especially good on dense models, weaker on MoE.
 
 ## Features
 
 - Per-tensor tiers: `IQ1_S`, `IQ2_*`, `IQ3_*`, `Q3_K`, `IQ4_*`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `F16`, plus unavoidable `F32` pins.
 - Starts from a Q4_K-class floor, spends remaining bytes on measured or modeled damage, protects small control tensors (`--pin-small`, default **5 MiB** F16 payload threshold), and accounts for tied groups, MoE padding, embeddings, output, routers, MTP, F32/F16, and SSM/mHC pins.
-- Bottom-up greedy allocation + `--top-down` F16 blending; imatrix scoring; `MSE`; `SMSE`; `SMAPE`; `Gnom`. `SMSE` needs no extra table and beats `MSE`/`SMAPE` on most budgets, especially low / sub-Q4; `Gnom` needs matching `--netpred`; `Gnom` > `SMSE` when matching predictions are available.
+- Bottom-up greedy allocation + `--top-down` F16 blending; imatrix scoring; `MSE`; `SMSE`; `SMAPE`; `Gnom`. `SMSE` needs no extra table and beats `MSE`/`SMAPE` on most budgets, especially low / sub-Q4; `Gnom` needs generated `--netpred`, can run zero-shot on unseen models, and `Gnom` > `SMSE` when matching predictions are available.
 - [Layer-interleaved fusion + model soup](FUSION.md); [MTP head grafting](MTP.md); [SAGA](SAGA.md); [RINIQ](RINIQ-NEXT.md); [MiMo](MIMO.md); [Ornith](ORNITH.md); [Sensenova](SENSENOVA_LOOP.md).
 - [Smoothing v1](smooth_quant.py) + [Smoothing v2 experiments](FUSION.md); **parked, not default; verify KLD before deployment**.
 - Real llama.cpp dry-run; intended vs actual tensor types + real size; optional `--verify gpqa|he|all`, verify-only.

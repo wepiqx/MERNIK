@@ -11,7 +11,7 @@ python main.py \
   --model M.gguf --imatrix M.imatrix.gguf \
   --size 6800 \
   --utility gnom \
-  --netpred gnom/models/netpred_ling_v5_2026-10-31.json
+  --netpred PRED.json
 ```
 
 `--netpred` is required. The JSON is an object:
@@ -24,7 +24,13 @@ python main.py \
 }
 ```
 
-Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for tied groups; global tensors use `global`. Values are numeric predicted damage. `gnom.coverage` reports `hit/total`; missing groups default to `0`, are considered first for demotion / never upgraded in bottom-up, and should not be treated as a correct prediction. Use a table trained for the same model family / tensor inventory.
+Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for tied groups; global tensors use `global`. Values are numeric predicted damage. `gnom.coverage` reports `hit/total`; missing groups default to `0`, are considered first for demotion / never upgraded in bottom-up, and should not be treated as a correct prediction. Use a table generated for the same model + imatrix; matching model/family + measured labels improve confidence.
+
+### Zero-shot
+
+**`Gnom` supports zero-shot on unseen model/family.** Generate model-specific `netpred` from current imatrix + features + a matching-schema shipped `Gnom` k-fold artifact; per-model measured KLD labels aren't mandatory. No incompatible `netpred` from another architecture unless using explicit strict-LOMO/zero-shot artifacts trained for it. `Gnom` does not mean automatic family inference; choose a sensible `family` / artifact when a k-fold artifact requires one.
+
+**`Gnom v5.3.1` currently has the best zero-shot.** It uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** models are weaker; matching family + measured calibration improves results.
 
 Aliases:
 
@@ -58,7 +64,7 @@ Gnom training uses `gnom/build_features.py`, which reads GGUF source weights + i
 
 ## Shipped artifacts
 
-Production examples under `gnom/models/`:
+Production examples under `gnom/models/` when matching `Gnom` artifacts are installed:
 
 - `netpred_ling_v5_2026-10-31.json` — Ling v5 per-group predictions
 - `netpred_ornith_v5_2026-10-31.json`

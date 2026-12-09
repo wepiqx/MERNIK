@@ -28,7 +28,7 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
 
 # Gnom
 python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
-  --utility gnom --netpred gnom/models/netpred_ling_v5_2026-10-31.json
+  --utility gnom --netpred PRED.json
 
 # Top-down F16 blending
 python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
@@ -69,9 +69,9 @@ Hidden reproduction flags accepted only with `--legacy-modes` include `--legacy-
 | `mse` | Simplest/default MSE-style baseline; no external damage table. |
 | `smse` | Simple robust built-in mixed relative + absolute scoring; no `--netpred`. Better than plain `mse` / `smape` on almost every budget, especially low-budget / sub-Q4; choose `gnom` when matching predictions are available. |
 | `smape` | Relative-error barbell allocation; no `--netpred`. |
-| **`gnom`** | **Better results when a matching `--netpred` table is available**; learned per-tensor damage replaces hand-coded gains. Requires `--netpred`. |
+| **`gnom`** | **Better results when matching predictions are available**; learned per-tensor damage replaces hand-coded gains. Requires generated `--netpred`. Can run **zero-shot** on unseen model/family: generate model-specific `netpred` from current imatrix + features + shipped `Gnom` artifact. Matching family + measured per-model labels improve confidence; no blanket quality guarantee. |
 
-`smse` is self-contained and easy; `gnom` needs model/family-matched predictions but has stronger measured quality in tested cases, not a blanket guarantee.
+`smse` is self-contained and easy; `gnom` needs a generated `netpred` table. Zero-shot does not require measured per-model labels; matching model/family `netpred`, calibration, measured KLD labels, or matching shipped predictions improve results. `gnom` has stronger measured quality in tested cases, not a blanket guarantee.
 
 ```bash
 # Simple built-in
@@ -79,7 +79,7 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 --utility sms
 
 # Learned, matching family
 python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
-  --utility gnom --netpred gnom/models/netpred_ling_v5_2026-10-31.json
+  --utility gnom --netpred PRED.json
 ```
 
 ## Executables and environment
