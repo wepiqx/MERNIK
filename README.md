@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/MERNIK-BANNER.jpg" alt="MERNIK v1.0 banner" width="100%">
+</div>
+
 # MERNIK
 
 A measure-first, `imatrix`-driven GGUF quantization and model-engineering engine built on top of [llama.cpp](https://github.com/ggml-org/llama.cpp).
