@@ -2,8 +2,6 @@
   <img src="assets/MERNIK-BANNER.jpg" alt="MERNIK v1.0 banner" width="100%">
 </div>
 
-# MERNIK
-
 A measure-first, `imatrix`-driven GGUF quantization and model-engineering engine built on top of [llama.cpp](https://github.com/ggml-org/llama.cpp).
 
 Rather than reinventing the core runtime, it builds directly on `llama.cpp`. Any model that `llama.cpp` can load is supported out of the box with no architecture whitelist. Under the hood, tensor metadata + `llama.cpp` importance data are used to allocate per-tensor precision under `--size`, with bottom-up or `--top-down`, learned `Gnom` damage, protected pins, `--pin-small`, layer fusion/merging, smoothing experiments, dry-run preflight verification, and intended-vs-actual `llama-quantize` checks.
