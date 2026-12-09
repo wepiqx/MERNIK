@@ -12,10 +12,15 @@ loudly instead of being guessed around.
 """
 import os
 import re
+import shutil
 import subprocess
+from pathlib import Path
 
-QUANTIZER_PATH = os.environ.get(
-    "LLAMA_QUANTIZE", "/home/wepiqx/llama.cpp/build/bin/llama-quantize")
+QUANTIZER_PATH = (
+    os.environ.get("LLAMA_QUANTIZE")
+    or shutil.which("llama-quantize")
+    or str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-quantize")
+)
 
 # llama.cpp has one architecture name that is inherently quantization-aware;
 # gemma4 QAT checkpoints are already in their deploy precision.
@@ -103,7 +108,8 @@ def _run_dry_run(path: str) -> str:
             errors="replace", timeout=600)
     except FileNotFoundError as exc:
         raise RuntimeError(
-            f"llama-quantize not found: {QUANTIZER_PATH}") from exc
+            f"llama-quantize not found: {QUANTIZER_PATH}; "
+            "pass --llama.cpp /path/to/llama.cpp or set LLAMA_QUANTIZE") from exc
     except subprocess.TimeoutExpired as exc:
         raise RuntimeError(
             f"llama-quantize --dry-run timed out for {path}") from exc

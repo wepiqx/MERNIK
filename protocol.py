@@ -14,13 +14,16 @@ and the documented protocol is now impossible to introduce silently.
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 import time
 
-SERVER_BIN = os.environ.get(
-    "LLAMA_SERVER",
-    os.path.expanduser("~/llama.cpp/build/bin/llama-server"))
+SERVER_BIN = (
+    os.environ.get("LLAMA_SERVER")
+    or shutil.which("llama-server")
+    or os.path.expanduser("~/llama.cpp/build/bin/llama-server")
+)
 
 # The verified protocol (README.md §4). Env overrides still win, so a
 # deliberate A/B (temp 0.0 vs 1.0 — SRIQ duel) is possible and recorded.

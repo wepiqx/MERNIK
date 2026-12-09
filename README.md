@@ -14,7 +14,7 @@ cd MERNIK
 pip install -r requirements.txt
 ```
 
-Required external tools: `llama-quantize`, `llama-perplexity`, `llama-server`. Point `LLAMA_QUANTIZE`, `LLAMA_PPL`, and `LLAMA_SERVER` at your llama.cpp build, or rely on the configured defaults.
+External llama.cpp tools are required. `llama-quantize` is always needed; `llama-perplexity` + `llama-server` are used for evaluation / verification. Use `llama-quantize` from `PATH`, set `LLAMA_QUANTIZE`, or pass `--llama.cpp`. Related env vars are `LLAMA_PPL` + `LLAMA_SERVER`.
 
 ```bash
 # Allocation + llama.cpp dry-run; no output model is written.
@@ -30,6 +30,19 @@ python main.py \
 ```
 
 Create `M.imatrix.gguf` with llama.cpp `llama-imatrix`. `M.gguf` should normally be a BF16 or F16 source checkpoint.
+
+### Custom llama.cpp checkout or fork
+
+Point `--llama.cpp` at a checkout root, `build`, `build/bin`, or `llama-quantize` itself. It finds `llama-quantize`, `llama-perplexity`, `llama-server`, sets `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER`, and overrides existing values when binaries are found.
+
+```bash
+python3 main.py \
+  --llama.cpp /path/to/llama.cpp \
+  --model M.gguf --imatrix M.imatrix.gguf \
+  --size 6800 --run
+```
+
+Use the same flag for **any llama.cpp fork**, including forks adding model architectures, tensor types, patches, or runtime support; build at least `llama-quantize` first. `--llama.cpp` takes precedence over `LLAMA_QUANTIZE` + `LLAMA_PPL` + `LLAMA_SERVER` for discovered binaries, not over model compatibility inside your chosen llama.cpp/fork.
 
 Gnom uses measured damage predictions instead of the default MSE heuristic:
 

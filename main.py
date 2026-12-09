@@ -7,15 +7,19 @@ import sys
 import time
 from collections import Counter, defaultdict
 
+import llama_inspect
 from llama_inspect import read_model
 from imatrix_reader import read_imatrix, detect_tied_groups, build_importance_table
 from classifier import optimal_classify, optimal_classify_topdown, compute_stats
 from config_generator import generate_flags, format_flags
+import quantizer
 from quantizer import run_dry_run_ex, run_quantization
 from constants import get_tensor_class, get_tensor_type
 from legacy_modes import LEGACY_MODES
+from utils import find_llama_cpp_binary
 import gnom
 import preflight
+import protocol
 
 
 def _get_base_type(model: dict) -> str:
@@ -28,6 +32,11 @@ def main():
         description="MERNIK: imatrix-driven hybrid quantization"
     )
     parser.add_argument("--model", help="Source GGUF model path")
+    parser.add_argument("--llama.cpp", "--llama-cpp", dest="llama_cpp", metavar="PATH",
+                        help="llama.cpp checkout or fork root, build dir, build/bin, "
+                             "or llama-quantize binary; finds llama-quantize/"
+                             "llama-perplexity/llama-server and overrides "
+                             "LLAMA_QUANTIZE/LLAMA_PPL/LLAMA_SERVER when found")
     parser.add_argument("--imatrix", action="append", default=[],
                         help="Imatrix GGUF path (can be specified multiple times)")
     parser.add_argument("--imatrix-method", choices=["max", "mean"], default="max",
@@ -114,6 +123,26 @@ def main():
                              "tiers (default: warn loudly and continue)")
 
     args = parser.parse_args()
+
+    if args.llama_cpp:
+        llama_cpp_path = os.path.abspath(os.path.expanduser(args.llama_cpp))
+        quantize = find_llama_cpp_binary(llama_cpp_path, "llama-quantize")
+        if quantize is None:
+            print("main.py: error: llama-quantize not found under "
+                  f"{llama_cpp_path}; build the llama.cpp/fork target "
+                  "llama-quantize, or pass its checkout, build/bin, or binary path")
+            sys.exit(1)
+        os.environ["LLAMA_QUANTIZE"] = quantize
+        llama_inspect.QUANTIZER_PATH = quantize
+        quantizer.QUANTIZER_PATH = quantize
+
+        ppl = find_llama_cpp_binary(llama_cpp_path, "llama-perplexity")
+        if ppl:
+            os.environ["LLAMA_PPL"] = ppl
+        server = find_llama_cpp_binary(llama_cpp_path, "llama-server")
+        if server:
+            os.environ["LLAMA_SERVER"] = server
+            protocol.SERVER_BIN = server
 
     core = {"mse", "smse", "smape", "gnom"}
     aliases = {"netpure": "gnom", "netfd": "gnom"}

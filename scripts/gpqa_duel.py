@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import random
+import shutil
 import signal
 import subprocess
 import sys
@@ -21,8 +22,11 @@ import time
 import requests
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SERVER_BIN = os.environ.get(
-    "LLAMA_SERVER", "/home/wepiqx/llama.cpp/build/bin/llama-server")
+SERVER_BIN = (
+    os.environ.get("LLAMA_SERVER")
+    or shutil.which("llama-server")
+    or os.path.expanduser("~/llama.cpp/build/bin/llama-server")
+)
 OUT_DIR = os.path.join(REPO_ROOT, "eval_results")
 DATA = os.path.join(OUT_DIR, "gpqa_diamond.jsonl")
 

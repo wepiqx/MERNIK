@@ -1,12 +1,16 @@
 import subprocess
 import re
 import os
+import shutil
 import warnings
+from pathlib import Path
 from utils import parse_quant_size
 
 
-QUANTIZER_PATH = os.environ.get(
-    "LLAMA_QUANTIZE", "/home/wepiqx/llama.cpp/build/bin/llama-quantize"
+QUANTIZER_PATH = (
+    os.environ.get("LLAMA_QUANTIZE")
+    or shutil.which("llama-quantize")
+    or str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-quantize")
 )
 
 

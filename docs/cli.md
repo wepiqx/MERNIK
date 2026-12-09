@@ -40,6 +40,7 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
 | Flag | Meaning |
 |:--|:--|
 | `--model M.gguf` | Source GGUF. Required unless verify-only. |
+| `--llama.cpp PATH`, `--llama-cpp PATH` | Custom `llama.cpp` checkout / fork root, `build`, `build/bin`, or `llama-quantize` binary. Finds `llama-quantize`, `llama-perplexity`, `llama-server`. Sets / overrides `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER` when found. Works with any llama.cpp fork exposing compatible `llama-quantize`, extra architectures, tensor types, patches. `llama-quantize` itself is required. |
 | `--imatrix I.gguf` | Importance lens; repeatable. Required. With multiple files, consistency is checked within `--imatrix-tol`; llama.cpp receives `I[0]`. Queue and binary both use that same first file unless legacy combine is enabled. |
 | `--imatrix-tol F` | Max relative spread across repeated imatrix files before refusal; default `0.01`. |
 | `--imatrix-method max\|mean` | Legacy combine only; used with `--legacy-modes --imatrix-legacy-combine`. Default `max`. |
@@ -71,7 +72,7 @@ Hidden reproduction flags accepted only with `--legacy-modes` include `--legacy-
 | `VERIFY_GPQA_PORT` | GPQA port; default `28081` |
 | `VERIFY_HE_PORT` | HumanEval port; default `28082` |
 
-The exact `LLAMA_QUANTIZE` binary determines which architectures and output tensor types are available; point it at a custom llama.cpp fork if needed. `LLAMA_QUANTIZE` is read when `llama_inspect` / `quantizer` modules are loaded.
+The exact `LLAMA_QUANTIZE` binary determines which architectures and output tensor types are available; point it at a custom llama.cpp fork if needed. `--llama.cpp PATH` is a shortcut that discovers `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER` from a checkout or `build/bin`, and overrides existing values when binaries are found. Without `--llama.cpp`, `LLAMA_QUANTIZE` can name `llama-quantize` on `PATH`, a checkout binary, or a fork; `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER` remain supported. Model compatibility depends on your chosen `llama.cpp` / fork, not on a MERNIK architecture list.
 
 ## Multiple imatrix files
 

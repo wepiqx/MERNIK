@@ -78,7 +78,7 @@ Supported llama.cpp metadata is derived generally:
 
 MoE padding uses `expert_feed_forward_length`, `expert_count`, `*_exps`. Hybrid attention/recurrent blocks are discovered from actual tensor names. `sensenova_loop` requires a llama.cpp fork; `bailingmoe3_loop` requires patched `/home/wepiqx/llama.cpp-b3loop` or equivalent; `qwen35`, `bailingmoe3`, `mellum`, `spark2_5`, `k2-horizon`, `llama`, `nanbeige`, `minicpm5_moe`, and other model-specific archs work when llama.cpp exposes them. Examples tested are not a whitelist.
 
-Custom llama.cpp forks work by pointing `LLAMA_QUANTIZE` at the fork's `llama-quantize`; MERNIK consumes that binary's dry-run output rather than assuming upstream names. `FORCE_F32_TYPES`, router protections, output protections, MTP rules are safe pins only if the binary honors them; preflight reveals disagreement.
+Custom llama.cpp forks work by passing `--llama.cpp /path/to/fork`, or by pointing `LLAMA_QUANTIZE` at the fork's `llama-quantize`. `--llama.cpp` discovers `llama-quantize`, `llama-perplexity`, `llama-server` under checkout / `build` / `build/bin`, or accepts a checkout root, build directory, `build/bin`, or binary itself. MERNIK consumes that binary's dry-run output rather than assuming upstream names. `FORCE_F32_TYPES`, router protections, output protections, MTP rules are safe pins only if the binary honors them; preflight reveals disagreement.
 
 ## Related allocators
 
