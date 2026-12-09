@@ -357,13 +357,16 @@ def main():
                 report = preflight.audit(payload["assignments"], raw,
                                          target_mib=size,
                                          est_mib=payload["total_mib"])
+                real_mib = report["real_mib"]
+                if real_mib is None:
+                    real_mib = sum(report["hist_mib"].values())
                 payload["dry_run"] = {
-                    "real_mib": report["real_mib"],
+                    "real_mib": real_mib,
                     "bpw": report["bpw"],
                     "hist_mib": {k: round(v, 3) for k, v in report["hist_mib"].items()},
                     "mismatch_count": len(report["mismatches"]),
                 }
-                print(f"       dry-run real={report['real_mib']:.0f} MiB "
+                print(f"       dry-run real={real_mib:.0f} MiB "
                       f"mismatch={len(report['mismatches'])}")
                 with open(path, "w") as f:
                     json.dump(payload, f, indent=2, sort_keys=True)
