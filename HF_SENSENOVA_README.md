@@ -80,7 +80,7 @@ more than their byte count suggests.
 The 5300 MiB budget was not a uniform Q4 mix. The per-tensor allocation was
 guided by **Gnom v5**, the damage/importance predictor used for this build:
 
-- Gnom model: https://huggingface.co/wepiqx/MERNIK-gnom
+- Gnom model: https://github.com/wepiqx/MERNIK/tree/main/gnom
 - Gnom predicts where quantization damage is likely to hurt; the allocator
   then spends the byte budget unevenly instead of treating every tensor alike.
 - The SSM gates and mHC routers are then pinned back to F32, outside that
@@ -282,7 +282,7 @@ are close on the tail; this is a fidelity result, not a capability claim.
 
 - Base model: SenseNova, Apache License 2.0.
 - Quantization and allocation: `wepiqx`.
-- Gnom v5 importance model: https://huggingface.co/wepiqx/MERNIK-gnom
+- Gnom v5 importance model: https://github.com/wepiqx/MERNIK/tree/main/gnom
 - Architecture support: `llama.cpp` SenseNova-Loop fork
   (GuideboardLabs), with local MTP export/runtime work.
 

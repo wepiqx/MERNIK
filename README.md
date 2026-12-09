@@ -1148,8 +1148,8 @@ Special cases are derived from the same metadata:
 - 📊 [MERNIK-Fracture](https://huggingface.co/datasets/wepiqx/MERNIK-Fracture) — **the labels**:
   KLD-only, 5-column, reasoning-corpus damage (the origin of L2/L3)
 - 📊 [MERNIK-rlmini-kld](https://huggingface.co/datasets/wepiqx/MERNIK-rlmini-kld) — early KLD labels
-- 🧠 [MERNIK-gnom](https://huggingface.co/wepiqx/MERNIK-gnom) — Gnom ranker code and artifacts
-  live in their own HF repo, not in this tree
+- 🧠 [Gnom](https://github.com/wepiqx/MERNIK/tree/main/gnom) — ranker code and artifacts
+  live in MERNIK `gnom/`; `scripts/pack_gnom.py` packages self-describing artifacts
 - 📊 [MERNIK-gnom-labels](https://huggingface.co/datasets/wepiqx/MERNIK-gnom-labels) — legacy PPL-era
   labels (retired prototype)
 
