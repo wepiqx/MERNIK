@@ -184,7 +184,7 @@ attn_proj 63
 ffn_down   1
 ```
 
-Distribution-only section; measured KLD/PPL results follow. HE not measured.
+Distribution-only section; measured KLD/PPL results follow. HumanEval + HumanEval+ measured for `SMSE-2000` vs stock `Q3_K`; not for `Gnom` `SMSE-1800` `Gnom-2000` `Q3_K_S`. Small budgets are architecture-dependent.
 
 ## Wiki KLD + PPL results
 
@@ -226,4 +226,15 @@ Gnom:    PPL 35.233 ±0.348, KLD mean 0.1508 ±0.0018, RMS Δp 8.047 ±0.064, sa
 
 - **Against `Q4_K_M`:** both `SMSE-2500` + `Gnom-v531-2500` improve PPL, KLD mean + median, KLD 99.9% + 99% + 95% + 90%, RMS Δp, same-top. `Gnom` also improves KLD max. `SMSE` KLD max is roughly tied / very slightly worse. Outputs ~2502 MiB vs Q4_K_M ~2455 MiB, not same-size; Q4_K_M is ~46 MiB smaller but loses these measured quality columns. Q8_0 wins KLD at higher size.
 - **`SMSE` vs `Gnom`, matched `2500`:** mixed. `Gnom` wins PPL, KLD max, KLD 99.9%. `SMSE` wins KLD mean + median, KLD 99% + 95% + 90%, RMS Δp, same-top. KLD `min` is numerical noise.
-- `Gnom` choice `family=rl4b` is not Nanbeige-matching; per-model `Gnom` training would improve confidence. `SMSE` + `Gnom` both already beat `Q4_K_M` here; **no clear SMSE-vs-Gnom winner**; no HF upload yet.
+- `Gnom` choice `family=rl4b` is not Nanbeige-matching; per-model `Gnom` training would improve confidence. `SMSE` + `Gnom` both already beat `Q4_K_M` here; **no clear SMSE-vs-Gnom winner**. HF `Gnom-2000`, `Gnom-2500`, `Gnom-3500` outputs uploaded.
+
+### Small-budget `SMSE-2000` vs stock `Q3_K` HumanEval + HumanEval+
+
+Same `ctx=16384`, `reasoning-effort=high`, `cache-ram=1024`, `temp=1`, `top-k=20`, `top-p=0.95`, `min-p=0.05`; `Q3_K` is existing stock `Q3_K`, not `Q3_K_M`. Small budgets are architecture-dependent.
+
+| Quant | Size MiB | KLD mean | PPL | HumanEval | HumanEval+ | Empty |
+|:--|---:|---:|---:|---:|---:|---:|
+| SMSE-2000 | 2004.4 | 0.7444 | 45.346 | 63/164 = 38.41% | 61/164 = 37.20% | 79/164 |
+| Q3_K stock | 2065.1 | **0.4867** | **38.883** | **83/164 = 50.61%** | **82/164 = 50.00%** | 75/164 |
+
+Paired `McNemar`: `Q3_K` wins `HE`,`HE+`, `SIGNIFICANT`; `HE p=0.0012`, `HE+ p=0.0005`; `empty p=.5847`, `noise`. Verdict `2/3`, don't average. `Q3_K` `PPL` + `KLD`, HumanEval + HumanEval+ + empties better in this run; output +61 MiB. No `SMSE` vs `Gnom` HumanEval claim. Architecture-dependent `MiMo` contrasts: `MiMo-4500-SMSE` +25pp vs SMAPE; `MiMo-4500-SMAPE` lava; `MiMo-4500-SMSE` Q3_K_M +60 vs Q3 at equal weight; `MiMo-5100-SMSE` +1.2 noise; `SRMSE`; `MiMo-6500`.
