@@ -73,6 +73,28 @@ Smoothing v1 was falsely filed dead because probe measured wrong object. Exact f
 - `TDN / norms shield`, `tree_alloc`, `RankNet`, `RDO`, `multi-task`, `smooth`, `SSIM`, `GPQA`, `silence`, `water-fill` negative/parked variants are recorded in original + `gnom` history; don't resurrect without precise retest.
 - **Silence is signal** in earlier shelf results, but decisiveness depends on finetune; verify per family. **KLD/PPL/capability** can conflict; verdict column decides per pre-registered protocol.
 
+## Low-bit tier ladder — TQ vs IQ measured (2026-12-12)
+
+Weight-space error vs BF16 on Spark-X2.5-1.7B (imatrix on, rest of model at Q5_K, one class varied; relMSE = SSE/||w||² per class aggregate):
+
+| tier | bpw | ffn_down relMSE | ffn_down cos | attn_proj relMSE |
+|---|---:|---:|---:|---:|
+| IQ1_S | 1.5625 | 0.2610 | 0.8801 | 0.0603 |
+| TQ1_0 | 1.6875 | 0.6624 | 0.6915 | 0.1610 |
+| IQ1_M | 1.75 | 0.2257 | 0.8946 | 0.0528 |
+| IQ2_XXS | 2.0625 | 0.1263 | 0.9392 | 0.0303 |
+| TQ2_0 | 2.0625 | 0.6624 | 0.6915 | 0.1610 |
+| Q2_K | 2.625 | 0.0781 | 0.9606 | 0.0188 |
+| IQ2_S | 2.5625 | 0.0670 | 0.9676 | 0.0162 |
+| IQ3_XXS | 3.0625 | 0.0360 | 0.9823 | 0.0090 |
+
+- Per-tensor: `TQ1_0` beats `IQ1_S` on **0/28** ffn_down tensors and **0/56** attn tensors. No per-layer refuge for plain ternary PTQ on ordinary weights.
+- `TQ1_0`/`TQ2_0` hold identical ternary values (only packing differs, lossless conversion; llama.cpp PR #8151). They are for ternary-trained models (TriLM/BitNet); PTQ to ternary on a normal checkpoint is near-random downstream (independent bench: TQ PTQ AUC ≈0.50, exact-QAT 0.89, still below 2–3-bit IQ). `IQ1_S` is already an optimized ternary lattice (2048-entry codebook + per-32 scale/shift), which is why it beats plain TQ at fewer bits.
+- `IQ1_M` dominates `IQ1_S` (same codebook, finer scales/shifts; upstream PR #6302 PPL table agrees). `IQ2_S` dominates `Q2_K` (fewer bits, lower error on both classes above).
+- Legacy `Q4_1` (5.0 bpw) / `Q5_1` (6.0 bpw) are dominated by K-quants: llama.cpp Llama-3-8B table — Q4_1 +0.4511 PPL at 4.78G vs Q4_K_M +0.1754 at 4.58G; Q5_1 +0.1062 at 5.65G vs Q5_K_M +0.0569 at 5.33G. Not ladder candidates (speed/compat only).
+- Ladder decision: removed `IQ1_S`, `Q3_K`, `TQ1_0`, `Q2_K` from `TIER_ORDER`. `IQ3_S` covers Q3_K's bitrate (3.44 vs 3.4375 bpw) with codebook+imatrix; Fracture Q3 legs remain training labels, not allocator rungs. Squeeze dungeon is now `IQ1_M`.
+- Zaya low-budget context (dry-run/preflight): at `size=4000` even the IQ1 floor estimates 4211 MiB (infeasible with default pins); at `4800` real below-4 exposure is SMSE 30 tensors/541 MiB < sMAPE 33/546.5 < Gnom 36/633 — SMSE's sub-4 toxicity spreads upgrades, Gnom bottom-up behaves barbell-like. Detail in `docs/zaya1.5-8b-diffusion-quants.draft.md`.
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.

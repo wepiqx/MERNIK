@@ -145,7 +145,7 @@ def geometry(case):
                                              uopt=uopt)
     elif "squeeze" in _label:
         a, padded = optimal_classify(it, tg, m, target_size_mib=size, uopt=uopt,
-                                     allowed_tiers=["IQ1_S", "F16"])
+                                     allowed_tiers=["IQ1_M", "F16"])
     else:
         a, padded = optimal_classify(it, tg, m, target_size_mib=size, allow_q3=q3,
                                      uopt=uopt)

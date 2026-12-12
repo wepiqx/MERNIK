@@ -29,14 +29,15 @@ TIER_SIZE_MULTIPLIER = {
 }
 
 # K-quants use 256-element blocks and need padding for 3D MoE tensors
-K_QUANTS = {"Q3_K", "Q4_K", "Q5_K", "Q6_K"}
+K_QUANTS = {"Q4_K", "Q5_K", "Q6_K"}
 MOE_PAD_TYPES = {"ffn_gate_exps", "ffn_up_exps", "ffn_down_exps", "ffn_down"}
 
 MSE_BPW = {
-    "IQ1_S": 1.5625, "IQ2_XXS": 2.0625, "IQ2_XS": 2.3125,
+    "IQ1_M": 1.75,
+    "IQ2_XXS": 2.0625, "IQ2_XS": 2.3125,
     "IQ2_S": 2.5,
     "IQ3_XXS": 3.0625,
-    "Q3_K": 3.4375, "IQ3_S": 3.44,
+    "IQ3_S": 3.44,
     # IQ4_NL gets +0.15 effective bpw over its real 4.5bpw twin IQ4_XS:
     # K-quant bonus. Must stay strictly between IQ4_XS and Q4_K, otherwise
     # the IQ4_XS<->IQ4_NL steps become zero-gain and strand both greedy
@@ -328,11 +329,11 @@ def _push_upgrade(group_id: int,
     cost_delta = _step_cost(cur_tier, next_tier, g_elements, g_elements_padded)
 
     quality_delta = _gain(cur_tier, next_tier, g_names, tensor_importance, uopt or {})
-    # Safety floor: a group below Q3_K must be allowed to climb out even when
+    # Safety floor: a group below IQ3_S must be allowed to climb out even when
     # Gnom predicts zero gain for the next rung. Missing predictions used to
     # strand 37 tensors at IQ2_XXS on Ling and leave hundreds of MiB unused at
-    # 5100+; sub-Q3 is a risk zone, not a place to park slack.
-    q3_idx = _tier_index("Q3_K", order)
+    # 5100+; sub-3bit is a risk zone, not a place to park slack.
+    q3_idx = _tier_index("IQ3_S", order) if "IQ3_S" in order else len(order)
     sub_q3 = cur_idx < q3_idx
     if quality_delta < 0:
         if not sub_q3:
@@ -441,7 +442,7 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     ceiling: global per-group ceiling override (e.g. F16) used when no
     relief/squeeze ceiling applies — runtime override for CLASS_MAX_TIER,
     constants.py untouched.
-    allowed_tiers: restrict the ladder (SQUEEZE mode, e.g. ["IQ1_S", "F16"]
+    allowed_tiers: restrict the ladder (SQUEEZE mode, e.g. ["IQ1_M", "F16"]
     = dungeon or palace, nothing between). Floor/ceiling follow the list;
     relief ceilings are ignored in squeeze mode."""
     if target_size_mib <= 0:

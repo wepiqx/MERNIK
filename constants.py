@@ -3,20 +3,19 @@ from functools import lru_cache
 
 # Ordered from worst to best quality
 TIER_ORDER = [
-    "IQ1_S", "IQ2_XXS", "IQ2_XS", "IQ2_S",
-    "IQ3_XXS", "Q3_K", "IQ3_S",
+    "IQ1_M", "IQ2_XXS", "IQ2_XS", "IQ2_S",
+    "IQ3_XXS", "IQ3_S",
     "IQ4_XS", "IQ4_NL", "Q4_K", "Q5_K", "Q6_K", "Q8_0", "F16",
 ]
 
 # Exact bits per weight from ggml block structs (ggml_type_sizef * 8)
 # Does NOT include GGUF overhead — GGUF_OVERHEAD_FACTOR is applied separately
 TIER_BPW = {
-    "IQ1_S": 1.5625,
+    "IQ1_M": 1.75,
     "IQ2_XXS": 2.0625,
     "IQ2_XS": 2.3125,
     "IQ2_S": 2.5,
     "IQ3_XXS": 3.0625,
-    "Q3_K": 3.4375,
     "IQ3_S": 3.44,
     "IQ4_XS": 4.25,
     "IQ4_NL": 4.5,
@@ -67,7 +66,7 @@ CLASS_MAX_TIER = {
 # this floor when --size is too small for it. --dont-allow-q3 disables the fallback.
 CAN_Q3 = {"ffn_gate", "ffn_up", "ffn_down", "attn_output", "ssm_out"}
 ALLOW_LOWER_FLOOR = "IQ2_XXS"  # first fallback when the Q4_K floor does not fit
-EXTREME_FLOOR = "IQ1_S"        # last resort for budgets below the IQ2 floor
+EXTREME_FLOOR = "IQ1_M"        # last resort for budgets below the IQ2 floor; IQ1_S is dominated by IQ1_M and removed from the ladder
 
 # Tier for MTP head deployment
 MTP_DEPLOY_TIER = "F16"

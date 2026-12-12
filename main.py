@@ -396,11 +396,11 @@ def main():
         **({} if args.top_down else {
             "relief": relief,
             "relief_thr": args.relief_thr,
-            "allowed_tiers": (["IQ1_S", "F16"] if args.squeeze else None),
+            "allowed_tiers": (["IQ1_M", "F16"] if args.squeeze else None),
         }),
     )
     if args.squeeze:
-        print("  SQUEEZE mode: dungeon IQ1_S or palace F16, nothing between")
+        print("  SQUEEZE mode: dungeon IQ1_M or palace F16, nothing between")
     ne_map = {k: v["n_elements"] for k, v in model.get("tensors", {}).items()}
     for tname, info in imp_table.items():
         if tname not in ne_map:

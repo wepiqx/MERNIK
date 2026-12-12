@@ -44,7 +44,7 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
 | `--imatrix I.gguf` | Importance lens; repeatable. Required. With multiple files, consistency is checked within `--imatrix-tol`; llama.cpp receives `I[0]`. Queue and binary both use that same first file unless legacy combine is enabled. |
 | `--imatrix-tol F` | Max relative spread across repeated imatrix files before refusal; default `0.01`. |
 | `--imatrix-method max\|mean` | Legacy combine only; used with `--legacy-modes --imatrix-legacy-combine`. Default `max`. |
-| `--size MIB` | Target output size in MiB; default `6800`. The Q4_K floor is tried first. If `--dont-allow-q3` is not set, adaptive lowering uses `IQ2_XXS`, then `IQ1_S`, when needed. Hard F32/F16 pins, output/embedding pins, routers, MTP, and `--pin-small` pins can sit outside the flexible queue but still count against `--size`. |
+| `--size MIB` | Target output size in MiB; default `6800`. The Q4_K floor is tried first. If `--dont-allow-q3` is not set, adaptive lowering uses `IQ2_XXS`, then `IQ1_M`, when needed. Hard F32/F16 pins, output/embedding pins, routers, MTP, and `--pin-small` pins can sit outside the flexible queue but still count against `--size`. |
 | `--output O.gguf` | Output GGUF path. Default for `--run`: `<model-basename>-MERNIK.gguf`. |
 | `--run` | Execute `llama-quantize`; otherwise allocation + dry-run only. |
 | `--utility mse\|smse\|smape\|gnom` | Flexible-budget gain; default `mse`. `gnom` requires `--netpred`. `netpure` and `netfd` are deprecated aliases for `gnom`; `netfd` enables `--top-down`. Archived utilities require `--legacy-modes`. |

@@ -16,9 +16,9 @@ MERNIK sits between a source GGUF checkpoint and `llama-quantize`. It does not i
 `constants.TIER_ORDER`, lowest to highest:
 
 ```text
-IQ1_S
+IQ1_M
 IQ2_XXS IQ2_XS IQ2_S
-IQ3_XXS Q3_K IQ3_S
+IQ3_XXS IQ3_S
 IQ4_XS IQ4_NL Q4_K
 Q5_K Q6_K Q8_0 F16
 ```
@@ -30,7 +30,7 @@ Unquantized **F32** tensors are outside this flexible ladder. Actual output can 
 Default `mse` / `smse` / `smape` / `gnom`, without `--top-down`:
 
 - Source-compressible groups start at **Q4_K**; F32 tensors are pinned F32; rank-1/norms and selected controls are pinned; `FORCE_F32_TYPES` is pinned F32.
-- If Q4_K does not fit `--size`, `allow_q3` permits lowering eligible floors to **IQ2_XXS**, then **IQ1_S**. `--dont-allow-q3` disables this. Only `ffn_gate`, `ffn_up`, `ffn_down`, `attn_output`, `ssm_out`, matching class entries, can take sub-Q4 fallback.
+- If Q4_K does not fit `--size`, `allow_q3` permits lowering eligible floors to **IQ2_XXS**, then **IQ1_M**. `--dont-allow-q3` disables this. Only `ffn_gate`, `ffn_up`, `ffn_down`, `attn_output`, `ssm_out`, matching class entries, can take sub-Q4 fallback. (`IQ1_S` and `Q3_K` were removed from the ladder: IQ1_M dominates IQ1_S, and IQ3_S covers Q3_K's bitrate with imatrix/codebook gains — see Research notes.)
 - A max-heap chooses upgrades by predicted gain per added MiB, multiplied by total group importance for non-Gnom modes. Gnom per-group predicted damage replaces MSE/SMAPE-style per-step model gain; bottom-up uses z-scored predictions, `--top-down` uses raw predicted damage.
 - `CLASS_MAX_TIER` caps flexible classes at **Q8_0** (norms/F32 classes aside); output/token embeddings are separately Q5_K; MTP is F16; routers are F16.
 - Tied groups share assignments and are priced as one group; K-quant MoE padding can affect actual bytes.

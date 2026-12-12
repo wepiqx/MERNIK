@@ -31,10 +31,10 @@ TIER_RANK["F32"] = -1
 GMAP = {str(v): k for k, v in vars(gguf.GGMLQuantizationType).items()
         if not k.startswith("_")}
 BPW = {"F32": 32.0, "F16": 16.0, "Q8_0": 8.5, "Q6_K": 6.5625, "Q5_K": 5.5,
-       "Q4_K": 4.5, "Q4_0": 4.5, "Q5_0": 5.5, "Q8_1": 8.0, "Q2_K": 2.5625,
+       "Q4_K": 4.5, "Q4_0": 4.5, "Q5_0": 5.5, "Q8_1": 8.0, "Q2_K": 2.625,
        "Q3_K": 3.4375, "IQ4_XS": 4.25, "IQ4_NL": 4.5, "IQ3_XXS": 3.0625,
        "IQ3_S": 3.44, "IQ2_XXS": 2.0625, "IQ2_XS": 2.3125, "IQ2_S": 2.5,
-       "IQ1_S": 1.5625}
+       "IQ1_S": 1.5625, "TQ1_0": 1.6875, "IQ1_M": 1.75}
 
 
 def layer_of(name):

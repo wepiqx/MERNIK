@@ -145,12 +145,12 @@
   },
   "MiniCPM5-2B @2500 squeeze (dungeon/palace binary)": {
     "tiers": {
-      "F16": 198,
+      "F16": 199,
       "F32": 85,
-      "IQ1_S": 96,
+      "IQ1_M": 95,
       "Q5_K": 2
     },
-    "total_mib": 2499.9
+    "total_mib": 2499.7
   },
   "RINIQ-M2 @5100 mse       (qwen35 hybrid + MTP)": {
     "tiers": {

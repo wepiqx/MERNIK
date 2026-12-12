@@ -371,7 +371,7 @@ def main():
                 with open(path, "w") as f:
                     json.dump(payload, f, indent=2, sort_keys=True)
         low = sum(v for k, v in payload["by_tier_mib"].items()
-                  if k in ("IQ1_S", "IQ2_XXS", "IQ2_XS", "IQ2_S", "IQ3_XXS"))
+                  if TIER_BPW.get(k, 99.0) < 4.0)
         rows.append((size, payload["total_mib"], payload["predicted_damage"],
                      payload["baseline_damage"], payload["baseline_moved_groups"], low))
         print(f"{int(size):5d}  total={payload['total_mib']:7.0f}  "
