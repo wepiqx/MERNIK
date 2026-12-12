@@ -24,7 +24,7 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 
 ### `Q5_K_M` vs `Gnom` `size=6140`
 
-`Q5_K_M` payload `6163`, output `6178.1`. `Gnom` `size=6140`, output `6222.8`; `size` target not output guarantee. `Gnom` output `Q4=52`, `Q5=3`, `Q6=16`, `Q8=10`, `F16=160`, `F32=922`, total `6208`. `Q5_K_M` distribution check `pending`; KLD `pending`. Requested `Gnom` slightly smaller; actual output wasn't smaller than Q5_K_M in test.
+`Q5_K_M` payload `6163`, output `6178.1`. `Gnom` `size=6140`, output `6222.8`; `size` target not output guarantee. `Gnom` output `Q4=52`, `Q5=3`, `Q6=16`, `Q8=10`, `F16=160`, `F32=922`, total `6208`. `Q5_K_M` distribution + KLD verified; `Q5_K_M` vs `Gnom` results below. Requested `Gnom` slightly smaller; actual output wasn't smaller than Q5_K_M in test.
 
 ## KLD + PPL results
 
@@ -40,11 +40,11 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 
 ### `Q5_K_M` + `Gnom` `size=6140`, `-b1024`
 
-`Q5_K_M` `.4737`, `.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `.494`, `-.000830`, `12.185`, `63.103`, `.105`. `Gnom size=6140` `.4334`, `.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `.429`, `-.00105`, `11.670`, `66.711`, `-.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. PPL not used. Small budgets architecture-dependent.
+`Q5_K_M` `0.4737`, `0.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `0.494`, `-0.000830`, `12.185`, `63.103`, `0.105`. `Gnom size=6140` `0.4334`, `0.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `0.429`, `-0.00105`, `11.670`, `66.711`, `-0.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. PPL not used. Small budgets architecture-dependent.
 
 ## Findings
 
 - `Zaya` `Q4_K_M` CLI output correct; perplexity `PPL` on wiki explodes; `KLD` still prints. No diffusion acceleration; AR only.
 - Small budgets are architecture-dependent. `Zaya` `SMSE-5200`, `Gnom-5200`, `Q4`, `Q5`, `Q3`, `Q6`, `Q8`. `SMSE-2000` `Nanbeige` contrast; `MiMo` contrast; `Zaya` own results.
 - `Gnom` zero-shot matching not verified for `Zaya`; `family=ling_moe`, no `Zaya` matching `netpred`; `284/360`, `76` no prediction; `Gnom` MoE weak.
-- `KLD` does not automatically mean capability; `SMSE` + `Gnom` `KLD`, `HumanEval`, `HE+`, `GPQA`. HumanEval `Zaya` sampling if run: `temp=.6`, `top-p=.95`, no `top-k`, no `min-p`; not currently run.
+- `KLD` does not automatically mean capability; `SMSE` + `Gnom` `KLD`, `HumanEval`, `HE+`, `GPQA`. HumanEval `Zaya` sampling if run: `temp=0.6`, `top-p=0.95`, no `top-k`, no `min-p`; not currently run.
