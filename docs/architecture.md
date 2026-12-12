@@ -38,7 +38,7 @@ Default `mse` / `smse` / `smape` / `gnom`, without `--top-down`:
 
 ## `--pin-small`
 
-`--pin-small N` default `N=5`; `--pin-small` alone `5`; `--pin-small 0` off. A source-compressible 2D tensor is protected at **F16 outside flexible budget** if its original F16 payload `n_elements * 2 / 1048576` is **strictly `< N` MiB**. The check excludes tensors already pinned F32/F16, rank-1, output, token embeddings, routers, MTP; `--free-pins`, if enabled, disables. Applies in `optimal_classify` and `optimal_classify_topdown`. Total target still includes protected pins.
+`--pin-small N` default `N=5`; `--pin-small` alone `5`; `--pin-small 0` off. A source-compressible 2D tensor is protected outside the flexible budget if its original F16 payload `n_elements * 2 / 1048576` is **strictly `< N` MiB**. The pin tier defaults to **F16**; `--pin-small-tier Q8_0` keeps binary-quantizable tensors pinned but at Q8_0, freeing bytes for flexible upgrades, while tensors the binary keeps at F32 (rank-1/forced F32, and zaya1 router/conv tensors) stay at the historical F16 assignment. The check excludes tensors already pinned F32/F16, rank-1, output, token embeddings, routers, MTP; `--free-pins`, if enabled, disables. Applies in `optimal_classify` and `optimal_classify_topdown`. Total target still includes protected pins.
 
 ## Fixed pins
 
@@ -56,7 +56,7 @@ Always outside flexible budget unless `--free-pins` legacy mode removes selected
 
 ## `--top-down`
 
-`optimal_classify_topdown` starts flexible tensors at F16, downgrades lowest loss-per-byte saved first, then runs mirrored upgrades and slack polish. Fixed pins/F32 remain outside. Per-group floors mirror bottom-up `_base_floor`; `--dont-allow-q3` changes floor eligibility; `allow_q3` can recursively lower extreme floors. `--pin-small` removes small tensors from flexible set at F16. `--size` still includes fixed costs.
+`optimal_classify_topdown` starts flexible tensors at F16, downgrades lowest loss-per-byte saved first, then runs mirrored upgrades and slack polish. Fixed pins/F32 remain outside. Per-group floors mirror bottom-up `_base_floor`; `--dont-allow-q3` changes floor eligibility; `allow_q3` can recursively lower extreme floors. `--pin-small` removes small tensors from the flexible set at `--pin-small-tier` (default F16; Q8_0 is the budget-freeing experiment). `--size` still includes fixed costs.
 
 ## Sizing
 

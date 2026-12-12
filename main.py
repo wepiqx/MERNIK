@@ -76,6 +76,10 @@ def main():
                         help="Pin source-compressible 2D tensors whose F16 payload is under MIB; "
                              "protect small control/gate/expert tensors outside budget; "
                              "0 disables (default: 5)")
+    parser.add_argument("--pin-small-tier", choices=["F16", "Q8_0"], default="F16",
+                        help="Tier used for --pin-small tensors (default: F16). "
+                             "Q8_0 frees bytes for flexible upgrades while keeping "
+                             "small tensors pinned outside the queue")
     parser.add_argument("--max-tier", default=None,
                         help=argparse.SUPPRESS)
     parser.add_argument("--utility", default="mse",
@@ -387,6 +391,7 @@ def main():
         uopt=uopt,
         legacy_1d=args.legacy_1d,
         pin_small=args.pin_small,
+        pin_small_tier=args.pin_small_tier,
         **({"ceiling": args.max_tier} if (args.max_tier and not args.top_down) else {}),
         **({} if args.top_down else {
             "relief": relief,

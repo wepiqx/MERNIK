@@ -87,6 +87,24 @@ def _size_mib(tier: str, n_elements: int, force_f32: bool = False) -> float:
         raise ValueError(f"Unknown tier in budget accounting: {tier!r}")
     return n_elements * TIER_SIZE_MULTIPLIER[tier]
 
+def _pin_small_tier_for(name: str, model: dict, f32_map: dict,
+                        pin_small_tier: str) -> str:
+    """Effective tier for one --pin-small tensor.
+
+    Only tensors the binary will actually quantize should leave F16 when
+    --pin-small-tier Q8_0 is selected. Rank-1 / FORCE_F32 tensors (and, on
+    zaya1, the top-1 router + grouped-conv tensors that llama.cpp keeps
+    F32) stay labelled F16: the binary writes them F32 either way, and
+    labelling them Q8_0 would invent phantom budget savings.
+    """
+    if pin_small_tier == "F16" or f32_map.get(name, False):
+        return "F16"
+    arch = str((model or {}).get("architecture", "")).lower()
+    if arch == "zaya1" and ("ffn_router_" in name or "cca_conv_grp" in name):
+        return "F16"
+    return pin_small_tier
+
+
 def _f32_map(model_tensors: Dict[str, Any]) -> Dict[str, bool]:
     """Tensors the binary will write as F32 whatever tier we assign.
 
@@ -415,7 +433,8 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
                      allowed_tiers: list | None = None,
                      legacy_1d: bool = False,
                      ceiling: str | None = None,
-                     pin_small: float = 0.0) -> Tuple[dict, dict]:
+                     pin_small: float = 0.0,
+                     pin_small_tier: str = "F16") -> Tuple[dict, dict]:
     """relief: {sweep_unit_tag: Q5->Q4 damage}. Groups with damage below
     relief_thr get ceiling Q4 (their measured sweet spot): the queue never
     upgrades them above Q4, and the saved budget flows to other groups.
@@ -427,6 +446,8 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     relief ceilings are ignored in squeeze mode."""
     if target_size_mib <= 0:
         raise ValueError("target_size_mib must be positive")
+    if pin_small_tier not in TIER_ORDER:
+        raise ValueError(f"Unknown pin-small tier: {pin_small_tier!r}")
     uopt = dict(uopt or {"mode": "mse"})
     uopt["top_down"] = False
     order = allowed_tiers or TIER_ORDER
@@ -479,10 +500,11 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     } if not free_pins else set()
     non_mtp_names -= router_names
 
-    # --pin-small: tensors under pin_small MiB (F16 weight) join the F16 pin,
-    # outside the budget. Rationale: sub-MiB tensors cost nothing to protect
-    # and carry control-plane roles (k/v heads, gates). 1D tensors land F32
-    # by the binary's law regardless; the preflight says so loudly.
+    # --pin-small: tensors under pin_small MiB (F16 weight) join the pin set,
+    # outside the flexible queue. F16 is the historical default; Q8_0 is an
+    # experiment that frees ~47% of the true-2D pin payload for flex upgrades
+    # while still protecting those tensors from the greedy queue. 1D tensors
+    # land F32 by the binary's law regardless; the preflight says so loudly.
     small_names = set()
     if pin_small > 0 and not free_pins:
         small_names = {
@@ -514,7 +536,8 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     mtp_cost = sum(_size_mib(MTP_DEPLOY_TIER, ne_map.get(n, 0), f32_map.get(n, False)) for n in mtp_names)
     embd_cost = sum(_size_mib(EMBD_DEPLOY_TIER, ne_map.get(n, 0), f32_map.get(n, False)) for n in embd_names)
     router_cost = sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in router_names)
-    small_cost = sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in small_names)
+    small_cost = sum(_size_mib(_pin_small_tier_for(n, model, f32_map, pin_small_tier),
+                               ne_map.get(n, 0), f32_map.get(n, False)) for n in small_names)
     effective_target = target_size_mib - mtp_cost - embd_cost - router_cost - small_cost
 
     def _initial_assignments(allow_low: bool,
@@ -528,7 +551,7 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
         for n in router_names:
             a[n] = "F16"
         for n in small_names:
-            a[n] = "F16"
+            a[n] = _pin_small_tier_for(n, model, f32_map, pin_small_tier)
         return a
 
     def _size_of(a: Dict[str, str]) -> float:
@@ -656,10 +679,13 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
                              uopt: Dict[str, Any] | None = None,
                              legacy_1d: bool = False,
                              pin_small: float = 0.0,
+                             pin_small_tier: str = "F16",
                              low_floor: str | None = None) -> Tuple[dict, dict]:
     """Top-down classification: start at F16, downgrade to fit."""
     if target_size_mib <= 0:
         raise ValueError("target_size_mib must be positive")
+    if pin_small_tier not in TIER_ORDER:
+        raise ValueError(f"Unknown pin-small tier: {pin_small_tier!r}")
     uopt = dict(uopt or {"mode": "mse"})
     uopt["top_down"] = True
 
@@ -725,7 +751,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
     for n in one_d_names:
         assignments[n] = "F32"
     for n in small_names:
-        assignments[n] = "F16"
+        assignments[n] = _pin_small_tier_for(n, model, f32_map, pin_small_tier)
     for n in flex_names:
         assignments[n] = "F16"
 
@@ -749,7 +775,8 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
         + sum(_size_mib(EMBD_DEPLOY_TIER, ne_map.get(n, 0), f32_map.get(n, False)) for n in embd_names)
         + sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in router_names)
         + sum(_size_mib("F32", ne_map.get(n, 0), True) for n in one_d_names)
-        + sum(_size_mib("F16", ne_map.get(n, 0), f32_map.get(n, False)) for n in small_names)
+        + sum(_size_mib(_pin_small_tier_for(n, model, f32_map, pin_small_tier),
+                        ne_map.get(n, 0), f32_map.get(n, False)) for n in small_names)
     )
     effective_target = target_size_mib - fixed_cost
     current_size = sum(_size_mib("F16", ne_map.get(n, 0)) for n in flex_names)
@@ -773,7 +800,8 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
             return optimal_classify_topdown(
                 importance_table, tied_groups, model, target_size_mib,
                 allow_q3=True, free_pins=free_pins, uopt=uopt,
-                legacy_1d=legacy_1d, pin_small=pin_small, low_floor=EXTREME_FLOOR)
+                legacy_1d=legacy_1d, pin_small=pin_small,
+                pin_small_tier=pin_small_tier, low_floor=EXTREME_FLOOR)
         warnings.warn(f"Top-down hit all floors at {current_size:.1f} MiB, "
                       f"still over target {effective_target:.1f} MiB", RuntimeWarning)
         return assignments, padded_ne_map

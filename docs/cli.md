@@ -44,13 +44,14 @@ python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
 | `--imatrix I.gguf` | Importance lens; repeatable. Required. With multiple files, consistency is checked within `--imatrix-tol`; llama.cpp receives `I[0]`. Queue and binary both use that same first file unless legacy combine is enabled. |
 | `--imatrix-tol F` | Max relative spread across repeated imatrix files before refusal; default `0.01`. |
 | `--imatrix-method max\|mean` | Legacy combine only; used with `--legacy-modes --imatrix-legacy-combine`. Default `max`. |
-| `--size MIB` | Target output size in MiB; default `6800`. The Q4_K floor is tried first. If `--dont-allow-q3` is not set, adaptive lowering uses `IQ2_XXS`, then `IQ1_S`, when needed. Hard F32/F16 pins, output/embedding pins, routers, MTP, and `--pin-small` F16 pins can sit outside the flexible queue but still count against `--size`. |
+| `--size MIB` | Target output size in MiB; default `6800`. The Q4_K floor is tried first. If `--dont-allow-q3` is not set, adaptive lowering uses `IQ2_XXS`, then `IQ1_S`, when needed. Hard F32/F16 pins, output/embedding pins, routers, MTP, and `--pin-small` pins can sit outside the flexible queue but still count against `--size`. |
 | `--output O.gguf` | Output GGUF path. Default for `--run`: `<model-basename>-MERNIK.gguf`. |
 | `--run` | Execute `llama-quantize`; otherwise allocation + dry-run only. |
 | `--utility mse\|smse\|smape\|gnom` | Flexible-budget gain; default `mse`. `gnom` requires `--netpred`. `netpure` and `netfd` are deprecated aliases for `gnom`; `netfd` enables `--top-down`. Archived utilities require `--legacy-modes`. |
 | `--netpred P.json` | Gnom predicted-damage table: JSON object mapping `group_tag` → number. Required for `--utility gnom`. |
 | `--top-down` | Start flexible tensors at F16, downgrade cheapest-loss-first to fit, then spend slack. Fixed pins and F32 stay outside the queue. |
-| `--pin-small [MIB]` | Protect source-compressible 2D tensors whose F16 payload is `< MIB` MiB at F16 outside flexible budget. Default `5`; bare `--pin-small` means `5`; `--pin-small 0` disables. Existing F32/F16, rank-1, output, token embeddings, routers, MTP are not re-pinned. `--free-pins`, if enabled, disables it. Applies bottom-up and top-down. |
+| `--pin-small [MIB]` | Protect source-compressible 2D tensors whose F16 payload is `< MIB` MiB at `--pin-small-tier` outside flexible budget. Default `5`; bare `--pin-small` means `5`; `--pin-small 0` disables. Existing F32/F16, rank-1, output, token embeddings, routers, MTP are not re-pinned. `--free-pins`, if enabled, disables it. Applies bottom-up and top-down. |
+| `--pin-small-tier F16\|Q8_0` | Tier for `--pin-small` tensors; default `F16` preserves historical behavior. `Q8_0` still pins binary-quantizable tensors outside the queue but frees bytes for flexible upgrades; tensors the binary keeps at F32 stay at their historical F16 assignment. |
 | `--dont-allow-q3` | Keep Q4_K floor when `--size` is too small; fail instead of lowering to IQ2/IQ1. |
 | `--verify gpqa\|he\|all` | Verify fresh `--run` output, or verify-only an existing `--output`. Verify-only does not need `--model`/`--imatrix`. Busy GPU ports abort; foreign servers are not killed. |
 | `--verify-tag TAG` | Verdict tag; default derived from output basename. |

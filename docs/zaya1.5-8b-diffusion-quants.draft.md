@@ -42,6 +42,15 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 
 `Q5_K_M` `0.4737`, `0.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `0.494`, `-0.000830`, `12.185`, `63.103`, `0.105`. `Gnom size=6140` `0.4334`, `0.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `0.429`, `-0.00105`, `11.670`, `66.711`, `-0.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. PPL not used. Small budgets architecture-dependent.
 
+### `--pin-small-tier Q8_0` experiment (opt-in, not uploaded)
+
+Same `Gnom` allocations with true F16 pin-small tensors at Q8_0 (`--pin-small-tier Q8_0`); physically F32 tensors unchanged (922). Attn pins: F16 `160` / `400.0` MiB -> Q8_0.
+
+- `5200`: file `5287.8` vs `5289.8`; real `Q4_K 73/3960.0`, `Q5_K 2/396.0`, `Q6_K 2/210.0`, `Q8_0 164/552.5`, `F32 922/154.2`. KLD (`-b1024`; baseline `-b512`, same Q8_0 ref): mean `0.5077` vs `0.5597`, median `0.0879` vs `0.0931`, max `135.834` vs `156.418`, RMS `12.562` vs `12.915`, same-top `63.258` vs `62.322`, Mean Δp `-0.271` vs `-0.069`.
+- `6140`: file `6227.8` vs `6222.8`; real `Q4_K 49/2484.0`, `Q5_K 2/396.0`, `Q6_K 16/1470.0`, `Q8_0 174/1708.5`, `F32 922/154.2`. KLD (`-b1024` both): mean `0.4275` vs `0.4334`, median `0.0627` vs `0.0662`, max `177.539` vs `133.380`, 99.9% `33.313` vs `33.845`, 99% `9.243` vs `9.104`, RMS `11.489` vs `11.670`, same-top `67.413` vs `66.711`, Mean Δp `-0.159` vs `-0.028`.
+
+Caveat: KLD reference is Q8_0, so Q8_0 pins are closer to the reference by construction. Keep F16 as default; Q8_0 pin mode stays opt-in and these outputs are not uploaded.
+
 ## Findings
 
 - `Zaya` `Q4_K_M` CLI output correct; perplexity `PPL` on wiki explodes; `KLD` still prints. No diffusion acceleration; AR only.
