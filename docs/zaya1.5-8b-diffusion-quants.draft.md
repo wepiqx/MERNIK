@@ -15,7 +15,7 @@
 | `Zaya1.5-8B-Diffusion-Q5_K_M.gguf` | `6178.1` file / `6163.0` payload | `1163` | `F32 922→154.2`; `Q5_K 200→4530.6`; `Q6_K 41→1478.2`; output `Q5_K`, token `Q5_K`, attn `Q5×140 Q6×20`, embd `Q6`, `ffn_down Q5×20 Q6×20`, `norms F32`. |
 | `Zaya1.5-8B-Diffusion-MERNIK-SMSE-5200-pin5.gguf` | `5289.3` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 77→4212.0`; `Q5_K 3→440.0`; `Q8_0 1→68.0`; total `5274.4`; `mismatch=0`; `pin-small=5`, `SMSE`, `size=5200`. |
 | `Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf` | `5289.8` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 78→4248.0`; `Q5_K 1→352.0`; `Q6_K 1→52.5`; `Q8_0 1→68.0`; total `5275`; `mismatch=0`; `Gnom`, `size=5200`. |
-| `Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531.gguf` | `6222.8` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 52→2664.0`; `Q5_K 3→484.0`; `Q6_K 16→1417.5`; `Q8_0 10→1088.0`; total `6208`; `mismatch=0`; `Gnom`, `size=6140`. |
+| `Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-6140.gguf` | `6222.8` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 52→2664.0`; `Q5_K 3→484.0`; `Q6_K 16→1417.5`; `Q8_0 10→1088.0`; total `6208`; `mismatch=0`; `Gnom`, `size=6140`. |
 | `Zaya1.5-8B-Diffusion-Q8_0.gguf` | `9085.8` file / `9070.7` payload | `1163` | `F32 922→154.2`; `Q8_0 241→8916.5`; attn `Q8×160`, embd `Q8`, `ffn_down Q8×40`, `norms F32`. Q8 reference `.dat`, not BF16. |
 
 ### Gnom vs SMSE `size=5200`
