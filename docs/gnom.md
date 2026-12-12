@@ -30,7 +30,7 @@ Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for ti
 
 **`Gnom` supports zero-shot on unseen model/family.** Generate model-specific `netpred` from current imatrix + features + a matching-schema shipped `Gnom` k-fold artifact; per-model measured KLD labels aren't mandatory. No incompatible `netpred` from another architecture unless using explicit strict-LOMO/zero-shot artifacts trained for it. `Gnom` does not mean automatic family inference; choose a sensible `family` / artifact when a k-fold artifact requires one.
 
-**`Gnom v5.3.1` currently has the best zero-shot.** It uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** models are weaker; matching family + measured calibration improves results.
+**`Gnom v5.3.1` currently has the best zero-shot.** It uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** is weaker on average; in some zero-shot MoE runs `Gnom` can still outperform `SMSE`; matching family + measured calibration improves results.
 
 Aliases:
 

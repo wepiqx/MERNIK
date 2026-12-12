@@ -46,5 +46,5 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 
 - `Zaya` `Q4_K_M` CLI output correct; perplexity `PPL` on wiki explodes; `KLD` still prints. No diffusion acceleration; AR only.
 - Small budgets are architecture-dependent. `Zaya` `SMSE-5200`, `Gnom-5200`, `Q4`, `Q5`, `Q3`, `Q6`, `Q8`. `SMSE-2000` `Nanbeige` contrast; `MiMo` contrast; `Zaya` own results.
-- `Gnom` zero-shot matching not verified for `Zaya`; `family=ling_moe`, no `Zaya` matching `netpred`; `284/360`, `76` no prediction; `Gnom` MoE weak.
+- `Gnom` zero-shot matching not verified for `Zaya`; `family=ling_moe`, no `Zaya` matching `netpred`; `284/360`, `76` no prediction; `Gnom` `MoE` weak on average, but zero-shot can outperform `SMSE` in some `MoE` runs.
 - `KLD` does not automatically mean capability; `SMSE` + `Gnom` `KLD`, `HumanEval`, `HE+`, `GPQA`. HumanEval `Zaya` sampling if run: `temp=0.6`, `top-p=0.95`, no `top-k`, no `min-p`; not currently run.
