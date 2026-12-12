@@ -1,0 +1,50 @@
+![MERNIK](../assets/MERNIK-BANNER.jpg)
+
+# Zaya1.5-8B-Diffusion — MERNIK quants
+
+**Base:** `Zyphra/ZAYA1.5-8B-Diffusion`, `ZayaForCausalLM`, `zaya1`, `BF16` source `Zaya1.5-8B-Diffusion-bf16.gguf`.
+**Quantized with [MERNIK](https://github.com/wepiqx/MERNIK).** `1163`; `n_tensors=1163`; `n_layers=40`; `MoE`, `16` experts, top-1; `AR` mode only. `diffusion` / multi-token acceleration not supported in llama.cpp; converter filters `diffusion_output_layer`, `diffusion_markov_head`. `Gnom v5.3.1`, `SMSE`, `Q4_K_M`, `Q5_K_M`, `Q8_0`, `Q3_K`, `Q3_K_S`, `Q3_K_M`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8`. Source also has `F32`; outputs `F32`, `F16`, `F32` norms etc.
+
+*Quantized model files can take a moment to load; please wait.*
+
+## Files + tensor distribution
+
+| File | Size MiB | Tensors | Distribution |
+|:--|---:|---:|:--|
+| `Zaya1.5-8B-Diffusion-Q4_K_M.gguf` | `5354.4` file / `5339.3` payload | `1163` | `F32 922→154.2`; `Q4_K 200→3706.9`; `Q6_K 41→1478.2`; attn `Q4×140 Q6×20`, embd `Q6`, `ffn_down Q4×20 Q6×20`, `norms F32`. |
+| `Zaya1.5-8B-Diffusion-Q5_K_M.gguf` | `6178.1` file / `6163.0` payload | `1163` | `F32 922→154.2`; `Q5_K 200→4530.6`; `Q6_K 41→1478.2`; output `Q5_K`, token `Q5_K`, attn `Q5×140 Q6×20`, embd `Q6`, `ffn_down Q5×20 Q6×20`, `norms F32`. |
+| `Zaya1.5-8B-Diffusion-MERNIK-SMSE-5200-pin5.gguf` | `5289.3` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 77→4212.0`; `Q5_K 3→440.0`; `Q8_0 1→68.0`; total `5274.4`; `mismatch=0`; `pin-small=5`, `SMSE`, `size=5200`. |
+| `Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf` | `5289.8` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 78→4248.0`; `Q5_K 1→352.0`; `Q6_K 1→52.5`; `Q8_0 1→68.0`; total `5275`; `mismatch=0`; `Gnom`, `size=5200`. |
+| `Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531.gguf` | `6222.8` | `1163`, assigned `1203` | `F32 922→154.4`; `F16 160→400.0`; `Q4_K 52→2664.0`; `Q5_K 3→484.0`; `Q6_K 16→1417.5`; `Q8_0 10→1088.0`; total `6208`; `mismatch=0`; `Gnom`, `size=6140`. |
+| `Zaya1.5-8B-Diffusion-Q8_0.gguf` | `9085.8` file / `9070.7` payload | `1163` | `F32 922→154.2`; `Q8_0 241→8916.5`; attn `Q8×160`, embd `Q8`, `ffn_down Q8×40`, `norms F32`. Q8 reference `.dat`, not BF16. |
+
+### Gnom vs SMSE `size=5200`
+
+Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q4=78 Q5=1 Q6=1 Q8=1 F16=160 F32=922`. `SMSE` output total `5274.4`; `Gnom` `5275`. `Gnom` `Q4+Q6+Q8` vs SMSE `Q4+Q5+Q8`, etc. No other claim.
+
+### `Q5_K_M` vs `Gnom` `size=6140`
+
+`Q5_K_M` payload `6163`, output `6178.1`. `Gnom` `size=6140`, output `6222.8`; `size` target not output guarantee. `Gnom` output `Q4=52`, `Q5=3`, `Q6=16`, `Q8=10`, `F16=160`, `F32=922`, total `6208`. `Q5_K_M` distribution check `pending`; KLD `pending`. Requested `Gnom` slightly smaller; actual output wasn't smaller than Q5_K_M in test.
+
+## KLD + PPL results
+
+**Protocol:** `wiki.test.raw`, `n_ctx=1024`, `-c1024`, `-s7`, `-ngl99`, `Q8_0` KLD reference `.dat`, `save-all-logits`, `kl-divergence`. KLD `-b/-ub` per table. KLD + PPL come in one KLD run; **PPL column on `Zaya1.5` + wiki explodes in llama.cpp; KLD + Δp + same-top + KLD tails are measured; PPL not used**. No `HE`. `Q8_0` KLD reference created from Q8_0; **not BF16**. `Q8_0` vs Q8_0 not needed. Lower KLD/RMS Δp; higher same-top.
+
+### `SMSE-5200` + `Gnom-5200`, `-b512`
+
+| Quant | KLD mean | KLD median | KLD max | KLD 99.9% | KLD 99% | KLD 95% | KLD 90% | KLD min | RMS Δp % | Same top p % | Mean Δp % |
+|:--|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Q4_K_M | 1.2006 | 0.2450 | 121.300 | 44.447 | 22.429 | 5.473 | 1.567 | -0.000112 | 16.432 | 45.864 | -1.347 |
+| SMSE-5200 | 0.5599 | **0.0928** | 158.778 | 36.892 | 11.769 | **1.624** | **0.566** | -0.000623 | 12.923 | 62.294 | **-0.085** |
+| **Gnom-5200** | **0.5597** | 0.0931 | **156.418** | **36.824** | **11.626** | 1.652 | 0.568 | -0.000536 | **12.915** | **62.322** | -0.069 |
+
+### `Q5_K_M` + `Gnom` `size=6140`, `-b1024`
+
+`Q5_K_M` `.4737`, `.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `.494`, `-.000830`, `12.185`, `63.103`, `.105`. `Gnom size=6140` `.4334`, `.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `.429`, `-.00105`, `11.670`, `66.711`, `-.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. PPL not used. Small budgets architecture-dependent.
+
+## Findings
+
+- `Zaya` `Q4_K_M` CLI output correct; perplexity `PPL` on wiki explodes; `KLD` still prints. No diffusion acceleration; AR only.
+- Small budgets are architecture-dependent. `Zaya` `SMSE-5200`, `Gnom-5200`, `Q4`, `Q5`, `Q3`, `Q6`, `Q8`. `SMSE-2000` `Nanbeige` contrast; `MiMo` contrast; `Zaya` own results.
+- `Gnom` zero-shot matching not verified for `Zaya`; `family=ling_moe`, no `Zaya` matching `netpred`; `284/360`, `76` no prediction; `Gnom` MoE weak.
+- `KLD` does not automatically mean capability; `SMSE` + `Gnom` `KLD`, `HumanEval`, `HE+`, `GPQA`. HumanEval `Zaya` sampling if run: `temp=.6`, `top-p=.95`, no `top-k`, no `min-p`; not currently run.
