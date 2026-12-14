@@ -19,6 +19,13 @@ alpha 0.2 improves PPL -12.4% but gives back +27% KLD vs unsmoothed;
 alpha 0.05/0.1 buy more PPL but fall to stock KLD or worse. Do not deploy
 without a KLD pass.
 
+Zaya1.5 MoE (2026-12-14): input-side gate_up_exps smoothing only
+(ffn_down has no per-channel imatrix energy; gate_inp proxy used).
+Gnom-5200 wiki KLD worsens with alpha (0 -> .2 -> .3:
+mean .5597 -> .7297 -> .9319) while HumanEval at alpha=.2 tied/won
+(HE 154/164 both, HE+ 143 vs 141) — KLD is not capability here;
+alpha=.3 HumanEval pending. See docs/research-notes.md.
+
 Usage:
   python smooth_quant.py --model M-F16.gguf --imatrix M.imatrix.gguf \\
       --out M-SM.gguf --alpha 1.0 [--dry]
@@ -101,9 +108,13 @@ def main():
     def get(name):
         t = T[name]
         d = np.asarray(t.data)
-        if d.dtype == np.uint8:  # BF16 raw
-            return np.frombuffer(d.tobytes(),
-                                 dtype=ml_dtypes.bfloat16).astype(np.float32)
+        if d.dtype == np.uint8:  # BF16 raw: flat bytes -> (..., out, in) layout
+            arr = np.frombuffer(d.tobytes(),
+                                dtype=ml_dtypes.bfloat16).astype(np.float32)
+            dims = [int(x) for x in t.shape if int(x) != 1]
+            if dims and arr.size == int(np.prod(dims)):
+                arr = arr.reshape(tuple(reversed(dims)))
+            return arr
         return np.asarray(d, dtype=np.float32)
 
     # plan: tensor -> (scales or None)
@@ -119,19 +130,34 @@ def main():
             continue
         if args.skip_down and "ffn_down" in b:
             continue
+        if "ffn_gate_inp" in b:
+            # Router gate is kept F32 by the binary; smoothing it is a
+            # no-op for quantization and its fold would fight the
+            # gate_up_exps fold into the same ffn_norm (double-fold bug).
+            continue
         # NOTE: attn_output excluded — softmax/V inside, no valid fold point
         if ".weight" not in name or name not in im_raw:
             continue
         W = get(name)
-        if W.ndim != 2:
+        if W.ndim < 2:
             continue
         e = im_raw[name]
-        if e.shape[0] < W.shape[-1]:
-            continue
         in_dim = W.shape[-1]
+        if e.shape[0] < in_dim and "gate_up_exps" in b:
+            # MoE experts: imatrix in_sum2 is per-expert (len = n_expert),
+            # not per input channel. The router gate_inp reads the same
+            # post-ffn_norm stream, so its per-channel energy is the
+            # input-side proxy for gate_up_exps. ffn_down_exps has no such
+            # proxy (intermediate activations) and stays unsmoothed.
+            alt = im_raw.get(f"blk.{layer_of(name)}.ffn_gate_inp.weight")
+            if alt is not None and alt.shape[0] >= in_dim:
+                e = alt
+        if e.shape[0] < in_dim:
+            continue
         rms_a = np.sqrt(np.maximum(e[:in_dim], 1e-12))
-        rms_w = np.sqrt(np.maximum((W.astype(np.float64) ** 2).mean(axis=0),
-                                   1e-24))
+        rms_w = np.sqrt(np.maximum(
+            (W.astype(np.float64) ** 2).mean(
+                axis=tuple(range(W.ndim - 1))), 1e-24))
         s = (rms_a ** args.alpha) / (rms_w ** (1.0 - args.alpha) + 1e-24)
         s = s / np.exp(np.log(np.maximum(s, 1e-24)).mean())
         plan[name] = s
@@ -179,13 +205,7 @@ def main():
     # at a time from here on; plan/folds dicts hold only small scale vectors)
     def transformed(name):
         """Smoothed/folded array or None (= stream raw)."""
-        t = T[name]
-        d = np.asarray(t.data)
-        if d.dtype == np.uint8:
-            base = np.frombuffer(d.tobytes(),
-                                 dtype=ml_dtypes.bfloat16).astype(np.float32)
-        else:
-            base = np.asarray(d, dtype=np.float32)
+        base = get(name)
         b = base_of(name)
         out = None
         if name in plan and name not in skipping:
