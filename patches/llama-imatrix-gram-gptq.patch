@@ -1,0 +1,584 @@
+From 43f9fe5b70cce6260219529877069a58fb6871d8 Mon Sep 17 00:00:00 2001
+From: wepiqx <wepiqx@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 21:06:37 +0100
+Subject: [PATCH] imatrix: Gram capture for GPTQ quantization
+
+GPU (cuBLAS) accumulation of per-tensor Gram matrices with append-parts
+flushing, host-buffered mode, gram-only fast path (skip imatrix stats and
+scheduler materialization for non-matching tensors), expert-name handling
+for split graphs. Enables native llama.cpp-side GPTQ calibration for
+MoE models without a transformers stack.
+---
+ tools/imatrix/CMakeLists.txt |   8 +
+ tools/imatrix/imatrix.cpp    | 451 ++++++++++++++++++++++++++++++++++-
+ 2 files changed, 450 insertions(+), 9 deletions(-)
+
+diff --git a/tools/imatrix/CMakeLists.txt b/tools/imatrix/CMakeLists.txt
+index 361c4577d..e9e3986a9 100644
+--- a/tools/imatrix/CMakeLists.txt
++++ b/tools/imatrix/CMakeLists.txt
+@@ -3,6 +3,14 @@ add_executable(${TARGET} imatrix.cpp)
+ target_link_libraries(${TARGET} PRIVATE llama-common llama ${CMAKE_THREAD_LIBS_INIT})
+ target_compile_features(${TARGET} PRIVATE cxx_std_17)
+ 
++if(GGML_CUDA)
++    find_package(CUDAToolkit QUIET)
++    if(CUDAToolkit_FOUND)
++        target_link_libraries(${TARGET} PRIVATE CUDA::cublas CUDA::cudart)
++        target_compile_definitions(${TARGET} PRIVATE LLAMA_IMATRIX_GRAM_CUBLAS)
++    endif()
++endif()
++
+ if(LLAMA_TOOLS_INSTALL)
+     install(TARGETS ${TARGET} RUNTIME)
+ endif()
+diff --git a/tools/imatrix/imatrix.cpp b/tools/imatrix/imatrix.cpp
+index 7abd83ead..5064d72e1 100644
+--- a/tools/imatrix/imatrix.cpp
++++ b/tools/imatrix/imatrix.cpp
+@@ -11,13 +11,20 @@
+ #include <climits>
+ #include <clocale>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstring>
++#include <filesystem>
+ #include <fstream>
+ #include <mutex>
+ #include <set>
+ #include <thread>
+ #include <unordered_map>
+ 
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++#include <cublas_v2.h>
++#include <cuda_runtime.h>
++#endif
++
+ #if defined(_MSC_VER)
+ #pragma warning(disable: 4244 4267) // possible loss of data
+ #endif
+@@ -68,10 +75,70 @@ struct tensor_statistics {
+ class IMatrixCollector {
+ public:
+     IMatrixCollector() = default;
+-    void set_params(common_params params) { m_params = std::move(params); }
++    ~IMatrixCollector();
++    void set_params(common_params params) {
++        m_params = std::move(params);
++        if (const char * dir = getenv("LLAMA_IMATRIX_GRAM_DIR")) {
++            m_gram_enabled = true;
++            m_gram_dir = dir;
++            if (const char * only = getenv("LLAMA_IMATRIX_GRAM_ONLY")) {
++                m_gram_only = only;
++            }
++            // Gram-only capture: skip imatrix stats entirely and do not even
++            // ask the scheduler to materialize non-matching tensors (each
++            // ask=true forces a GPU->CPU sync of that tensor's activations).
++            m_gram_only_mode = !m_gram_only.empty();
++            LOG_INF("%s: Gram collection enabled, dir=%s only='%s'\n", __func__, m_gram_dir.c_str(), m_gram_only.c_str());
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++            if (cublasCreate(&m_cublas) != CUBLAS_STATUS_SUCCESS) {
++                LOG_WRN("%s: cublasCreate failed, Gram will use CPU path\n", __func__);
++                m_cublas = nullptr;
++                m_gram_cuda_failed = true;
++            }
++            if (const char * fm = getenv("LLAMA_IMATRIX_GRAM_FLUSH_MB")) {
++                const long v = atol(fm);
++                if (v > 0) {
++                    m_gram_flush_bytes = (size_t) v << 20;
++                }
++            }
++            if (const char * ap = getenv("LLAMA_IMATRIX_GRAM_APPEND_PARTS")) {
++                m_gram_append_parts = !(ap[0] == '0' && ap[1] == '\0');
++            }
++            if (const char * hb = getenv("LLAMA_IMATRIX_GRAM_HOST_BUFFER")) {
++                m_gram_host_buffer = !(hb[0] == '0' && hb[1] == '\0');
++            }
++            LOG_INF("%s: Gram flush threshold=%zu MiB append_parts=%d host_buffer=%d\n", __func__,
++                    m_gram_flush_bytes >> 20, (int) m_gram_append_parts, (int) m_gram_host_buffer);
++#endif
++        }
++    }
+     bool collect_imatrix(struct ggml_tensor * t, bool ask, void * user_data);
+     void save_imatrix_legacy(int32_t ncall = -1) const;
+     void save_imatrix(int32_t n_chunk = -1) const;
++    void save_grams(bool final = false) const;
++    bool gram_matches(const std::string & wname) const {
++        if (m_gram_only.empty()) {
++            return true;
++        }
++        size_t pos = 0;
++        while (true) {
++            const size_t comma = m_gram_only.find(',', pos);
++            const std::string sub = m_gram_only.substr(pos,
++                    comma == std::string::npos ? std::string::npos : comma - pos);
++            if (!sub.empty() && wname.find(sub) != std::string::npos) {
++                return true;
++            }
++            if (comma == std::string::npos) {
++                break;
++            }
++            pos = comma + 1;
++        }
++        return false;
++    }
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++    bool gram_gpu_add(const std::string & key, const float * host_data, int64_t tokens, int64_t d_in);
++    void flush_dev_grams() const;
++#endif
+     bool load_imatrix(const char * file_name);
+     const std::unordered_map<std::string, Stats> & get_mstats() const { return m_stats; }
+     void set_n_layer_nextn(int32_t n_layer_nextn) { m_n_layer_nextn = n_layer_nextn; }
+@@ -86,6 +153,25 @@ private:
+     int32_t                                 m_n_layer_nextn = 0;
+     std::vector<char>                       m_src1_data;
+     std::vector<char>                       m_ids; // the expert ids from ggml_mul_mat_id
++    bool                                    m_gram_enabled = false;
++    std::string                             m_gram_dir;
++    std::string                             m_gram_only;
++    bool                                    m_gram_only_mode = false;
++    mutable std::unordered_map<std::string, std::vector<float>> m_grams;
++    std::unordered_map<std::string, int64_t>            m_gram_tokens;
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++    mutable cublasHandle_t m_cublas = nullptr;
++    mutable float * m_gram_dev_X = nullptr;
++    mutable size_t m_gram_dev_X_bytes = 0;
++    mutable bool m_gram_cuda_failed = false;
++    size_t m_gram_flush_bytes = ((size_t) 1 << 27);
++    bool m_gram_append_parts = false;
++    bool m_gram_host_buffer = false;
++    mutable int64_t m_gram_flush_seq = 0;
++    mutable size_t m_gram_dev_bytes = 0;
++    mutable std::unordered_map<std::string, std::pair<float *, int64_t>> m_gram_dev_G;
++    mutable std::unordered_map<std::string, int64_t> m_gram_dims;
++#endif
+     int32_t e_chunk_size() const {
+         return m_chunk_size > 0 ? m_chunk_size : m_params.n_ctx / m_params.n_parallel;
+     }
+@@ -569,6 +655,19 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+     // when ask is true, the scheduler wants to know if we are interested in data from this tensor
+     // if we return true, a follow-up call will be made with ask=false in which we can do the actual collection
+     if (ask) {
++        if (m_gram_only_mode) {
++            const std::string raw = src0->name;
++            bool match = false;
++            size_t pos = 0;
++            while (true) {
++                const size_t comma = m_gram_only.find(',', pos);
++                const std::string sub = m_gram_only.substr(pos, comma == std::string::npos ? std::string::npos : comma - pos);
++                if (!sub.empty() && raw.find(sub) != std::string::npos) { match = true; break; }
++                if (comma == std::string::npos) { break; }
++                pos = comma + 1;
++            }
++            if (!match) { return false; }
++        }
+         if (t->op == GGML_OP_MUL_MAT_ID) { return true; } // collect all indirect matrix multiplications
+         if (t->op != GGML_OP_MUL_MAT) { return false; }
+         // why are small batches ignored (<16 tokens)?
+@@ -643,6 +742,34 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+         const int64_t n_tokens = src1->ne[2];
+         const bool has_act = !e.activations.empty();
+ 
++        bool gram_gpu_exp = false;
++        std::string gram_name = wname;
++        {
++            // Expert tensors in sched splits carry names like
++            // "s2#CUDA0#blk.0.ffn_gate_up_exps.weight"; the stock
++            // filter_tensor_name() extracts "CUDA0" for those, so gram
++            // matching/keys must use the raw src0 name suffix after "blk.".
++            const std::string raw = src0->name;
++            const size_t bp = raw.find("blk.");
++            if (bp != std::string::npos) {
++                gram_name = raw.substr(bp);
++                const size_t last_hash = gram_name.rfind('#');
++                if (last_hash != std::string::npos) {
++                    const std::string tail = gram_name.substr(last_hash + 1);
++                    if (!tail.empty() && tail.find_first_not_of("0123456789") == std::string::npos) {
++                        gram_name = gram_name.substr(0, last_hash);
++                    }
++                }
++            }
++        }
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++        gram_gpu_exp = m_gram_enabled && !m_gram_cuda_failed && m_cublas && gram_matches(gram_name);
++#endif
++        std::vector<std::vector<const float *>> exp_rows;
++        if (gram_gpu_exp) {
++            exp_rows.assign((size_t) n_as, {});
++        }
++
+         // single pass over the routing ids
+         std::vector<uint8_t> touched(n_as, 0);
+         for (int64_t idx = 0; idx < n_ids; ++idx) {
+@@ -656,16 +783,42 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+ 
+                 e.counts[ex]++;
+                 touched[ex] = 1;
+-                for (int64_t j = 0; j < ne0; ++j) { acc[j] += x[j] * x[j]; }
+-                if (act) {
+-                    for (int64_t j = 0; j < ne0; ++j) { act[j] += x[j]; }
++                if (!m_gram_only_mode) {
++                    for (int64_t j = 0; j < ne0; ++j) { acc[j] += x[j] * x[j]; }
++                    if (act) {
++                        for (int64_t j = 0; j < ne0; ++j) { act[j] += x[j]; }
++                    }
++                }
++                if (gram_gpu_exp) {
++                    exp_rows[(size_t) ex].push_back(x);
++                }
++            }
++        }
++
++        if (gram_gpu_exp) {
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++            for (int64_t ex = 0; ex < n_as; ++ex) {
++                const auto & rows = exp_rows[(size_t) ex];
++                if (rows.empty()) {
++                    continue;
+                 }
++                std::vector<float> gathered;
++                gathered.reserve(rows.size() * (size_t) ne0);
++                for (const float * x : rows) {
++                    gathered.insert(gathered.end(), x, x + ne0);
++                }
++                const std::string key = gram_name + ".exp" + std::to_string(ex);
++                gram_gpu_add(key, gathered.data(), (int64_t) rows.size(), ne0);
++            }
++            if (m_gram_dev_bytes > m_gram_flush_bytes) {
++                flush_dev_grams();
+             }
++#endif
+         }
+ 
+         // check for non-finite values, only checking experts that were routed to and touched
+         for (int64_t ex = 0; ex < n_as; ++ex) {
+-            if (touched[ex] && !all_finite(e.values.data() + ex * ne0, ne0)) {
++            if (!m_gram_only_mode && touched[ex] && !all_finite(e.values.data() + ex * ne0, ne0)) {
+                 LOG_ERR("%s: non-finite values detected in %s\n", __func__, wname.c_str());
+                 exit(1);
+             }
+@@ -685,6 +838,9 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+             }
+         }
+     } else {
++        if (m_gram_only_mode && !gram_matches(wname)) {
++            return true;
++        }
+         auto & e = m_stats[wname];
+         const int64_t n_mat = src0->ne[2] * src0->ne[3];
+ 
+@@ -717,6 +873,26 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+ 
+         const int64_t ne0 = src1->ne[0];
+         const bool has_act = !e.activations.empty();
++        float * gram = nullptr;
++        const bool gram_match = gram_matches(wname);
++        bool use_gpu_gram = false;
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++        if (m_gram_enabled && !m_gram_cuda_failed && m_cublas && n_mat == 1 && gram_match &&
++            src1->ne[2] == 1 && src1->ne[3] == 1) {
++            use_gpu_gram = true;
++        }
++#endif
++        if (!use_gpu_gram && m_gram_enabled && n_mat == 1 && gram_match) {
++            auto & G = m_grams[wname];
++            if (G.empty()) {
++                G.assign((size_t) ne0 * (size_t) ne0, 0.0f);
++            }
++            gram = G.data();
++        }
++        std::vector<const float *> gram_rows;
++        if (gram) {
++            gram_rows.reserve((size_t) ggml_nrows(src1));
++        }
+         for (int64_t i3 = 0; i3 < src1->ne[3]; ++i3) {
+             for (int64_t i2 = 0; i2 < src1->ne[2]; ++i2) {
+                 // handle 3D+ tensors, but flatten 3D+ activations when model tensor is 2D
+@@ -725,16 +901,58 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+                 float * act = has_act ? e.activations.data() + mat_id * ne0 : nullptr;
+                 for (int64_t row = 0; row < src1->ne[1]; ++row) {
+                     const float * x = (const float *) (data + row * src1->nb[1] + i2 * src1->nb[2] + i3 * src1->nb[3]);
+-                    for (int64_t j = 0; j < ne0; ++j) { acc[j] += x[j] * x[j]; }
+-                    if (act) {
+-                        for (int64_t j = 0; j < ne0; ++j) { act[j] += x[j]; }
++                    if (!m_gram_only_mode) {
++                        for (int64_t j = 0; j < ne0; ++j) { acc[j] += x[j] * x[j]; }
++                        if (act) {
++                            for (int64_t j = 0; j < ne0; ++j) { act[j] += x[j]; }
++                        }
++                    }
++                    if (gram) {
++                        gram_rows.push_back(x);
+                     }
+                 }
+             }
+         }
++        if (use_gpu_gram) {
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++            gram_gpu_add(wname, (const float *) data, src1->ne[1], ne0);
++#endif
++        }
++        if (gram && !gram_rows.empty()) {
++            const int64_t nthreads = std::min<int64_t>(
++                (int64_t) std::thread::hardware_concurrency() > 0 ? (int64_t) std::thread::hardware_concurrency() : 1, ne0);
++            auto worker = [&](int64_t i0, int64_t i1) {
++                for (const float * x : gram_rows) {
++                    for (int64_t i = i0; i < i1; ++i) {
++                        float * __restrict__ Gi = gram + (size_t) i * (size_t) ne0;
++                        const float xi = x[i];
++                        for (int64_t j = 0; j < ne0; ++j) {
++                            Gi[j] += xi * x[j];
++                        }
++                    }
++                }
++            };
++            if (nthreads <= 1) {
++                worker(0, ne0);
++            } else {
++                std::vector<std::thread> pool;
++                const int64_t chunk = (ne0 + nthreads - 1) / nthreads;
++                for (int64_t t = 0; t < nthreads; ++t) {
++                    const int64_t i0 = t * chunk;
++                    const int64_t i1 = std::min(ne0, i0 + chunk);
++                    if (i0 < i1) {
++                        pool.emplace_back(worker, i0, i1);
++                    }
++                }
++                for (auto & th : pool) {
++                    th.join();
++                }
++            }
++            m_gram_tokens[wname] += (int64_t) gram_rows.size();
++        }
+ 
+         // check for non-finite values
+-        if (!all_finite(e.values.data(), e.values.size())) {
++        if (!m_gram_only_mode && !all_finite(e.values.data(), e.values.size())) {
+             LOG_ERR("%s: non-finite values detected in %s\n", __func__, wname.c_str());
+             exit(1);
+         }
+@@ -1052,6 +1270,221 @@ void IMatrixCollector::save_imatrix(int32_t n_chunk) const {
+ 
+     gguf_free(ctx_gguf);
+     ggml_free(ctx);
++
++    save_grams();
++}
++
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++bool IMatrixCollector::gram_gpu_add(const std::string & key, const float * host_data,
++                                    int64_t tokens, int64_t d_in) {
++    if (!m_cublas || m_gram_cuda_failed || tokens <= 0) {
++        static bool logged = false;
++        if (!logged) {
++            logged = true;
++            LOG_WRN("%s: gram_gpu_add early-out key=%s tokens=%lld cublas=%p failed=%d\n",
++                    __func__, key.c_str(), (long long) tokens, (void *) m_cublas,
++                    (int) m_gram_cuda_failed);
++        }
++        return false;
++    }
++    const size_t bytes = (size_t) tokens * (size_t) d_in * sizeof(float);
++    if (bytes > m_gram_dev_X_bytes) {
++        if (m_gram_dev_X) { cudaFree(m_gram_dev_X); }
++        if (cudaMalloc(&m_gram_dev_X, bytes) != cudaSuccess) {
++            LOG_ERR("%s: cudaMalloc X failed for %s\n", __func__, key.c_str());
++            m_gram_cuda_failed = true;
++            return false;
++        }
++        m_gram_dev_X_bytes = bytes;
++    }
++    float * Gdev = nullptr;
++    auto git = m_gram_dev_G.find(key);
++    if (git == m_gram_dev_G.end()) {
++        const size_t gbytes = (size_t) d_in * (size_t) d_in * sizeof(float);
++        if (cudaMalloc(&Gdev, gbytes) != cudaSuccess) {
++            // VRAM pressure from accumulated device Grams: flush to disk
++            // (frees device buffers) and retry once before giving up.
++            LOG_WRN("%s: cudaMalloc Gram failed for %s, flushing and retrying\n", __func__, key.c_str());
++            flush_dev_grams();
++            if (cudaMalloc(&Gdev, gbytes) != cudaSuccess) {
++                LOG_ERR("%s: cudaMalloc Gram failed after flush for %s\n", __func__, key.c_str());
++                m_gram_cuda_failed = true;
++                return false;
++            }
++        }
++        cudaMemset(Gdev, 0, gbytes);
++        m_gram_dev_G[key] = { Gdev, d_in };
++        m_gram_dims[key] = d_in;
++        m_gram_dev_bytes += gbytes;
++    } else {
++        Gdev = git->second.first;
++    }
++    if (cudaMemcpy(m_gram_dev_X, host_data, bytes, cudaMemcpyHostToDevice) != cudaSuccess) {
++        LOG_ERR("%s: cudaMemcpy X failed for %s\n", __func__, key.c_str());
++        m_gram_cuda_failed = true;
++        return false;
++    }
++    const float alpha = 1.0f;
++    const float beta = 1.0f;
++    // device buffer holds row-major X (tokens x d_in); read as column-major
++    // M = X^T, Gram = M * M^T via OP_N x OP_T. Result is symmetric, so the
++    // column-major bytes are identical to the row-major Gram.
++    const cublasStatus_t st = cublasSgemm(m_cublas, CUBLAS_OP_N, CUBLAS_OP_T,
++            (int) d_in, (int) d_in, (int) tokens, &alpha,
++            m_gram_dev_X, (int) d_in, m_gram_dev_X, (int) d_in,
++            &beta, Gdev, (int) d_in);
++    if (st != CUBLAS_STATUS_SUCCESS) {
++        LOG_ERR("%s: cublasSgemm failed for %s (status %d)\n", __func__, key.c_str(), (int) st);
++        m_gram_cuda_failed = true;
++        return false;
++    }
++    m_gram_tokens[key] += tokens;
++    return true;
++}
++
++void IMatrixCollector::flush_dev_grams() const {
++    if (!m_gram_enabled) {
++        return;
++    }
++    std::error_code ec;
++    std::filesystem::create_directories(m_gram_dir, ec);
++    const int64_t seq = m_gram_flush_seq++;
++    if (m_gram_host_buffer) {
++        // Move device accumulators into host RAM maps; disk writes happen
++        // once at the end (save_grams(true) from the destructor). This
++        // avoids both VRAM thrash (working set > device cap) and repeated
++        // disk read-modify-write cycles during capture.
++        for (auto & kv : m_gram_dev_G) {
++            const std::string & key = kv.first;
++            float * dev = kv.second.first;
++            const int64_t d_in = kv.second.second;
++            std::vector<float> host((size_t) d_in * (size_t) d_in);
++            if (cudaMemcpy(host.data(), dev, host.size() * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) {
++                continue;
++            }
++            auto & dst = m_grams[key];
++            if (dst.empty()) {
++                dst.assign(host.size(), 0.0f);
++            }
++            for (size_t i = 0; i < host.size(); ++i) {
++                dst[i] += host[i];
++            }
++            cudaFree(dev);
++            m_gram_dev_bytes -= host.size() * sizeof(float);
++        }
++        m_gram_dev_G.clear();
++        return;
++    }
++    std::vector<std::string> keys;
++    keys.reserve(m_gram_dev_G.size());
++    for (const auto & kv : m_gram_dev_G) {
++        keys.push_back(kv.first);
++    }
++    for (const auto & key : keys) {
++        auto it = m_gram_dev_G.find(key);
++        if (it == m_gram_dev_G.end()) {
++            continue;
++        }
++        float * dev = it->second.first;
++        const int64_t d_in = it->second.second;
++        std::vector<float> host((size_t) d_in * (size_t) d_in);
++        if (cudaMemcpy(host.data(), dev, host.size() * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) {
++            continue;
++        }
++        // Append-parts mode: write only the delta accumulated since the last
++        // flush to a per-flush part file (dev buffer restarts at zero after
++        // free, so parts are pure deltas; merged offline by summing parts).
++        // Default mode: read-modify-write the cumulative gram file.
++        const std::string path = m_gram_append_parts
++            ? m_gram_dir + "/" + key + ".gram.f32.part" + std::to_string(seq)
++            : m_gram_dir + "/" + key + ".gram.f32";
++        if (!m_gram_append_parts) {
++            std::ifstream existing(path, std::ios::binary | std::ios::ate);
++            if (existing) {
++                const std::streamsize sz = existing.tellg();
++                if (sz == (std::streamsize) (host.size() * sizeof(float))) {
++                    existing.seekg(0);
++                    std::vector<float> old(host.size());
++                    existing.read(reinterpret_cast<char *>(old.data()), host.size() * sizeof(float));
++                    for (size_t i = 0; i < host.size(); ++i) {
++                        host[i] += old[i];
++                    }
++                }
++            }
++        }
++        std::ofstream out(path, std::ios::binary | std::ios::trunc);
++        out.write(reinterpret_cast<const char *>(host.data()), host.size() * sizeof(float));
++        cudaFree(dev);
++        m_gram_dev_bytes -= host.size() * sizeof(float);
++        m_gram_dev_G.erase(it);
++        LOG_INF("%s: flushed gram(gpu) %s d_in=%lld tokens=%lld -> %s\n", __func__, key.c_str(),
++                (long long) d_in,
++                (long long) (m_gram_tokens.count(key) ? m_gram_tokens.at(key) : 0), path.c_str());
++    }
++}
++#endif
++
++IMatrixCollector::~IMatrixCollector() {
++    if (m_gram_enabled) {
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++        // Final flush of any device Grams not yet written (periodic saves
++        // only flush above the threshold; see save_grams).
++        flush_dev_grams();
++#endif
++        save_grams(true);
++    }
++}
++
++void IMatrixCollector::save_grams(bool final) const {
++    if (!m_gram_enabled) {
++        return;
++    }
++    std::error_code ec;
++    std::filesystem::create_directories(m_gram_dir, ec);
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++    if (m_gram_host_buffer) {
++        // Device accumulators move to host RAM maps; disk writes below are
++        // deferred to the final save (destructor) in host-buffer mode.
++        flush_dev_grams();
++    }
++#endif
++    if (final || !m_gram_host_buffer) {
++        for (const auto & [name, gram] : m_grams) {
++            const std::string path = m_gram_dir + "/" + name + ".gram.f32";
++            std::ofstream out(path, std::ios::binary | std::ios::trunc);
++            out.write(reinterpret_cast<const char *>(gram.data()), gram.size() * sizeof(float));
++        }
++    }
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++    // Non-host modes flush device Grams on every save: periodic saves are
++    // infrequent, and the destructor runs after CUDA teardown (flush there
++    // would silently fail). Append-parts mode makes these writes delta-only.
++    if (!m_gram_host_buffer) {
++        flush_dev_grams();
++    }
++#endif
++    std::ofstream manifest(m_gram_dir + "/manifest.txt", std::ios::trunc);
++    for (const auto & [name, tokens] : m_gram_tokens) {
++        int64_t d_in = 0;
++#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
++        const auto dit = m_gram_dims.find(name);
++        if (dit != m_gram_dims.end()) {
++            d_in = dit->second;
++        }
++#endif
++        if (d_in <= 0) {
++            const auto git = m_grams.find(name);
++            if (git != m_grams.end()) {
++                d_in = (int64_t) std::llround(std::sqrt((double) git->second.size()));
++                if (d_in * d_in != (int64_t) git->second.size()) {
++                    d_in = 0;
++                }
++            }
++        }
++        if (d_in > 0) {
++            manifest << name << " " << d_in << " " << tokens << "\n";
++        }
++    }
+ }
+ 
+ bool IMatrixCollector::load_imatrix(const char * file_name) {
+-- 
+2.56.1
+

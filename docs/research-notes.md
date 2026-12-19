@@ -96,6 +96,55 @@ Weight-space error vs BF16 on Spark-X2.5-1.7B (imatrix on, rest of model at Q5_K
 - Ladder decision: removed `IQ1_S`, `Q3_K`, `TQ1_0`, `Q2_K` from `TIER_ORDER`. `IQ3_S` covers Q3_K's bitrate (3.44 vs 3.4375 bpw) with codebook+imatrix; Fracture Q3 legs remain training labels, not allocator rungs. Squeeze dungeon is now `IQ1_M`.
 - Zaya low-budget context (dry-run/preflight): at `size=4000` even the IQ1 floor estimates 4211 MiB (infeasible with default pins); at `4800` real below-4 exposure is SMSE 30 tensors/541 MiB < sMAPE 33/546.5 < Gnom 36/633 — SMSE's sub-4 toxicity spreads upgrades, Gnom bottom-up behaves barbell-like. Detail in `docs/zaya1.5-8b-diffusion-quants.draft.md`.
 
+## GPTQ via llama.cpp-native Gram capture (2026-12-17/18)
+
+Pipeline (no transformers stack): patched `llama-imatrix` taps Gram matrices
+per tensor/expert (`LLAMA_IMATRIX_GRAM_DIR`, GPU cuBLAS accumulation,
+append-parts/host-buffered flush, gram-only fast path) — patch saved as
+`patches/llama-imatrix-gram-gptq.patch` (fork commit `43f9fe5b7`, base
+upstream `05acd0303`). GPTQ compensation packs directly into native
+Q4_K/Q6_K payloads (`scripts/gptq_q4k_spike.py`, `scripts/gptq_q6k.py`,
+surgical apply in `gptq_q4k_apply.py` / `gptq_apply_dense.py`); IQ lattice
+types use block-granularity GPTQ through ggml's own quantizer via ctypes
+(`scripts/gptq_ggml.py`, adapted from the MIT-licensed Abyss block-GPTQ).
+Calibration corpus: RL reasoning v0.2 (A=131KB/30,720 tok, A+B=262KB/61,440 tok).
+Wiki is kept as exam only — no wiki calibration (would be fitting to the test).
+
+Zaya1.5 wiki KLD (b2048, Q8_0 ref; mean/median/max/RMSΔp/same-top):
+
+| build | mean | median | max | RMS | same-top |
+|---|---:|---:|---:|---:|---:|
+| Gnom-5200 RTN | 0.5597 | 0.0931 | 156.4 | 12.915 | 62.322 |
+| Gnom-5200 + GPTQ @30k | 0.6307 | 0.0855 | 310.0 | 13.038 | 62.925 |
+| Gnom-5200 + GPTQ @61k | **0.5040** | **0.0786** | 212.0 | **12.064** | **64.361** |
+| Gnom-4500 RTN | 1.6264 | 0.3858 | 199.3 | 18.982 | 38.463 |
+| Gnom-4500 + GPTQ Q4-only | 1.7316 | 0.3842 | 160.6 | 19.483 | 38.476 |
+| Gnom-4500 + GPTQ Q4+IQ | 1.7091 | 0.3885 | 140.5 | 18.970 | 38.013 |
+| Stock Q4_K_M RTN | 1.2006 | 0.2450 | 121.5* | — | — |
+| Stock dense GPTQ one-shot @61k | 0.6999 | 0.1089 | 113.9 | 13.585 | 59.470 |
+| Stock dense GPTQ sequential (2-layer chunks) | 0.6988 | 0.1096 | 320.9 | 13.579 | 59.217 |
+| Xylolabs Q4_K_M (external) | 0.3248 | 0.0524 | 121.5 | 10.745 | 69.842 |
+
+\* Xylolabs max shown for scale; stock RTN max from earlier protocol run.
+
+Findings:
+
+- Token scaling flips sign at Q4 grid: 30k tok GPTQ loses to RTN on wiki (0.6307),
+  61k tok wins (0.5040). Held-out RL sweep: damp 0.1 + shrinkage 256 already
+  optimal (flat basin); dense damp 0.03 ≈ 0.1 within noise.
+- Sequential (chunkwise recapture on hybrid trajectory) ≈ one-shot on wiki
+  (0.6988 vs 0.6999): cross-layer drift is **not** the dense failure cause.
+  Per-slice held-out RL→wiki Hessian wins everywhere (attn 8–9×); the wiki loss
+  is distribution-tail driven, not per-tensor.
+- Low budget (4500, down experts at IQ2_XXS): RL-calibrated compensation hurts
+  wiki mean at coarse grids despite 30–60% held-out RL Hessian wins; median
+  unchanged, max improves (199→141 with IQ compensation). IQ packers via
+  `ggml_quantize_chunk` validated (roundtrip-exact vs gguf dequantize).
+- HumanEval (Gnom-5200 GPTQ @30k): HE 154 = RTN, HE+ 142 vs 141, empties 4 vs 3 —
+  duel noise on all columns vs both RTN baseline and Xylolabs.
+- FP-space compensation + requantize (double rounding) is dead:
+  wiki 1.4393 vs RTN 0.5597 on Gnom-5200. Native-grid packing required.
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.
