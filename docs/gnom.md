@@ -32,6 +32,59 @@ Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for ti
 
 **`Gnom v5.3.1` currently has the best zero-shot.** It uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** is weaker on average; in some zero-shot MoE runs `Gnom` can still outperform `SMSE`; matching family + measured calibration improves results.
 
+#### Zero-shot workflow (worked example: MiniCPM5-15B-A2.5B-Unbound)
+
+For a model with no measured labels of its own: convert → imatrix →
+features → netpred → allocate. All commands below were run as-is
+(work dir holds generated files; replace paths for your model).
+
+```bash
+# 1. HF safetensors -> BF16 GGUF (llama.cpp convert script; arch must be
+#    supported by your llama.cpp build — check conversion/<arch>.py)
+python3 convert_hf_to_gguf.py <hf-dir> \
+  --outfile MiniCPM5-15B-A2.5B-Unbound-BF16.gguf --outtype bf16
+
+# 2. Quantized twin for imatrix generation (Q4_K_M ~10 GB for 15B;
+#    -ngl 99 with --n-cpu-moe N sized to fit VRAM, raise N on OOM)
+llama-quantize <model-BF16.gguf> <model-Q4_K_M.gguf> Q4_K_M
+llama-imatrix -m <model-Q4_K_M.gguf> -f corpus/rl_reasoning_v0.2.raw \
+  -o <model-imatrix.gguf> -c 1024 -t 8 -ngl 99 --n-cpu-moe 5
+
+# 3. Per-tensor features (schema must match the artifact below)
+python3 gnom/build_features.py --model <model-BF16.gguf> \
+  --imatrix <model-imatrix.gguf> --out features_<model>_v53.npz --schema v53
+
+# 4. Netpred table from a shipped k-fold artifact
+python3 scripts/predict_netpred.py \
+  --artifact gnom/artifacts/candidates/gnom_kfold_v53_2026-11-12.safetensors \
+  --family ling_moe \
+  --features features_<model>_v53.npz \
+  --model <model-BF16.gguf> --imatrix <model-imatrix.gguf> \
+  --base-bpw 5.5 --drop-bpw 4.5 --out netpred_<model>_v531_lingmoe.json
+
+# 5. Allocate (dry-run first: drop --run to preview, --dump-alloc to save)
+python3 main.py --model <model-BF16.gguf> --imatrix <model-imatrix.gguf> \
+  --size 8500 --utility gnom --netpred netpred_<model>_v531_lingmoe.json \
+  --pin-small 5 --output <model-MERNIK-Gnom-v531-8500.gguf \
+  --dump-alloc <model-gnom-8500-alloc.json
+```
+
+Sanity checks before trusting a generated table: key count should match
+the shipped table for the same architecture (166 units for
+MiniCPM5-15B), and a Spearman comparison against any existing table for
+a sibling checkpoint should be positive (Unbound regenerated table vs
+base MiniCPM5 table: 0.65). Beware artifact/scale mismatch: tables from
+different artifact generations can saturate the allocator differently
+(e.g. the v53-candidates table above stops upgrading at 8365 MiB on
+MiniCPM5-15B while the shipped v531 table spends to target at every
+size) — compare dry-run tier distributions before building.
+
+Waterfill alternative allocation (same netpred+imatrix, continuous
+objective): `scripts/waterfill.py --sizes 8500,9000,9500 --alpha 2.0`
+prints predicted damage vs the Gnom baseline alloc per size. Note its
+Q4 floor: targets below the all-Q4_K size are infeasible there
+(Gnom greedy can still go lower via IQ tiers).
+
 Aliases:
 
 - `--utility netpure` → `gnom` bottom-up, deprecated.
