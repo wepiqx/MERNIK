@@ -48,7 +48,29 @@ def main():
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    st, nets, meta = load_gnom.load(args.artifact)
+    if args.artifact.endswith(".npz"):
+        # k-fold trunk ensemble stored as npz with safetensors-style keys
+        # (<fam>/f<fold>/mu|sd, <fam>/f<fold>/s<seed>/W<i>): infer nets meta.
+        import re as _re
+        _z = np.load(args.artifact)
+        st = {k: _z[k] for k in _z.files}
+        _seeds = sorted({int(m.group(1)) for k in st
+                         for m in [_re.match(rf"{args.family}/f\d+/s(\d+)/W1$", k)] if m})
+        _folds = len([k for k in st if _re.match(rf"{args.family}/f\d+/mu$", k)])
+        _dims = []
+        _i = 1
+        while f"{args.family}/f0/s{_seeds[0]}/W{_i}" in st:
+            _w = st[f"{args.family}/f0/s{_seeds[0]}/W{_i}"]
+            if not _dims:
+                _dims.append(int(_w.shape[0]))
+            _dims.append(int(_w.shape[1]))
+            _i += 1
+        nets = {args.family: {"dims": ",".join(map(str, _dims)),
+                              "folds": _folds, "seeds": _seeds}}
+        meta = {}
+        print(f"npz artifact: folds={_folds} seeds={_seeds} dims={_dims}", flush=True)
+    else:
+        st, nets, meta = load_gnom.load(args.artifact)
     fams = load_gnom.families(st, nets)
     if args.family not in fams:
         raise SystemExit(f"family {args.family!r} not in artifact; available: {fams}")

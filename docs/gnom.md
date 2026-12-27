@@ -56,7 +56,7 @@ python3 gnom/build_features.py --model <model-BF16.gguf> \
 
 # 4. Netpred table from a shipped k-fold artifact
 python3 scripts/predict_netpred.py \
-  --artifact gnom/artifacts/candidates/gnom_kfold_v53_2026-11-12.safetensors \
+  --artifact gnom/artifacts/candidates/gnom_kfold_v531_5l_std_lingmoe_2026-11-18.npz \
   --family ling_moe \
   --features features_<model>_v53.npz \
   --model <model-BF16.gguf> --imatrix <model-imatrix.gguf> \
@@ -72,12 +72,13 @@ python3 main.py --model <model-BF16.gguf> --imatrix <model-imatrix.gguf> \
 Sanity checks before trusting a generated table: key count should match
 the shipped table for the same architecture (166 units for
 MiniCPM5-15B), and a Spearman comparison against any existing table for
-a sibling checkpoint should be positive (Unbound regenerated table vs
-base MiniCPM5 table: 0.65). Beware artifact/scale mismatch: tables from
-different artifact generations can saturate the allocator differently
-(e.g. the v53-candidates table above stops upgrading at 8365 MiB on
-MiniCPM5-15B while the shipped v531 table spends to target at every
-size) — compare dry-run tier distributions before building.
+a sibling checkpoint should be high (Unbound regenerated with the v531
+lingmoe artifact vs base MiniCPM5 table: 0.89). Artifact choice matters:
+the small v53 candidate trunk (36→8→4→1) produces a differently-scaled
+table whose allocator saturates at 8365 MiB on MiniCPM5-15B and never
+upgrades — use the artifact generation that produced the shipped tables
+for the family (here the v531 lingmoe npz above), and compare dry-run
+tier distributions before building.
 
 Waterfill alternative allocation (same netpred+imatrix, continuous
 objective): `scripts/waterfill.py --sizes 8500,9000,9500 --alpha 2.0`
