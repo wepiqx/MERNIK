@@ -9,5 +9,4 @@ nohup.out
 # private two-agent channel: local only, never push
 AGENTS.md
 provenance/
-train_net.py
 all.log
