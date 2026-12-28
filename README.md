@@ -59,13 +59,24 @@ Choose a `--netpred` table generated for the same model + imatrix; matching fami
 
 ## Features
 
-- Per-tensor tiers: `IQ1_S`, `IQ2_*`, `IQ3_*`, `Q3_K`, `IQ4_*`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `F16`, plus unavoidable `F32` pins.
+- Per-tensor tiers: `IQ1_M`, `IQ2_*`, `IQ3_*`, `IQ4_*`, `Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `F16`, plus unavoidable `F32` pins. Below-Q4 tiers unlock automatically when the Q4_K floor does not fit the budget.
 - Starts from a Q4_K-class floor, spends remaining bytes on measured or modeled damage, protects small control tensors (`--pin-small`, default **5 MiB** F16 payload threshold), and accounts for tied groups, MoE padding, embeddings, output, routers, MTP, F32/F16, and SSM/mHC pins.
 - Bottom-up greedy allocation + `--top-down` F16 blending; imatrix scoring; `MSE`; `SMSE`; `SMAPE`; `Gnom`. `SMSE` needs no extra table and beats `MSE`/`SMAPE` on most budgets, especially low / sub-Q4; `Gnom` needs generated `--netpred`, can run zero-shot on unseen models, and `Gnom` > `SMSE` when matching predictions are available.
 - [Layer-interleaved fusion + model soup](FUSION.md); [MTP head grafting](MTP.md); [SAGA](SAGA.md); [RINIQ](RINIQ-NEXT.md); [MiMo](MIMO.md); [Ornith](ORNITH.md); [Sensenova](SENSENOVA_LOOP.md).
 - [Smoothing v1](smooth_quant.py) + [Smoothing v2 experiments](FUSION.md); **parked, not default; verify KLD before deployment**.
 - Real llama.cpp dry-run; intended vs actual tensor types + real size; optional `--verify gpqa|he|all`, verify-only.
 - Multiple `--imatrix` consistency checks; llama.cpp receives only the first unless merged upstream.
+
+## GPTQ (llama.cpp-native)
+
+Optional second stage on top of any allocation: Gram matrices are captured
+by a patched `llama-imatrix` (GPU accumulation, MoE-expert aware), GPTQ
+compensation runs in Python, and codes are packed directly into native
+`Q4_K`/`Q6_K` payloads — or any IQ type via ggml's own quantizer
+(`ggml_quantize_chunk`). No transformers stack: calibration runs on the
+same llama.cpp binaries used for serving, including on hardware where
+torch GPTQ stacks cannot run. Build, capture rules and measured results:
+[GPTQ build & pipeline](docs/gptq-build.md).
 
 ## Why not standard llama quants?
 
@@ -79,6 +90,7 @@ Published checkpoints + per-family cards + measured results live in Hugging Face
 
 - [CLI reference](docs/cli.md) — quantization commands, flags, output, verification
 - [Gnom](docs/gnom.md) — learned damage ranker, artifacts, training pipeline
+- [GPTQ build & pipeline](docs/gptq-build.md) — Gram capture patch, native packing, capture rules
 
 #### Development
 
