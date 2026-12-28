@@ -359,17 +359,15 @@ def _push_upgrade(group_id: int,
 
 
 def _base_floor(ttype: str, cls: str, allow_q3: bool, has_imatrix: bool,
-                is_qat: bool = False, low_floor: str | None = None) -> str:
+                low_floor: str | None = None) -> str:
     """Minimum tier for a tensor: bottom-up starts here, top-down stops here."""
     if allow_q3 and (ttype in CAN_Q3 or cls in CAN_Q3) and has_imatrix:
         return low_floor or ALLOW_LOWER_FLOOR
-    if is_qat:
-        return "Q4_K" if cls == "attn_proj" else "IQ4_XS"
     return "Q4_K"
 
 
 def compute_initial_assignments(non_mtp_names: Set[str], mtp_names: Set[str],
-                                importance_table: Dict, allow_q3: bool, is_qat: bool = False,
+                                importance_table: Dict, allow_q3: bool,
                                 floor: str | None = None,
                                 f32_map: Dict[str, bool] | None = None,
                                 low_floor: str | None = None) -> Dict[str, str]:
@@ -392,7 +390,7 @@ def compute_initial_assignments(non_mtp_names: Set[str], mtp_names: Set[str],
         elif cls in ("norms", "ssm_params"):
             assignments[name] = "F16"
         else:
-            assignments[name] = floor or _base_floor(ttype, cls, allow_q3, has_imatrix, is_qat, low_floor)
+            assignments[name] = floor or _base_floor(ttype, cls, allow_q3, has_imatrix, low_floor=low_floor)
 
     return assignments
 
@@ -425,6 +423,61 @@ def build_groups(tied_groups: List[List[str]], non_mtp_names: Set[str],
     return group_registry
 
 
+def _prepare_pool(importance_table, model, free_pins, pin_small, legacy_1d):
+    """Shared pool/pin preparation for both allocator paths.
+
+    Sequential exclusion order (mtp -> embd -> router -> small) is the
+    historical bottom-up order; 1D tensors stay in the pool (priced F32 via
+    f32_map) and are reported separately as one_d_names for top-down.
+    Pin-small only covers 2D tensors (1D are F32 by binary law).
+    """
+    features = model.get("features", {})
+    has_mtp = features.get("has_mtp", False) and not free_pins
+    n_layers = features.get("n_layers", 31)
+    model_tensors = model.get("tensors", {})
+    ne_map = {k: v["n_elements"] for k, v in model_tensors.items()}
+    for tname, info in importance_table.items():
+        if tname not in ne_map:
+            ne_map[tname] = info["n_elements"]
+    f32_map = {} if legacy_1d else _f32_map(model_tensors)
+    moe_d_ff = features.get("moe_intermediate_size", 0)
+    padded_ne_map = dict(ne_map)
+    if moe_d_ff > 0 and moe_d_ff % 256 != 0:
+        aligned = ((moe_d_ff + 255) // 256) * 256
+        for name, n_el in ne_map.items():
+            ttype = importance_table.get(name, {}).get("type", get_tensor_type(name))
+            if ttype in MOE_PAD_TYPES:
+                padded_ne_map[name] = (n_el // moe_d_ff) * aligned
+    pool = set(ne_map.keys())
+    mtp_names = {n for n in pool if is_mtp_tensor(n, n_layers)} if has_mtp else set()
+    pool -= mtp_names
+    embd_names = {
+        n for n in pool
+        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in EMBD_PIN_TYPES
+    } if not free_pins else set()
+    pool -= embd_names
+    router_names = {
+        n for n in pool
+        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in ROUTER_PIN_TYPES
+    } if not free_pins else set()
+    pool -= router_names
+    one_d_names = {n for n in pool if f32_map.get(n, False)}
+    small_names = set()
+    if pin_small > 0 and not free_pins:
+        small_names = {
+            n for n in pool - one_d_names
+            if ne_map.get(n, 0) * 2.0 / (1024 * 1024) < pin_small
+        }
+        pool -= small_names
+    return {
+        "ne_map": ne_map, "padded_ne_map": padded_ne_map, "f32_map": f32_map,
+        "mtp_names": mtp_names, "embd_names": embd_names,
+        "router_names": router_names, "small_names": small_names,
+        "one_d_names": one_d_names, "pool_names": pool,
+        "has_mtp": has_mtp, "n_layers": n_layers,
+    }
+
+
 def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
                      target_size_mib: float, allow_q3: bool = False,
                      free_pins: bool = False,
@@ -454,70 +507,19 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     order = allowed_tiers or TIER_ORDER
     squeeze = allowed_tiers is not None
 
-    features = model.get("features", {})
-    has_mtp = features.get("has_mtp", False) and not free_pins
-    n_layers = features.get("n_layers", 31)
-    is_qat = features.get("is_qat", False)
-    model_tensors = model.get("tensors", {})
-
-    ne_map = {k: v["n_elements"] for k, v in model_tensors.items()}
-    for tname, info in importance_table.items():
-        if tname not in ne_map:
-            ne_map[tname] = info["n_elements"]
-
-    # 1D tensors (norms, biases) are F32 in the file no matter what tier the
-    # rules ask for. They are pinned and priced at F32 so the budget matches
-    # the artifact and the queue stops spending decisions on them.
-    f32_map = {} if legacy_1d else _f32_map(model_tensors)
-
-    # --- MoE padding (integer alignment) ---
-    moe_d_ff = features.get("moe_intermediate_size", 0)
-    padded_ne_map = dict(ne_map)
-    if moe_d_ff > 0 and moe_d_ff % 256 != 0:
-        aligned_d_ff = ((moe_d_ff + 255) // 256) * 256
-        for name, n_el in ne_map.items():
-            ttype = importance_table.get(name, {}).get("type", get_tensor_type(name))
-            if ttype in MOE_PAD_TYPES:
-                padded_ne_map[name] = (n_el // moe_d_ff) * aligned_d_ff
-    # -----------------------------------------------------------
-
-    all_names = set(ne_map.keys())
-    mtp_names = {n for n in all_names if is_mtp_tensor(n, n_layers)} if has_mtp else set()
-    non_mtp_names = all_names - mtp_names
-
-    # Pinned output/token_embd: fixed tier, excluded from budget and upgrades
-    # (llama.cpp writes them at the output/token types unconditionally).
-    # --free-pins: experiment — they join the normal pool instead.
-    embd_names = {
-        n for n in non_mtp_names
-        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in EMBD_PIN_TYPES
-    } if not free_pins else set()
-    non_mtp_names -= embd_names
-
-    # Pinned MoE routers: always F16, outside the budget.
-    router_names = {
-        n for n in non_mtp_names
-        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in ROUTER_PIN_TYPES
-    } if not free_pins else set()
-    non_mtp_names -= router_names
-
-    # --pin-small: tensors under pin_small MiB (F16 weight) join the pin set,
-    # outside the flexible queue. F16 is the historical default; Q8_0 is an
-    # experiment that frees ~47% of the true-2D pin payload for flex upgrades
-    # while still protecting those tensors from the greedy queue. 1D tensors
-    # land F32 by the binary's law regardless; the preflight says so loudly.
-    small_names = set()
-    if pin_small > 0 and not free_pins:
-        small_names = {
-            n for n in non_mtp_names
-            if ne_map.get(n, 0) * 2.0 / (1024 * 1024) < pin_small
-        }
-        non_mtp_names -= small_names
-
-    tensor_importance = {}
-    for name in non_mtp_names:
-        raw_imp = importance_table.get(name, {}).get("importance_mean", 0.0)
-        tensor_importance[name] = raw_imp
+    _prep = _prepare_pool(importance_table, model, free_pins, pin_small, legacy_1d)
+    ne_map = _prep["ne_map"]
+    padded_ne_map = _prep["padded_ne_map"]
+    f32_map = _prep["f32_map"]
+    mtp_names = _prep["mtp_names"]
+    embd_names = _prep["embd_names"]
+    router_names = _prep["router_names"]
+    small_names = _prep["small_names"]
+    non_mtp_names = _prep["pool_names"]
+    has_mtp = _prep["has_mtp"]
+    n_layers = _prep["n_layers"]
+    tensor_importance = {n: importance_table.get(n, {}).get("importance_mean", 0.0)
+                         for n in non_mtp_names}
 
     group_registry = build_groups(tied_groups, non_mtp_names, ne_map, padded_ne_map,
                                   f32_map=f32_map)
@@ -546,7 +548,7 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
     def _initial_assignments(allow_low: bool,
                              low_floor: str | None = None) -> Dict[str, str]:
         a = compute_initial_assignments(
-            non_mtp_names, mtp_names, importance_table, allow_low, is_qat,
+            non_mtp_names, mtp_names, importance_table, allow_low,
             floor=(order[0] if squeeze else None), f32_map=f32_map,
             low_floor=low_floor)
         for n in embd_names:
@@ -692,59 +694,18 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
     uopt = dict(uopt or {"mode": "mse"})
     uopt["top_down"] = True
 
-    features = model.get("features", {})
-    has_mtp = features.get("has_mtp", False) and not free_pins
-    n_layers = features.get("n_layers", 31)
-    is_qat = features.get("is_qat", False)
-    model_tensors = model.get("tensors", {})
-
-    ne_map = {k: v["n_elements"] for k, v in model_tensors.items()}
-    for tname, info in importance_table.items():
-        if tname not in ne_map:
-            ne_map[tname] = info["n_elements"]
-
-    # 1D tensors are F32 in the file whatever the tier says. They are pinned
-    # here (outside the budget) and priced at F32 — top-down used to feed
-    # them into the downgrade queue, "freeing" megabytes that the binary
-    # never gave back, and generating rules that cannot take effect.
-    f32_map = {} if legacy_1d else _f32_map(model_tensors)
-
-    # --- MoE padding (same as bottom-up) ---
-    moe_d_ff = features.get("moe_intermediate_size", 0)
-    padded_ne_map = dict(ne_map)
-    if moe_d_ff > 0 and moe_d_ff % 256 != 0:
-        aligned_d_ff = ((moe_d_ff + 255) // 256) * 256
-        for name, n_el in ne_map.items():
-            ttype = importance_table.get(name, {}).get("type", get_tensor_type(name))
-            if ttype in MOE_PAD_TYPES:
-                padded_ne_map[name] = (n_el // moe_d_ff) * aligned_d_ff
-    # --------------------------------------
-
-    all_names = set(ne_map.keys())
-    mtp_names = {n for n in all_names if is_mtp_tensor(n, n_layers)} if has_mtp else set()
-    rest = all_names - mtp_names
-    embd_names = {
-        n for n in rest
-        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in EMBD_PIN_TYPES
-    } if not free_pins else set()
-    flex_names = rest - embd_names
-    router_names = {
-        n for n in flex_names
-        if importance_table.get(n, {}).get("type", get_tensor_type(n)) in ROUTER_PIN_TYPES
-    } if not free_pins else set()
-    flex_names -= router_names
-    one_d_names = {n for n in flex_names if f32_map.get(n, False)}
-    flex_names -= one_d_names
-    small_names = set()
-    if pin_small > 0 and not free_pins:
-        small_names = {
-            n for n in flex_names
-            if ne_map.get(n, 0) * 2.0 / (1024 * 1024) < pin_small
-        }
-        flex_names -= small_names
-    tensor_importance = {}
-    for name in flex_names:
-        tensor_importance[name] = importance_table.get(name, {}).get("importance_mean", 0.0)
+    _prep = _prepare_pool(importance_table, model, free_pins, pin_small, legacy_1d)
+    ne_map = _prep["ne_map"]
+    padded_ne_map = _prep["padded_ne_map"]
+    f32_map = _prep["f32_map"]
+    mtp_names = _prep["mtp_names"]
+    embd_names = _prep["embd_names"]
+    router_names = _prep["router_names"]
+    small_names = _prep["small_names"]
+    one_d_names = _prep["one_d_names"]
+    flex_names = _prep["pool_names"] - one_d_names
+    tensor_importance = {n: importance_table.get(n, {}).get("importance_mean", 0.0)
+                         for n in flex_names}
 
     assignments = {n: MTP_DEPLOY_TIER for n in mtp_names}
     for n in embd_names:
@@ -769,7 +730,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
             ttype = rep_info["type"] if "type" in rep_info else get_tensor_type(n)
             cls = get_tensor_class(ttype)
             floors.append(_tier_index(_base_floor(
-                ttype, cls, allow_q3, "importance_mean" in rep_info, is_qat,
+                ttype, cls, allow_q3, "importance_mean" in rep_info,
                 low_floor)))
         group_floors[g_id] = _tier_at(min(floors))
 

@@ -40,7 +40,6 @@ def _model_groups(model, imatrix, netpred):
     features = model.get("features", {})
     has_mtp = features.get("has_mtp", False)
     n_layers = features.get("n_layers", 31)
-    is_qat = features.get("is_qat", False)
     tensors = model.get("tensors", {})
     importance = build_importance_table(imatrix, model)
     ne_map = {k: v["n_elements"] for k, v in tensors.items()}
@@ -83,19 +82,18 @@ def _model_groups(model, imatrix, netpred):
         "mtp_names": mtp_names, "embd_names": embd_names,
         "router_names": router_names, "one_d_names": one_d_names,
         "flex_names": flex_names, "group_registry": group_registry,
-        "fixed_cost": fixed_cost, "is_qat": is_qat,
+        "fixed_cost": fixed_cost,
         "importance": importance,
     }
 
 
-def _group_meta(g, importance, netpred, alpha, is_qat=False, max_tier=None):
+def _group_meta(g, importance, netpred, alpha, max_tier=None):
     names, n_el, n_pad, f32 = g
     rep = names[0]
     info = importance.get(rep, {})
     ttype = info.get("type", get_tensor_type(rep))
     cls = get_tensor_class(ttype)
-    floor = _base_floor(ttype, cls, False, "importance_mean" in info,
-                        is_qat=is_qat)
+    floor = _base_floor(ttype, cls, False, "importance_mean" in info)
     ceil = max_tier or "F16"
     lo = _tier_index(floor)
     hi = min(_tier_index(ceil), len(TIER_ORDER) - 1)
@@ -238,7 +236,7 @@ def _hist(gms, tiers):
 
 def _run_size(args, model, groups, size):
     gms = [_group_meta(g, groups["importance"], args.netpred, args.alpha,
-                       is_qat=groups["is_qat"], max_tier=args.max_tier)
+                       max_tier=args.max_tier)
            for g in groups["group_registry"].values()]
     budget = size - groups["fixed_cost"]
     tiers, cost, damage = _waterfill(gms, budget, args.alpha)

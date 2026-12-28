@@ -23,8 +23,7 @@ import protocol
 
 
 def _get_base_type(model: dict) -> str:
-    is_qat = model.get("features", {}).get("is_qat", False)
-    return "IQ4_XS" if is_qat else "Q5_K_M"
+    return "Q5_K_M"
 
 
 def main():

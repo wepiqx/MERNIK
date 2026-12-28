@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Trunk .npz -> netpred.json: per-unit predicted damage for one model.
 
+DEPRECATED for new work: use scripts/predict_netpred.py (safetensors/np​z
+k-fold artifacts via load_gnom). This path remains for old single-trunk
+.npz artifacts only.
+
 Unit features are aggregated EXACTLY like gnom/train_gnom.py load_pool_multi
 (same w-centering on the model's own median, same timp z-score stats from
 the model's own features file, same logN median), and keys use the
