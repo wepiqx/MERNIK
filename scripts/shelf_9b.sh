@@ -1,13 +1,14 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # 9B duel at the Q4 floor: Gnom (netpure) vs SMSE, both @5300, same protocol.
 # Ordinary protocol (the Ornith family default) + --cache-ram 0 (RAM hygiene,
 # does not change answers). One GPU job at a time; HE+ after each arm.
 set -u
-cd /mnt/Vsio/MERNIK || exit 1
-PY=/home/wepiqx/.venvs/ar/bin/python
-M=/mnt/Vsio/assets/models
-E=/mnt/Vsio/MERNIK/eval_results
-LOG=/mnt/Vsio/assets/labels/shelf_9b.log
+cd "${MERNIK_ROOT}/." || exit 1
+PY="${HOME}/.venvs/ar/bin/python"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+E="${MERNIK_ROOT}/eval_results"
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_9b.log"
 PIDFILE=/tmp/shelf_9b.pid
 
 export HE_TEMP=1.0 HE_TOP_P=0.95 HE_TOP_K=20 HE_MIN_P=0.0
@@ -26,9 +27,9 @@ he_arm() {   # tag model
     HUMANEVAL_SERVE_MODEL="$model" HUMANEVAL_OUT="$out" \
         $PY -u scripts/run_humaneval.py >> "$LOG" 2>&1
     echo "=== HE $tag done $(date '+%F %T') ===" >> "$LOG"
-    if [ -x /home/wepiqx/.venvs/ar/bin/evalplus.evaluate ]; then
+    if [ -x "${HOME}/.venvs/ar/bin/evalplus.evaluate" ]; then
         echo "=== HE+ $tag $(date '+%F %T') ===" >> "$LOG"
-        /home/wepiqx/.venvs/ar/bin/evalplus.evaluate humaneval --samples "$out" >> "$LOG" 2>&1
+        "${HOME}/.venvs/ar/bin/evalplus.evaluate" humaneval --samples "$out" >> "$LOG" 2>&1
     fi
 }
 

@@ -30,8 +30,10 @@ from imatrix_reader import (read_imatrix, combine_imatrix, detect_tied_groups,
                             build_importance_table)
 from classifier import optimal_classify, optimal_classify_topdown, compute_stats
 
-DL = "/mnt/Vsio/Downloads"
-PROG = "/mnt/Vsio/shq-program/models"
+DATA_ROOT = os.environ.get("MERNIK_DATA_ROOT", ROOT)
+DL = os.path.join(DATA_ROOT, "Downloads")
+PROG = os.path.join(DATA_ROOT, "shq-program", "models")
+ASSETS = os.path.join(DATA_ROOT, "assets", "models")
 
 # (label, model, imatrix, size_mib, utility, top_down, allow_q3, golden)
 CASES = [
@@ -104,7 +106,7 @@ CASES = [
      7500, "huber", False, False, None),
 
     ("Ling-3.0-tiny @5100 gnom (top-down, netpred)",
-     "/mnt/Vsio/assets/models/Ling-3.0-tiny-bf16.gguf",
+     f"{ASSETS}/Ling-3.0-tiny-bf16.gguf",
      f"{PROG}/Ling-3.0-tiny-imatrix.gguf",
      5100, "gnom", True, False, None),
 ]

@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # 9B wiki-fidelity chain (2026-10-23):
 #   ref on WIKI from the Q8 base (deviation from the 4B BF16-ref protocol,
 #   README note pending — Q8-vs-BF16 adds a ~constant offset to every arm,
@@ -9,11 +10,11 @@
 # therefore the >70 GB size check. Strict GPU queue: waits for any running
 # llama-quantize first (the Q8 base IS the ref model).
 set -u
-B=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
-M=/mnt/Vsio/assets/models
-R=/mnt/Vsio/assets/refs
-WIKI=/mnt/Vsio/wikitext-2-raw/wiki.test.raw
-LOG=/mnt/Vsio/assets/labels/shelf_9b_kld_wiki.log
+B="${HOME}/llama.cpp/build/bin/llama-perplexity"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+R="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs"
+WIKI="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw"
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_9b_kld_wiki.log"
 REFQ8=$M/Ornith-1.5-9B-Q8_0.gguf
 REFDAT=$R/ref_ornithq8_wiki.dat
 

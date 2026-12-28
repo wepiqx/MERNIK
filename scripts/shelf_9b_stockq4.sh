@@ -1,17 +1,18 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # Stock control: Ornith-1.5-9B plain Q4_K_M (no imatrix, no allocator) through
 # the full shelf — the row the top never had. Protocol identical to shelf_9b.sh:
 # HE (temp 1.0, top_p .95, top_k 20, 164 tasks) -> HE+ (evalplus) ->
 # PPL (wiki, -c 1024 -b 128, seed 7) -> KLD on wiki vs the BF16 ref.
 set -u
-cd /mnt/Vsio/MERNIK || exit 1
-PY=/home/wepiqx/.venvs/ar/bin/python
-B=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
-M=/mnt/Vsio/assets/models
-R=/mnt/Vsio/assets/refs
-E=/mnt/Vsio/MERNIK/eval_results
-LOG=/mnt/Vsio/assets/labels/shelf_9b_stockq4.log
-WIKI=/mnt/Vsio/wikitext-2-raw/wiki.test.raw
+cd "${MERNIK_ROOT}/." || exit 1
+PY="${HOME}/.venvs/ar/bin/python"
+B="${HOME}/llama.cpp/build/bin/llama-perplexity"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+R="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs"
+E="${MERNIK_ROOT}/eval_results"
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_9b_stockq4.log"
+WIKI="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw"
 REF14=$R/ref_ornithbf16_wiki.dat
 Q4KM=$M/Ornith-1.5-9B-Q4_K_M.gguf
 TAG=ornithstockq4km
@@ -41,9 +42,9 @@ else
 fi
 
 # --- 2. HumanEval+ (evalplus) ---
-if [ -x /home/wepiqx/.venvs/ar/bin/evalplus.evaluate ]; then
+if [ -x "${HOME}/.venvs/ar/bin/evalplus.evaluate" ]; then
     step "HE+ $TAG"
-    /home/wepiqx/.venvs/ar/bin/evalplus.evaluate humaneval --samples "$out" >> "$LOG" 2>&1
+    "${HOME}/.venvs/ar/bin/evalplus.evaluate" humaneval --samples "$out" >> "$LOG" 2>&1
 fi
 
 # --- 3. PPL on wiki (canary) ---

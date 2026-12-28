@@ -2,12 +2,12 @@
   "version": "rl-reasoning-v0.2",
   "created_utc": "2026-11-06T22:46:38+00:00",
   "base": {
-    "path": "/mnt/Vsio/MERNIK/corpus/rl_reasoning_mini.raw",
+    "path": "corpus/rl_reasoning_mini.raw",
     "sha256": "82b2e153233eb79c2f9034763554758a644d1707422e85db7be84de400866fbe",
     "rows": 343
   },
   "source": {
-    "path": "/mnt/Vsio/Downloads/code.parquet",
+    "path": "${MERNIK_DATA_ROOT}/Downloads/code.parquet",
     "sha256": "3a5310751054dad1ac58cbf407c9234c1bf7775af5f3cc9be57474b39bd2a93b",
     "rows": 2602
   },
@@ -27,7 +27,7 @@
   },
   "rows": 343,
   "result": {
-    "path": "/mnt/Vsio/MERNIK/corpus/rl_reasoning_v0.2.raw",
+    "path": "corpus/rl_reasoning_v0.2.raw",
     "sha256": "c2681d7572b16226ea2774024afb85febd94007055148d0d60645a1c3d5f8578",
     "chars": 482886
   },

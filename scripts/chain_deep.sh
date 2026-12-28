@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # Deep-tier label chain — flexible start/stop.
 # Jobs, in order: finish 4B-Q4 -> 1.7B-Q3 -> 4B-Q3.
 # Every job is --resume, so killing and restarting is loss-free.
@@ -8,19 +9,19 @@
 #   ./chain_deep.sh status    # show progress + label counts
 #   ./chain_deep.sh log       # tail the log
 set -u
-cd /mnt/Vsio/MERNIK || exit 1
-export PYTHONPATH=/home/wepiqx/llama.cpp/gguf-py
-export LLAMA_QUANTIZE=/home/wepiqx/llama.cpp/build/bin/llama-quantize
-export LLAMA_PPL=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
+cd "${MERNIK_ROOT}/." || exit 1
+export PYTHONPATH="${HOME}/llama.cpp/gguf-py"
+export LLAMA_QUANTIZE="${HOME}/llama.cpp/build/bin/llama-quantize"
+export LLAMA_PPL="${HOME}/llama.cpp/build/bin/llama-perplexity"
 
-M4=/mnt/Vsio/assets/models/Spark-X2.5-4B.gguf
-I4=/mnt/Vsio/assets/models/Spark-X2.5-4B-imatrix.gguf
-R4=/mnt/Vsio/assets/refs/ref_4b_rlmini.dat
-M17=/mnt/Vsio/assets/models/Spark-X2.5-1.7B-BF16.gguf
-I17=/mnt/Vsio/assets/models/Spark-X2.5-1.7B-imatrix.gguf
-R17=/mnt/Vsio/assets/refs/ref_17_rlmini.dat
-CORPUS=/mnt/Vsio/rl_reasoning_mini.raw
-L=/mnt/Vsio/assets/labels
+M4="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models/Spark-X2.5-4B.gguf"
+I4="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models/Spark-X2.5-4B-imatrix.gguf"
+R4="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs/ref_4b_rlmini.dat"
+M17="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models/Spark-X2.5-1.7B-BF16.gguf"
+I17="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models/Spark-X2.5-1.7B-imatrix.gguf"
+R17="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs/ref_17_rlmini.dat"
+CORPUS="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/rl_reasoning_mini.raw"
+L="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels"
 PIDFILE=/tmp/chain_deep.pid
 LOG="$L/chain_deep.log"
 SWEEP="python3 -u scripts/group_damage_sweep.py"

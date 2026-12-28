@@ -40,7 +40,9 @@ LEDGER_DIR = ROOT
 # so `ledger.py --check` called them non-reproducible when they are merely
 # filed elsewhere. Read-only, never used for the standings table: those
 # builds belong to another era and another model family.
-EXTERNAL_RESULTS = ["/mnt/Vsio/ASHQ1 battlefield/eval_results"]
+ARCHIVE_ROOT = os.environ.get("MERNIK_ARCHIVE_ROOT")
+EXTERNAL_RESULTS = ([os.path.join(ARCHIVE_ROOT, "eval_results")]
+                    if ARCHIVE_ROOT else [])
 
 
 def archive_hits(score):

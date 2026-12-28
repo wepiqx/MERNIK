@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # X2.6-4B shelf: measurement queue — one GPU job at a time, no collisions.
 #
 #   1) KLD column vs the BF16 base (wiki corpus — held out from the labels)
@@ -10,15 +11,15 @@
 #
 #   ./shelf_x26.sh start | stop | status
 set -u
-cd /mnt/Vsio/MERNIK || exit 1
-PY=/home/wepiqx/.venvs/ar/bin/python
-B=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
-M=/mnt/Vsio/assets/models
-R=/mnt/Vsio/assets/refs
-E=/mnt/Vsio/MERNIK/eval_results
-WIKI=/mnt/Vsio/wikitext-2-raw/wiki.test.raw
+cd "${MERNIK_ROOT}/." || exit 1
+PY="${HOME}/.venvs/ar/bin/python"
+B="${HOME}/llama.cpp/build/bin/llama-perplexity"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+R="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs"
+E="${MERNIK_ROOT}/eval_results"
+WIKI="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw"
 NGL=31
-LOG=/mnt/Vsio/assets/labels/shelf_x26.log
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_x26.log"
 PIDFILE=/tmp/shelf_x26.pid
 
 export HE_TEMP=1.0 HE_TOP_P=0.95 HE_MIN_P=0.05 HE_TOP_K=0
@@ -43,16 +44,16 @@ he_arm() {   # tag model
 he_plus() {  # samples
     local out=$1
     [ -f "$out" ] || return 0
-    if [ -x /home/wepiqx/.venvs/ar/bin/evalplus.evaluate ]; then
+    if [ -x "${HOME}/.venvs/ar/bin/evalplus.evaluate" ]; then
         echo "=== HE+ $(basename "$out") $(date '+%F %T') ===" >> "$LOG"
-        /home/wepiqx/.venvs/ar/bin/evalplus.evaluate humaneval --samples "$out" >> "$LOG" 2>&1
+        "${HOME}/.venvs/ar/bin/evalplus.evaluate" humaneval --samples "$out" >> "$LOG" 2>&1
     fi
 }
 
 run() {
     echo "=== shelf queue start $(date '+%F %T') ===" >> "$LOG"
     # wait for any running battery/server to finish
-    while pgrep -f "llama-server -m /mnt/Vsio/assets" >/dev/null; do sleep 30; done
+    while pgrep -f "llama-server -m ${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets" >/dev/null; do sleep 30; done
     while pgrep -f "llama-perplexity" >/dev/null; do sleep 20; done
     sleep 5
 
@@ -61,7 +62,7 @@ run() {
         echo "=== 1) REF exists, skipping $(date '+%T') ===" >> "$LOG"
     else
         echo "=== 1) REF from BF16 base (wiki) $(date '+%T') ===" >> "$LOG"
-        $B -m /mnt/Vsio/Downloads/Spark-X2.6-4B.gguf -f $WIKI --save-all-logits "$R/ref_spark26_wiki.dat" \
+        $B -m "${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/Downloads/Spark-X2.6-4B.gguf" -f $WIKI --save-all-logits "$R/ref_spark26_wiki.dat" \
            -c 1024 -b 128 -ngl $NGL --load-mode mmap --seed 7 >> "$LOG" 2>&1
     fi
     for f in Spark-X2.6-4B-Q4_K_M Spark-X2.6-4B-MERNIK-2250-SMSE \

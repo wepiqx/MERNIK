@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import argparse
 import hashlib
 import json
@@ -9,11 +10,9 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-BASE = Path("/mnt/Vsio/MERNIK/corpus/rl_reasoning_mini.raw")
-THREEJS = Path("/mnt/Vsio/Downloads/train-00000.parquet")
-OUT = Path("/mnt/Vsio/MERNIK/corpus/rl-reasoning-kld.raw")
-META = Path("/mnt/Vsio/MERNIK/corpus/rl-reasoning-kld.meta.json")
-TOP = Path("/mnt/Vsio/rl-reasoning-kld.raw")
+BASE = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl_reasoning_mini.raw')))
+OUT = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl-reasoning-kld.raw')))
+META = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl-reasoning-kld.meta.json')))
 HEADER_RE = re.compile(r"(?m)^=== (RL/\w+) #(\d+) ===\n")
 
 
@@ -45,6 +44,12 @@ def main():
     ap.add_argument("--max-total", type=int, default=60000)
     args = ap.parse_args()
 
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if not data_root:
+        ap.error("set MERNIK_DATA_ROOT to the directory containing Downloads/")
+    threejs_path = Path(data_root) / "Downloads/train-00000.parquet"
+    top_path = Path(data_root) / "rl-reasoning-kld.raw"
+
     base_bytes = BASE.read_bytes()
     base_text = base_bytes.decode("utf-8")
     rows = parse_corpus(base_text)
@@ -54,7 +59,7 @@ def main():
     removed_code_keys = {(r["tag"], r["id"]) for r in removed_code}
     kept = [r for r in rows if r["tag"] != "RL/music" and (r["tag"], r["id"]) not in removed_code_keys]
 
-    table = pq.read_table(THREEJS)
+    table = pq.read_table(threejs_path)
     messages = table["messages"].to_pylist()
     ids = table["id"].to_pylist()
     titles = table["title"].to_pylist()
@@ -141,7 +146,7 @@ def main():
     out_text = "\n\n".join(f"=== {r['tag']} #{r['id']} ===\n{r['body']}" for r in kept).rstrip() + "\n"
     out_bytes = out_text.encode("utf-8")
     OUT.write_bytes(out_bytes)
-    TOP.write_bytes(out_bytes)
+    top_path.write_bytes(out_bytes)
 
     counts = Counter(r["tag"] for r in kept)
     meta = {
@@ -149,8 +154,8 @@ def main():
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "base": {"path": str(BASE), "sha256": digest(base_bytes), "rows": len(rows)},
         "threejs": {
-            "path": str(THREEJS),
-            "sha256": digest(THREEJS.read_bytes()),
+            "path": str(threejs_path),
+            "sha256": digest(threejs_path.read_bytes()),
             "rows": table.num_rows,
         },
         "selection": {

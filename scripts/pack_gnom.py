@@ -21,6 +21,7 @@ Feature order (18 = onehot6 + 6 scalars + wstats4 + tails2):
   [17] log10(imp_sum+1)
 Rows are z-scored per model pool (loader standardize); target damage_kld.
 """
+from pathlib import Path
 import sys
 import os
 import json
@@ -28,7 +29,7 @@ import time
 
 import numpy as np
 
-_ROOT = "/mnt/Vsio/MERNIK"
+_ROOT = str((Path(__file__).resolve().parents[1] / '.'))
 sys.path.insert(0, _ROOT)
 sys.path.insert(0, _ROOT + "/gnom")
 from tinynet import standardize, init_params, train, forward, TYPES

@@ -4,6 +4,8 @@
 SAME bitrate? numpy-only, CPU minutes. If yes -> output-MSE stage,
 then engine work is justified. If no -> the idea dies cheap.
 """
+import os
+from pathlib import Path
 import subprocess
 import numpy as np
 
@@ -26,7 +28,7 @@ def kmeans_w(x, w, k=4, iters=50, seed=7):
 
 def run(src, dst, typ):
     r = subprocess.run(
-        ["/home/wepiqx/llama.cpp/build/bin/llama-quantize",
+        [str((Path.home() / 'llama.cpp/build/bin/llama-quantize')),
          "--tensor-type", ".*=%s" % typ, src, dst, "Q8_0"],
         capture_output=True, text=True)
     return r.returncode == 0
@@ -35,8 +37,12 @@ def run(src, dst, typ):
 if __name__ == "__main__":
     import sys
     import gguf
-    path = sys.argv[1] if len(sys.argv) > 1 else \
-        "/mnt/Vsio/Downloads/Spark-X2.5-4B.gguf"  # 7.6GB: fits 16GB RAM
+    path = sys.argv[1] if len(sys.argv) > 1 else None
+    if path is None:
+        data_root = os.environ.get("MERNIK_DATA_ROOT")
+        if not data_root:
+            raise SystemExit("set MERNIK_DATA_ROOT or pass a model path")
+        path = str(Path(data_root) / "Downloads/Spark-X2.5-4B.gguf")
     picks = sys.argv[2:] or ["blk.12.ffn_down.weight", "blk.12.attn_output.weight",
                              "blk.0.ffn_down.weight", "blk.20.attn_qkv.weight"]
     r = gguf.GGUFReader(path)

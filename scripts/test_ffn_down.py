@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Force ffn_down to specific tier, test PPL."""
+from pathlib import Path
 
 import argparse
 import os
@@ -18,11 +19,20 @@ from constants import (
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LLAMA_PPL = os.environ.get(
-    "LLAMA_PPL", "/home/wepiqx/llama.cpp/build/bin/llama-perplexity"
+    "LLAMA_PPL", str((Path.home() / 'llama.cpp/build/bin/llama-perplexity'))
 )
 WIKITEXT_DATA = os.environ.get(
-    "WIKITEXT_DATA", "/mnt/Vsio/wikitext-2-raw/wiki.test.raw"
+    "WIKITEXT_DATA"
 )
+
+
+def wikitext_path():
+    if WIKITEXT_DATA:
+        return WIKITEXT_DATA
+    root = os.environ.get("MERNIK_DATA_ROOT")
+    if not root:
+        raise RuntimeError("set WIKITEXT_DATA or MERNIK_DATA_ROOT")
+    return str(Path(root) / "wikitext-2-raw/wiki.test.raw")
 
 
 def build_assignments(all_names, ffn_down_tier):
@@ -63,7 +73,7 @@ def test_tier(model, imatrix_path, model_path, all_names, out_dir, tier):
     cmd = [
         LLAMA_PPL,
         "-m", out_path,
-        "-f", WIKITEXT_DATA,
+        "-f", wikitext_path(),
         "-c", "1024", "-ngl", "99"
     ]
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=900)

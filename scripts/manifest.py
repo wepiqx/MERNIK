@@ -36,7 +36,9 @@ PROVENANCE = os.path.join(ROOT, "provenance")
 # best-effort, read-only, and if the path ever disappears the tool degrades to
 # "not found" instead of failing. Not a dependency, and deliberately NOT a
 # battery source here: those builds are another era and another model family.
-EXTERNAL_RESULTS = ["/mnt/Vsio/ASHQ1 battlefield/eval_results"]
+ARCHIVE_ROOT = os.environ.get("MERNIK_ARCHIVE_ROOT")
+EXTERNAL_RESULTS = ([os.path.join(ARCHIVE_ROOT, "eval_results")]
+                    if ARCHIVE_ROOT else [])
 LEDGERS = ["README.md", "FUSION.md", "README-ZOO.md", "MIMO.md",
            "RINIQ-NEXT.md", "MTP.md", "SAGA.md", "DIARY.md"]
 
@@ -48,9 +50,8 @@ LEDGERS = ["README.md", "FUSION.md", "README-ZOO.md", "MIMO.md",
 # question cannot be re-opened from a code-reading alone.
 DECISIONS = {
     "2026-09-28-permanent-unverifiable": (
-        "The only build->path record that ever existed was "
-        "/tmp/opencode/chain.log, destroyed by a reboot; /mnt/Vsio/chain-*.log "
-        "survived but covers 3 sessions. Batteries outside those sessions are "
+        "The original build-to-path log was lost; partial chain logs survived "
+        "but cover only three sessions. Batteries outside those sessions are "
         "marked PERMANENT-UNVERIFIABLE, not pending: no further source is "
         "coming. Their scores stand as contemporaneous ledger measurements "
         "(counted and written the same day); their served model does not "

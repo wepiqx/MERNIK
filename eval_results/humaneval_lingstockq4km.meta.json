@@ -27,7 +27,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/assets/models/Ling-3.0-tiny-Q4_K_M.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/assets/models/Ling-3.0-tiny-Q4_K_M.gguf",
   "serve_sha256": "5a98704e082a1617b7ff6399e5ebd98d3c4a0a12c7e7bfe0be29baec3e6bd364",
   "server_args": [
     "-ngl",
@@ -41,7 +41,7 @@
     "--reasoning-effort",
     "high"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-25T15:57:14"
 }

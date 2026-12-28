@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # 9B fidelity chain: KLD + PPL for EVERY arm, split per step.
 # Arms: NETPURE, SMSE (duel) + LAWONLY, DEEP (falsification controls).
 # HE only runs for NETPURE/SMSE (shelf_9b.sh); this script owns the rest.
@@ -8,12 +9,12 @@
 # all arms, so comparisons are paired; absolute values carry the
 # CUDA-vs-Vulkan forge offset (only the relative arms-vs-arms is clean).
 set -u
-cd /mnt/Vsio/MERNIK || exit 1
-B=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
-M=/mnt/Vsio/assets/models
-R=/mnt/Vsio/assets/refs
-WIKI=/mnt/Vsio/wikitext-2-raw/wiki.test.raw
-LOG=/mnt/Vsio/assets/labels/shelf_9b_kld.log
+cd "${MERNIK_ROOT}/." || exit 1
+B="${HOME}/llama.cpp/build/bin/llama-perplexity"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+R="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs"
+WIKI="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw"
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_9b_kld.log"
 
 # strict GPU queue: wait for the HE shelf (and its HE+ rescoring) to exit
 while pgrep -f "shelf_9b.sh run" >/dev/null; do sleep 30; done
@@ -27,7 +28,7 @@ for A in NETPURE SMSE LAWONLY DEEP; do
     echo "=== KLD $F: already done ===" >> "$LOG"
   else
     echo "=== KLD $F start $(date '+%T') ===" >> "$LOG"
-    $B -m "$M/$F.gguf" -f /mnt/Vsio/rl_reasoning_mini.raw --kl-divergence \
+    $B -m "$M/$F.gguf" -f "${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/rl_reasoning_mini.raw" --kl-divergence \
        --kl-divergence-base "$R/ref_ornithq8_rlmini.dat" \
        -c 1024 -b 128 -ngl 99 --load-mode mmap --seed 7 > "$R/kld_$F.txt" 2>&1
     grep -aE "Mean    KLD|Maximum KLD|Median  KLD|Mean    Δp|RMS Δp|Same top p" \

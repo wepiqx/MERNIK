@@ -10,6 +10,7 @@ source BF16, and packing/hybrid writes are idempotent, so a chunk can be
 safely re-run. Architecture-agnostic: targets/grams discovered from GGUF
 tensor types and capture manifests.
 """
+from pathlib import Path
 import argparse
 import gc
 import os
@@ -84,8 +85,8 @@ def main():
     ap.add_argument("--damp", type=float, default=0.1)
     ap.add_argument("--shrink-alpha", type=float, default=256.0)
     ap.add_argument("--max-chunks", type=int, default=0, help="0 = all")
-    ap.add_argument("--imatrix-bin", default="/home/wepiqx/llama.cpp/build/bin/llama-imatrix")
-    ap.add_argument("--quantize-bin", default="/home/wepiqx/llama.cpp/build/bin/llama-quantize")
+    ap.add_argument("--imatrix-bin", default=str((Path.home() / 'llama.cpp/build/bin/llama-imatrix')))
+    ap.add_argument("--quantize-bin", default=str((Path.home() / 'llama.cpp/build/bin/llama-quantize')))
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--no-base-log", action="store_true",
                     help="skip baseline payload dequantization/Hessian logging (faster)")

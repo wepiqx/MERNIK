@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Merge MTP head (safetensors) into BF16 GGUF — raw binary header rewrite."""
+from pathlib import Path
 
 import argparse
 import os, struct, shutil, gguf
@@ -8,7 +9,7 @@ import numpy as np
 from safetensors import safe_open
 
 LLAMA_GGUF = os.environ.get(
-    "LLAMA_GGUF", "/home/wepiqx/llama.cpp/build/bin/llama-gguf"
+    "LLAMA_GGUF", str((Path.home() / 'llama.cpp/build/bin/llama-gguf'))
 )
 
 NAME_MAP = {

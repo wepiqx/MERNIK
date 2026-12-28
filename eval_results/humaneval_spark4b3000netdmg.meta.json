@@ -19,7 +19,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/Spark-X2.5-4B-MERNIK-3000-NETDMG.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/Spark-X2.5-4B-MERNIK-3000-NETDMG.gguf",
   "serve_sha256": "49c013a376afa091b125a9bcb48ea9cb64237b9330e8a507e4cef624543b2ab8",
   "server_args": [
     "-ngl",
@@ -29,7 +29,7 @@
     "--jinja",
     "--log-disable"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-16T18:35:23"
 }

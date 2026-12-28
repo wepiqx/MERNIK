@@ -28,7 +28,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/model-mtp-Paretrix-Quality-36pc.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/model-mtp-Paretrix-Quality-36pc.gguf",
   "serve_sha256": "3444d08964e8b24e120ae632c5e457a7f0c6c43bc9528599b71e19835a4fa89a",
   "server_args": [
     "-ngl",
@@ -44,7 +44,7 @@
     "--parallel",
     "1"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-11T02:23:26"
 }

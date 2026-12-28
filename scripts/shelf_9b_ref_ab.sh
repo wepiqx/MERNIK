@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # 9B ref-tier validation leg (2026-10-23, operator request):
 # does the reference tier (Q8 vs BF16) shift the arms' KLD on the SAME
 # 302-chunk wiki protocol? Runs AFTER the Q8 chain closes:
@@ -8,11 +9,11 @@
 # The paired delta per arm answers "on which ref tier to run from now on".
 # Disk law: only ONE ref exists at a time (76.7 GB each, 155 GB free).
 set -u
-B=/home/wepiqx/llama.cpp/build/bin/llama-perplexity
-M=/mnt/Vsio/assets/models
-R=/mnt/Vsio/assets/refs
-WIKI=/mnt/Vsio/wikitext-2-raw/wiki.test.raw
-LOG=/mnt/Vsio/assets/labels/shelf_9b_ref_ab.log
+B="${HOME}/llama.cpp/build/bin/llama-perplexity"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+R="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/refs"
+WIKI="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw"
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/shelf_9b_ref_ab.log"
 REFBF16=$R/ref_ornithbf16_wiki.dat
 MODELB=$M/Ornith-1.5-9B-BF16.gguf
 

@@ -24,13 +24,13 @@ SOURCES = [
     # The old damage_17_rlmini / damage_4b_rlmini are duplicates (same units, ~0.002
     # KLD drift from different measurement settings) — retired in favour of these.
     {"name": "rl17_q4",  "model": "spark17", "tier": "Q4_K", "corpus": "rlmini",
-     "n_cols": 5, "path": "/mnt/Vsio/assets/labels/damage_17b_rlmini_kldonly.jsonl"},
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_rlmini_kldonly.jsonl"},
     {"name": "rl17_q3",  "model": "spark17", "tier": "Q3_K", "corpus": "rlmini",
-     "n_cols": 5, "path": "/mnt/Vsio/assets/labels/damage_17b_rlmini_q3.jsonl"},
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_rlmini_q3.jsonl"},
     {"name": "rl4b_q4",  "model": "spark4b", "tier": "Q4_K", "corpus": "rlmini",
-     "n_cols": 5, "path": "/mnt/Vsio/assets/labels/damage_4b_rlmini_kldonly.jsonl"},
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_rlmini_kldonly.jsonl"},
     {"name": "rl4b_q3",  "model": "spark4b", "tier": "Q3_K", "corpus": "rlmini",
-     "n_cols": 5, "path": "/mnt/Vsio/assets/labels/damage_4b_rlmini_q3.jsonl"},
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_rlmini_q3.jsonl"},
     # 9B — new clean 5-col (Q4, accumulating on the forge).
     {"name": "rl9b_q4",  "model": "ornith", "tier": "Q4_K", "corpus": "rlmini",
      "n_cols": 5, "path": None},  # --forge supplies this
@@ -38,6 +38,15 @@ SOURCES = [
 
 KLD_COLS = ["damage_kld", "damage_kld_max", "damage_kld_median",
             "damage_dp_rms", "damage_same_top"]
+
+
+def _configured_source(path):
+    if "${MERNIK_DATA_ROOT}" in path and not os.environ.get("MERNIK_DATA_ROOT"):
+        raise RuntimeError("set MERNIK_DATA_ROOT to the data storage root")
+    expanded = os.path.expandvars(path)
+    if "${" in expanded:
+        raise RuntimeError("set the environment variable required by the source path")
+    return expanded
 
 
 def load(path):
@@ -54,7 +63,7 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     pool = []
     for src in SOURCES:
-        path = src["path"] if src["path"] else args.forge
+        path = _configured_source(src["path"]) if src["path"] else args.forge
         if not path or not os.path.exists(path):
             print(f"  SKIP {src['name']}: no file ({path})")
             continue

@@ -7,8 +7,8 @@ classifier. G_i is the Gnom predicted damage at the Q4_K reference; negative
 predictions are treated as zero (no paid upgrade).
 
     python scripts/waterfill.py \
-      --model /mnt/Vsio/assets/models/Ling-3.0-tiny-bf16.gguf \
-      --imatrix /mnt/Vsio/shq-program/models/Ling-3.0-tiny-imatrix.gguf \
+      --model $MERNIK_DATA_ROOT/assets/models/Ling-3.0-tiny-bf16.gguf \
+      --imatrix $MERNIK_DATA_ROOT/shq-program/models/Ling-3.0-tiny-imatrix.gguf \
       --netpred models/netpred_ling_groups.json \
       --sizes 4500,5100,6500,9000 --alpha 1.0
 """

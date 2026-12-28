@@ -19,7 +19,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/Ornith-1.5-MERNIK-4000-NETPURE.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/Ornith-1.5-MERNIK-4000-NETPURE.gguf",
   "serve_sha256": "c91ade640e29d85c28b9ab9417d035bdb24e9b22a4f850a6cebc2a24a11701d5",
   "server_args": [
     "-ngl",
@@ -29,7 +29,7 @@
     "--jinja",
     "--log-disable"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-17T00:01:38"
 }

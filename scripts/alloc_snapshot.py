@@ -9,6 +9,7 @@ final per-tensor map, planned tier histogram, and the real dry-run geometry
     python scripts/alloc_snapshot.py --only ling --force
     python scripts/alloc_snapshot.py --out DIR --matrix FILE
 """
+from pathlib import Path
 import argparse
 import json
 import os
@@ -17,13 +18,14 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ASSETS = "/mnt/Vsio/assets/models"
+DATA_ROOT = Path(os.environ.get("MERNIK_DATA_ROOT", "."))
+ASSETS = str(DATA_ROOT / "assets/models")
 
 DEFAULT_MATRIX = [
     {
         "tag": "ling",
         "model": f"{ASSETS}/Ling-3.0-tiny-bf16.gguf",
-        "imatrix": "/mnt/Vsio/shq-program/models/Ling-3.0-tiny-imatrix.gguf",
+        "imatrix": str(DATA_ROOT / "shq-program/models/Ling-3.0-tiny-imatrix.gguf"),
         "netpred": "models/netpred_ling_groups.json",
         "sizes": [4500, 5100, 6500, 9000],
         "utilities": ["smse", "gnom"],
@@ -111,6 +113,9 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
+
+    if not args.matrix and not os.environ.get("MERNIK_DATA_ROOT"):
+        ap.error("set MERNIK_DATA_ROOT to use the built-in model matrix, or pass --matrix")
 
     matrix = _load_matrix(args.matrix) if args.matrix else DEFAULT_MATRIX
     if args.only:

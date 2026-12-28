@@ -14,6 +14,7 @@ Usage:
   # All in one:
   python eval_humaneval.py --model /path/to/model.gguf --mode all --samples 1
 """
+from pathlib import Path
 
 import argparse
 import json
@@ -32,7 +33,7 @@ from human_eval.evaluation import evaluate_functional_correctness
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVER_BIN = os.environ.get(
-    "LLAMA_SERVER", "/home/wepiqx/llama.cpp/build/bin/llama-server"
+    "LLAMA_SERVER", str((Path.home() / 'llama.cpp/build/bin/llama-server'))
 )
 HOST = "127.0.0.1"
 PORT = 28080

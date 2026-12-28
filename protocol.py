@@ -137,8 +137,8 @@ def write_meta(out_path, meta):
 
 # Append-only battery ledger, inside the repo, written by the runner itself.
 # The chain logs were the only build→path record that ever existed and they
-# lived in /tmp, so they died with the boot (2026-09-28: /tmp/opencode/chain.log
-# gone, 48 of 59 batteries unidentifiable). The sidecar lives next to the
+# lived outside the repository, so they were lost with the boot (48 of 59
+# batteries became unidentifiable). The sidecar lives next to the
 # results and can be lost with them; this line cannot, because it is written
 # at battery time into a file the runner owns.
 LEDGER = os.path.join(os.path.dirname(os.path.abspath(__file__)),
