@@ -147,6 +147,9 @@ def main():
                          "--save-all-logits on unquantized model). When set, "
                          "each unit also scores KLD vs ref; damage_kld is "
                          "stored alongside PPL damage.")
+    ap.add_argument("--baseline-cache-dir", default=None,
+                    help="reuse baseline quant+PPL/KLD across drop-tier runs "
+                         "(keyed by model/imatrix/corpus/tier/scorer settings)")
     ap.add_argument("--kld-only", action="store_true",
                     help="skip the plain-PPL pass (PPL lies, and it doubles "
                          "wall time on slow backends). Requires --kld-base. "
@@ -313,18 +316,41 @@ def main():
                 pass
     kb = args.kld_base
     kld_only = args.kld_only
-    if "BASELINE" not in done:
-        build_file(None, tmp)
-        base_ppl, base_kld, base_extra = run_ppl(tmp, args.ppl_ctx, args.ppl_n,
+    _bc_meta = _bc_gguf = None
+    if args.baseline_cache_dir:
+        import hashlib
+        def _fsig(p):
+            st = os.stat(p)
+            return f"{p}:{st.st_size}:{st.st_mtime_ns}"
+        _key_src = "|".join([_fsig(args.model), _fsig(args.imatrix), args.base_tier,
+                             _fsig(args.wiki_file or WIKI),
+                             _fsig(kb) if kb else "-",
+                             str(args.ppl_ctx), str(args.ppl_n), str(kld_only),
+                             str(args.ngl), str(args.ncmoe)])
+        _bc_key = hashlib.sha256(_key_src.encode()).hexdigest()[:16]
+        os.makedirs(args.baseline_cache_dir, exist_ok=True)
+        _bc_meta = os.path.join(args.baseline_cache_dir, f"baseline-{_bc_key}.json")
+        _bc_gguf = os.path.join(args.baseline_cache_dir, f"baseline-{_bc_key}.gguf")
+    if "BASELINE" not in done and _bc_meta and os.path.exists(_bc_meta) and os.path.exists(_bc_gguf):
+        _m = json.load(open(_bc_meta))
+        base_ppl, base_kld, base_extra = _m.get("ppl"), _m.get("kld"), _m.get("extra") or {}
+        print(f"BASELINE cache hit ({_bc_key})", flush=True)
+    elif "BASELINE" not in done:
+        build_file(None, _bc_gguf or tmp)
+        base_ppl, base_kld, base_extra = run_ppl(_bc_gguf or tmp, args.ppl_ctx, args.ppl_n,
                                       args.wiki_file, kb,
                                       timeout=args.timeout, ngl=args.ngl,
                                       ncmoe=args.ncmoe,
                                       do_plain=not kld_only)
+        if _bc_meta:
+            with open(_bc_meta, "w") as _f:
+                json.dump({"ppl": base_ppl, "kld": base_kld, "extra": base_extra}, _f)
+    if "BASELINE" not in done:
         rec = {"unit": "BASELINE",
                "ppl": None if kld_only else base_ppl}
         if kb:
             rec["kld"] = base_kld
-            rec.update(base_extra)
+            rec.update(base_extra or {})
         with open(args.out, "a") as f:
             f.write(json.dumps(rec) + "\n")
         print("BASELINE " +
