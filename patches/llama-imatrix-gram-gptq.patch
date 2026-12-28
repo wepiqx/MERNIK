@@ -1,17 +1,19 @@
-From 43f9fe5b70cce6260219529877069a58fb6871d8 Mon Sep 17 00:00:00 2001
+From 792b94b0f2830658ea8996e55dc67105d0258902 Mon Sep 17 00:00:00 2001
 From: wepiqx <wepiqx@users.noreply.github.com>
-Date: Fri, 18 Dec 2026 21:06:37 +0100
+Date: Mon, 28 Dec 2026 16:35:18 +0100
 Subject: [PATCH] imatrix: Gram capture for GPTQ quantization
 
 GPU (cuBLAS) accumulation of per-tensor Gram matrices with append-parts
 flushing, host-buffered mode, gram-only fast path (skip imatrix stats and
 scheduler materialization for non-matching tensors), expert-name handling
-for split graphs. Enables native llama.cpp-side GPTQ calibration for
-MoE models without a transformers stack.
+for split graphs, and partial-eviction flushing (threshold flush evicts
+down to 75% of cap instead of freeing every device buffer). Enables
+native llama.cpp-side GPTQ calibration for MoE models without a
+transformers stack.
 ---
  tools/imatrix/CMakeLists.txt |   8 +
- tools/imatrix/imatrix.cpp    | 451 ++++++++++++++++++++++++++++++++++-
- 2 files changed, 450 insertions(+), 9 deletions(-)
+ tools/imatrix/imatrix.cpp    | 457 ++++++++++++++++++++++++++++++++++-
+ 2 files changed, 456 insertions(+), 9 deletions(-)
 
 diff --git a/tools/imatrix/CMakeLists.txt b/tools/imatrix/CMakeLists.txt
 index 361c4577d..e9e3986a9 100644
@@ -33,19 +35,18 @@ index 361c4577d..e9e3986a9 100644
      install(TARGETS ${TARGET} RUNTIME)
  endif()
 diff --git a/tools/imatrix/imatrix.cpp b/tools/imatrix/imatrix.cpp
-index 7abd83ead..5064d72e1 100644
+index 1fee9e227..f59bfd44a 100644
 --- a/tools/imatrix/imatrix.cpp
 +++ b/tools/imatrix/imatrix.cpp
-@@ -11,13 +11,20 @@
- #include <climits>
+@@ -16,6 +16,7 @@
  #include <clocale>
  #include <cmath>
+ #include <cstdio>
 +#include <cstdlib>
  #include <cstring>
-+#include <filesystem>
+ #include <filesystem>
  #include <fstream>
- #include <mutex>
- #include <set>
+@@ -26,6 +27,11 @@
  #include <thread>
  #include <unordered_map>
  
@@ -57,7 +58,7 @@ index 7abd83ead..5064d72e1 100644
  #if defined(_MSC_VER)
  #pragma warning(disable: 4244 4267) // possible loss of data
  #endif
-@@ -68,10 +75,70 @@ struct tensor_statistics {
+@@ -83,10 +89,70 @@ struct tensor_statistics {
  class IMatrixCollector {
  public:
      IMatrixCollector() = default;
@@ -124,13 +125,13 @@ index 7abd83ead..5064d72e1 100644
 +    }
 +#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
 +    bool gram_gpu_add(const std::string & key, const float * host_data, int64_t tokens, int64_t d_in);
-+    void flush_dev_grams() const;
++    void flush_dev_grams(size_t target_bytes = 0) const;
 +#endif
      bool load_imatrix(const char * file_name);
      const std::unordered_map<std::string, Stats> & get_mstats() const { return m_stats; }
      void set_n_layer_nextn(int32_t n_layer_nextn) { m_n_layer_nextn = n_layer_nextn; }
-@@ -86,6 +153,25 @@ private:
-     int32_t                                 m_n_layer_nextn = 0;
+@@ -108,6 +174,25 @@ private:
+     probe_result                            m_loaded_probe;
      std::vector<char>                       m_src1_data;
      std::vector<char>                       m_ids; // the expert ids from ggml_mul_mat_id
 +    bool                                    m_gram_enabled = false;
@@ -155,7 +156,7 @@ index 7abd83ead..5064d72e1 100644
      int32_t e_chunk_size() const {
          return m_chunk_size > 0 ? m_chunk_size : m_params.n_ctx / m_params.n_parallel;
      }
-@@ -569,6 +655,19 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -591,6 +676,19 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
      // when ask is true, the scheduler wants to know if we are interested in data from this tensor
      // if we return true, a follow-up call will be made with ask=false in which we can do the actual collection
      if (ask) {
@@ -175,7 +176,7 @@ index 7abd83ead..5064d72e1 100644
          if (t->op == GGML_OP_MUL_MAT_ID) { return true; } // collect all indirect matrix multiplications
          if (t->op != GGML_OP_MUL_MAT) { return false; }
          // why are small batches ignored (<16 tokens)?
-@@ -643,6 +742,34 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -665,6 +763,34 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
          const int64_t n_tokens = src1->ne[2];
          const bool has_act = !e.activations.empty();
  
@@ -210,7 +211,7 @@ index 7abd83ead..5064d72e1 100644
          // single pass over the routing ids
          std::vector<uint8_t> touched(n_as, 0);
          for (int64_t idx = 0; idx < n_ids; ++idx) {
-@@ -656,16 +783,42 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -678,16 +804,44 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
  
                  e.counts[ex]++;
                  touched[ex] = 1;
@@ -245,7 +246,9 @@ index 7abd83ead..5064d72e1 100644
 +                gram_gpu_add(key, gathered.data(), (int64_t) rows.size(), ne0);
 +            }
 +            if (m_gram_dev_bytes > m_gram_flush_bytes) {
-+                flush_dev_grams();
++                // Evict down to 75% of cap, keep the rest resident: flush-all
++                // here would free every buffer and reallocate them next batch.
++                flush_dev_grams(m_gram_flush_bytes * 3 / 4);
              }
 +#endif
          }
@@ -257,7 +260,7 @@ index 7abd83ead..5064d72e1 100644
                  LOG_ERR("%s: non-finite values detected in %s\n", __func__, wname.c_str());
                  exit(1);
              }
-@@ -685,6 +838,9 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -707,6 +861,9 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
              }
          }
      } else {
@@ -267,7 +270,7 @@ index 7abd83ead..5064d72e1 100644
          auto & e = m_stats[wname];
          const int64_t n_mat = src0->ne[2] * src0->ne[3];
  
-@@ -717,6 +873,26 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -739,6 +896,26 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
  
          const int64_t ne0 = src1->ne[0];
          const bool has_act = !e.activations.empty();
@@ -294,7 +297,7 @@ index 7abd83ead..5064d72e1 100644
          for (int64_t i3 = 0; i3 < src1->ne[3]; ++i3) {
              for (int64_t i2 = 0; i2 < src1->ne[2]; ++i2) {
                  // handle 3D+ tensors, but flatten 3D+ activations when model tensor is 2D
-@@ -725,16 +901,58 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
+@@ -747,16 +924,58 @@ bool IMatrixCollector::collect_imatrix(struct ggml_tensor * t, bool ask, void *
                  float * act = has_act ? e.activations.data() + mat_id * ne0 : nullptr;
                  for (int64_t row = 0; row < src1->ne[1]; ++row) {
                      const float * x = (const float *) (data + row * src1->nb[1] + i2 * src1->nb[2] + i3 * src1->nb[3]);
@@ -309,10 +312,10 @@ index 7abd83ead..5064d72e1 100644
 +                    }
 +                    if (gram) {
 +                        gram_rows.push_back(x);
-                     }
-                 }
-             }
-         }
++                    }
++                }
++            }
++        }
 +        if (use_gpu_gram) {
 +#ifdef LLAMA_IMATRIX_GRAM_CUBLAS
 +            gram_gpu_add(wname, (const float *) data, src1->ne[1], ne0);
@@ -342,14 +345,14 @@ index 7abd83ead..5064d72e1 100644
 +                    const int64_t i1 = std::min(ne0, i0 + chunk);
 +                    if (i0 < i1) {
 +                        pool.emplace_back(worker, i0, i1);
-+                    }
-+                }
+                     }
+                 }
 +                for (auto & th : pool) {
 +                    th.join();
 +                }
-+            }
+             }
 +            m_gram_tokens[wname] += (int64_t) gram_rows.size();
-+        }
+         }
  
          // check for non-finite values
 -        if (!all_finite(e.values.data(), e.values.size())) {
@@ -357,7 +360,7 @@ index 7abd83ead..5064d72e1 100644
              LOG_ERR("%s: non-finite values detected in %s\n", __func__, wname.c_str());
              exit(1);
          }
-@@ -1052,6 +1270,221 @@ void IMatrixCollector::save_imatrix(int32_t n_chunk) const {
+@@ -1100,6 +1319,226 @@ void IMatrixCollector::save_imatrix(int32_t n_chunk) const {
  
      gguf_free(ctx_gguf);
      ggml_free(ctx);
@@ -433,7 +436,7 @@ index 7abd83ead..5064d72e1 100644
 +    return true;
 +}
 +
-+void IMatrixCollector::flush_dev_grams() const {
++void IMatrixCollector::flush_dev_grams(size_t target_bytes) const {
 +    if (!m_gram_enabled) {
 +        return;
 +    }
@@ -445,12 +448,14 @@ index 7abd83ead..5064d72e1 100644
 +        // once at the end (save_grams(true) from the destructor). This
 +        // avoids both VRAM thrash (working set > device cap) and repeated
 +        // disk read-modify-write cycles during capture.
-+        for (auto & kv : m_gram_dev_G) {
-+            const std::string & key = kv.first;
-+            float * dev = kv.second.first;
-+            const int64_t d_in = kv.second.second;
++        for (auto it = m_gram_dev_G.begin();
++             it != m_gram_dev_G.end() && !(target_bytes && m_gram_dev_bytes <= target_bytes);) {
++            const std::string & key = it->first;
++            float * dev = it->second.first;
++            const int64_t d_in = it->second.second;
 +            std::vector<float> host((size_t) d_in * (size_t) d_in);
 +            if (cudaMemcpy(host.data(), dev, host.size() * sizeof(float), cudaMemcpyDeviceToHost) != cudaSuccess) {
++                ++it;
 +                continue;
 +            }
 +            auto & dst = m_grams[key];
@@ -462,8 +467,8 @@ index 7abd83ead..5064d72e1 100644
 +            }
 +            cudaFree(dev);
 +            m_gram_dev_bytes -= host.size() * sizeof(float);
++            it = m_gram_dev_G.erase(it);
 +        }
-+        m_gram_dev_G.clear();
 +        return;
 +    }
 +    std::vector<std::string> keys;
@@ -472,6 +477,9 @@ index 7abd83ead..5064d72e1 100644
 +        keys.push_back(kv.first);
 +    }
 +    for (const auto & key : keys) {
++        if (target_bytes && m_gram_dev_bytes <= target_bytes) {
++            break;
++        }
 +        auto it = m_gram_dev_G.find(key);
 +        if (it == m_gram_dev_G.end()) {
 +            continue;
