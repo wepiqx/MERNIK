@@ -43,7 +43,9 @@ import argparse
 import copy
 import json
 import os
+import re
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -54,6 +56,21 @@ from tinynet import (init_params, train, forward, standardize, fit_mixed,
 
 KLD_COLUMNS = ["damage_kld", "damage_kld_max", "damage_kld_median",
                "damage_dp_rms", "damage_same_top"]
+
+
+def resolve_pool_path(value):
+    """Resolve repo-relative pool paths and expand configured storage roots."""
+    required = re.findall(r"\$\{([A-Z_][A-Z_0-9]*)\}", value)
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        names = ", ".join(sorted(set(missing)))
+        raise RuntimeError(f"set the required environment variable(s): {names}")
+    expanded = os.path.expanduser(os.path.expandvars(value))
+    path = Path(expanded)
+    if not path.is_absolute():
+        path = Path(__file__).resolve().parents[1] / path
+    return path
+
 
 # z_{0.975} + z_{0.80}: two-sided alpha 0.05, power 80%
 Z_POWER = 1.959963984540054 + 0.8416212335729143  # ~2.8016
@@ -246,7 +263,9 @@ def load_pool_multi(path, metrics, force_metric=True, strict_map=True,
     for sp in specs:
         primary = metrics[0] if force_metric else sp.get("metric", metrics[0])
         keys = [primary] + [m for m in metrics[1:]]
-        z = np.load(sp["features"], allow_pickle=True)
+        feature_path = resolve_pool_path(sp["features"])
+        label_path = resolve_pool_path(sp["labels"])
+        z = np.load(str(feature_path), allow_pickle=True)
         X0 = np.asarray(z["X"], dtype=np.float64)
         stats["n_feat_raw"] = X0.shape[1]
         names = [str(t) for t in z["names"]]
@@ -257,7 +276,7 @@ def load_pool_multi(path, metrics, force_metric=True, strict_map=True,
         wmed = (np.median(X0[:, 12:16], axis=0)
                 if w_center and X0.shape[1] >= 16 else None)
         base, rows, cens = None, [], 0
-        with open(sp["labels"]) as f:
+        with label_path.open() as f:
             for line in f:
                 d = json.loads(line)
                 if d["unit"] == "BASELINE":
@@ -283,7 +302,7 @@ def load_pool_multi(path, metrics, force_metric=True, strict_map=True,
             stats["tensors"] += len(tensors)
             stats["missing"] += len(missing)
             if missing:
-                stats["missing_units"].append((sp["labels"], unit, missing))
+                stats["missing_units"].append((str(label_path), unit, missing))
                 if not quiet:
                     print(f"  MAPPING MISS: {unit} -> {missing[:3]}"
                           f"{'...' if len(missing) > 3 else ''}", flush=True)
@@ -329,7 +348,7 @@ def load_pool_multi(path, metrics, force_metric=True, strict_map=True,
         stats["censored"] += cens
         stats["files"] += 1
         stats["files_detail"].append(
-            (sp["labels"], sp["features"], n_ok, len(rows), cens, t_ok, t_bad))
+            (str(label_path), str(feature_path), n_ok, len(rows), cens, t_ok, t_bad))
     if not quiet:
         for lab, feat, n_ok2, n_rows, cens, t_ok2, t_bad2 in stats["files_detail"]:
             print(f"  {lab}: mapped {n_ok2}/{n_rows}"

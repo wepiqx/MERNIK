@@ -1,11 +1,14 @@
 # MIMO — MiMo-V2.6-Distill-Qwen-9B workbench (2026-09-22)
 
+Artifact examples use `MERNIK_DATA_ROOT`; set it to the storage root that
+contains the model and calibration files.
+
 Xiaomi MiMo SFT distillate of Qwen3.5-9B (77.4B SFT tokens, 27.2B
 loss-bearing; 27% visual). Agentic generalist, not a code specialist.
 SFT ≈ continued-pretraining scale — deltas vs base are huge
 (SWE Pro 32→44.6, TerminalBench 27→37.1).
 
-Donors/files in `/mnt/Vsio/Downloads/`:
+Donors/files in `${MERNIK_DATA_ROOT}/Downloads/`:
 - `MiMo-V2.6-Distill-Qwen-9B-bf16.gguf` (17 GB)
 - `MiMo-V2.6-Distill-Qwen-9B-imatrix.gguf` (own, 4.9 MB)
 - `MiMo-V2.6-Distill-Qwen-9B-calibration-v6.txt` (own cal, 1.1 MB)

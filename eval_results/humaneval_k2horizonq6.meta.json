@@ -29,7 +29,7 @@
     "top_k": 40,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/K2-Horizon-7B-Q6_K.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/K2-Horizon-7B-Q6_K.gguf",
   "serve_sha256": "8f2a7aa4c86b4859f869d29911845d0b0050906bce088895ac8ea3ecd0750d41",
   "server_args": [
     "-ngl",
@@ -53,7 +53,7 @@
     "--cache-ram",
     "0"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-12T22:13:42"
 }

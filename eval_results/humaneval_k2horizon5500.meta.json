@@ -29,7 +29,7 @@
     "top_k": 40,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/K2-Horizon-7B-MERNIK-5500-SMSE.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/K2-Horizon-7B-MERNIK-5500-SMSE.gguf",
   "serve_sha256": "bbeb3ec429e59db7b33b4afa73b422a63fe4855d5b51fdec2df17caac593f7c7",
   "server_args": [
     "-ngl",
@@ -53,7 +53,7 @@
     "--cache-ram",
     "0"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-12T18:20:13"
 }

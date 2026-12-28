@@ -1,4 +1,5 @@
 #!/bin/bash
+MERNIK_ROOT="${MERNIK_ROOT:-$(cd -- "$(dirname -- "$0")/.." && pwd)}"
 # Ling-3.0-tiny-moe leg (2026-10-23): first MoE family in the Fracture pool.
 # arch bailingmoe3 (MoE + KDA/SSM + MLA), 8B total / A1B active, 128 experts
 # top-8 (+1 shared), vocab 157184, 526 tensors, pure BF16/F16/F32 base.
@@ -7,17 +8,17 @@
 # Note: MoE routers are F16-PINNED by constants.py — the router 'verified
 # disaster' row is deliberately NOT in this leg (separate one-shot after).
 set -u
-B=/home/wepiqx/llama.cpp/build/bin
-M=/mnt/Vsio/assets/models
-LM=/mnt/Vsio/MERNIK/gnom
-CORPUS=/mnt/Vsio/rl_reasoning_mini.raw
-IMAT=/mnt/Vsio/shq-program/models/Ling-3.0-tiny-imatrix.gguf
+B="${HOME}/llama.cpp/build/bin"
+M="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/models"
+LM="${MERNIK_ROOT}/gnom"
+CORPUS="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/rl_reasoning_mini.raw"
+IMAT="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/shq-program/models/Ling-3.0-tiny-imatrix.gguf"
 MODEL=$M/Ling-3.0-tiny-bf16.gguf
 REFDAT=$LM/ref_ling_rlmini.dat
 OUT=$LM/damage_ling_moe_q4.jsonl
-LOG=/mnt/Vsio/assets/labels/ling_leg.log
-SWEEP=/mnt/Vsio/MERNIK/scripts/group_damage_sweep.py
-PY=/home/wepiqx/.venvs/ar/bin/python
+LOG="${MERNIK_DATA_ROOT:?Set MERNIK_DATA_ROOT}/assets/labels/ling_leg.log"
+SWEEP="${MERNIK_ROOT}/scripts/group_damage_sweep.py"
+PY="${HOME}/.venvs/ar/bin/python"
 
 step(){ echo "=== $* $(date '+%T') ===" >> "$LOG"; }
 

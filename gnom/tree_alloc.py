@@ -5,11 +5,12 @@ Greedy MSE splits, max_depth 4, min_leaf 10. Same data, same protocol
 (heldout split + LOMO) as train_gnom, so the numbers compare directly.
 Rules print as plain IFs — auditable, no GPU, no black box.
 """
+from pathlib import Path
 import json
 import sys
 import numpy as np
 
-sys.path.insert(0, "/mnt/Vsio/MERNIK/gnom")
+sys.path.insert(0, str((Path(__file__).resolve().parents[1] / 'gnom')))
 from train_gnom import load_pool
 
 FEAT_NAMES = ["onehot0", "onehot1", "onehot2", "onehot3", "onehot4", "onehot5",

@@ -3,6 +3,7 @@
 ask anything, get it). One build (~30-60 min CPU), then lab_ask reads it
 in seconds. GGUFs/binaries excluded — text only.
 """
+from pathlib import Path
 import glob
 import json
 import os
@@ -12,7 +13,7 @@ import numpy as np
 
 EMB_URL = "http://127.0.0.1:28083/embedding"
 DIM_TRUNC = 256
-OUT = "/mnt/Vsio/MERNIK/provenance/lab_index.npz"
+OUT = str((Path(__file__).resolve().parents[1] / 'provenance/lab_index.npz'))
 
 SKIP_EXT = (".gguf", ".dat", ".npz", ".bin", ".so", ".o", ".a", ".png",
             ".jpg", ".jpeg", ".ttf", ".whl", ".xz", ".zst", ".pyc")
@@ -33,12 +34,21 @@ def want(path):
 
 
 def collect():
-    roots = ["/mnt/Vsio/chain-*.log", "/mnt/Vsio/*.log",
-             "/mnt/Vsio/MERNIK/*.md", "/mnt/Vsio/MERNIK/gnom/*.md",
-             "/mnt/Vsio/MERNIK/scripts/*.py", "/mnt/Vsio/MERNIK/*.py",
-             "/mnt/Vsio/hfwork/*.md",
-             "/mnt/Vsio/MERNIK/eval_results/*.meta.json",
-             "/mnt/Vsio/opencode-backup/*.sh"]
+    repo = Path(__file__).resolve().parents[1]
+    roots = [
+        str(repo / "*.md"),
+        str(repo / "gnom/*.md"),
+        str(repo / "scripts/*.py"),
+        str(repo / "*.py"),
+        str(repo / "eval_results/*.meta.json"),
+    ]
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if data_root:
+        data_root = Path(data_root)
+        roots.extend(
+            str(data_root / pattern)
+            for pattern in ("chain-*.log", "*.log", "hfwork/*.md", "opencode-backup/*.sh")
+        )
     files = []
     for pat in roots:
         files += [f for f in glob.glob(pat) if want(f)]

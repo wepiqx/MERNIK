@@ -28,7 +28,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/gmcoder.Q8_0.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/gmcoder.Q8_0.gguf",
   "server_args": [
     "-ngl",
     "99",
@@ -41,7 +41,7 @@
     "-ngl",
     "30"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-09-29T20:23:29"
 }

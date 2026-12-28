@@ -11,16 +11,18 @@ Reader: the agent (me) — this tool prints the top chunks + live status.
 import glob
 import json
 import os
+import shutil
 import subprocess
 import sys
 import urllib.request
+from pathlib import Path
 
 import numpy as np
 
 EMB_URL = "http://127.0.0.1:28083/embedding"
 DIM_TRUNC = 256  # Matryoshka: plenty for lab notes
-EMB_MODEL = "/mnt/Vsio/Downloads/embed/embeddinggemma-2-Q8_0.gguf"
-EMB_BIN = "/home/wepiqx/llama.cpp/build/bin/llama-server"
+EMB_MODEL = os.environ.get("MERNIK_EMBEDDING_MODEL")
+EMB_BIN = os.environ.get("MERNIK_LLAMA_SERVER") or shutil.which("llama-server")
 
 
 def ensure_server():
@@ -33,10 +35,17 @@ def ensure_server():
         return
     except Exception:
         pass
+    if not EMB_MODEL:
+        raise RuntimeError("Set MERNIK_EMBEDDING_MODEL to the embedding model file")
+    if not EMB_BIN:
+        raise RuntimeError("Set MERNIK_LLAMA_SERVER or put llama-server on PATH")
+    log_path = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
+    log_path = log_path / "mernik" / "embed.log"
+    log_path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.Popen(
         [EMB_BIN, "-m", EMB_MODEL, "--port", "28083", "-ngl", "0",
          "--embeddings"],
-        stdout=open("/tmp/opencode/embed.log", "a"),
+        stdout=log_path.open("a"),
         stderr=subprocess.STDOUT, start_new_session=True,
         stdin=subprocess.DEVNULL)
     for _ in range(24):
@@ -94,15 +103,15 @@ def live_status():
         parts.append("Lab processes now (%d): %s" % (len(keys), keys[:8]))
     except Exception as e:
         parts.append("Procs now: ps failed (%s)" % e)
-    try:
-        df = subprocess.run(["df", "-h", "/mnt/Vsio", "--output=pcent,avail"],
-                            capture_output=True, text=True, timeout=20).stdout
-        parts.append("Disk /mnt/Vsio now: " + " ".join(df.split()[2:4]))
-    except Exception as e:
-        parts.append("Disk now: df failed (%s)" % e)
-    # chain tails: what finished / failed lately
-    for pat in ("/mnt/Vsio/chain-*.log",):
-        for p in sorted(glob.glob(pat))[-14:]:
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if data_root:
+        try:
+            df = subprocess.run(["df", "-h", data_root, "--output=pcent,avail"],
+                                capture_output=True, text=True, timeout=20).stdout
+            parts.append("Data storage now: " + " ".join(df.split()[2:4]))
+        except Exception as e:
+            parts.append("Disk now: df failed (%s)" % e)
+        for p in sorted(glob.glob(str(Path(data_root) / "chain-*.log")))[-14:]:
             try:
                 with open(p, errors="replace") as f:
                     lines = f.readlines()
@@ -117,7 +126,9 @@ def live_status():
 def static_corpus():
     docs = []
     try:
-        ag = open("/mnt/Vsio/MERNIK/AGENTS.md", errors="replace").read()
+        ag = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(
+            errors="replace"
+        )
         # STATE block + last 6 letters only (fresh context, small index)
         head, _, rest = ag.partition("## Mailbox")
         docs.append(("AGENTS-STATE", head[-4000:]))
@@ -134,7 +145,7 @@ def main():
     q = sys.argv[1] if len(sys.argv) > 1 else "what is happening now"
     k = int(sys.argv[2]) if len(sys.argv) > 2 else 6
     live = live_status()
-    idx_path = "/mnt/Vsio/MERNIK/provenance/lab_index.npz"
+    idx_path = Path(__file__).resolve().parents[1] / "provenance/lab_index.npz"
     titles, texts, E = [], live, None
     if os.path.exists(idx_path):
         try:

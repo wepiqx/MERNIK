@@ -1,5 +1,8 @@
 # GPTQ pipeline: build & usage
 
+Set `MERNIK_DATA_ROOT` to the storage root containing the models, references,
+and GPTQ environment before running the examples.
+
 Native llama.cpp-side GPTQ: Gram capture with a patched `llama-imatrix`,
 GPTQ compensation in Python (torch), packing into native GGUF payloads
 (Q4_K/Q6_K per-column packers; IQ/Q8_0/Q5_K via ggml's own quantizer
@@ -25,16 +28,16 @@ Results and experiment history: `docs/research-notes.md`, section
 | Held-out evaluation harness | `scripts/gptq_heldout_eval.py` |
 | FP-space compensation (deprecated, double rounding) | `scripts/gptq_compensate.py` |
 | Append-part merge | `scripts/merge_gram_parts.py` |
-| Work dir (grams, hybrids, logs, captures) | `/mnt/Vsio/assets/models/zaya-gnom-work/` |
-| Wiki KLD reference logits (72 GB) | `/mnt/Vsio/assets/refs/ref_zaya1.5_8b_diffusion_q8_wiki_b512.dat` |
+| Work dir (grams, hybrids, logs, captures) | `${MERNIK_DATA_ROOT}/assets/models/zaya-gnom-work/` |
+| Wiki KLD reference logits (72 GB) | `${MERNIK_DATA_ROOT}/assets/refs/ref_zaya1.5_8b_diffusion_q8_wiki_b512.dat` |
 
 Python envs:
 
-- GPTQ scripts: `/mnt/Vsio/gptq-venv/bin/python` (Python 3.12, torch
+- GPTQ scripts: `${MERNIK_DATA_ROOT}/gptq-venv/bin/python` (Python 3.12, torch
   2.7.1+cu126 — last line with sm_61 wheels — gguf-py, numpy, ml_dtypes).
-- MERNIK allocator/eval: `/home/wepiqx/.venvs/ar/bin/python`.
+- MERNIK allocator/eval: `~/.venvs/ar/bin/python`.
 
-Scripts default to binaries in `/home/wepiqx/llama.cpp/build/bin/`
+Scripts default to binaries in `~/llama.cpp/build/bin/`
 (`llama-imatrix`, `llama-perplexity`, `llama-quantize`, `llama-server`)
 and `libggml-base.so` in the same directory (`gptq_ggml.py: LIB_PATH`).
 
@@ -90,7 +93,7 @@ LLAMA_IMATRIX_GRAM_ONLY="blk.0.,blk.1." \
 LLAMA_IMATRIX_GRAM_FLUSH_MB=2048 LLAMA_IMATRIX_GRAM_APPEND_PARTS=1 \
 llama-imatrix -m model-Q8_0.gguf -f corpus.raw \
     -o imatrix-out.gguf -c 3072 -np 3 -t 8 -ngl 99 --n-cpu-moe 20
-/mnt/Vsio/gptq-venv/bin/python scripts/merge_gram_parts.py $W/gram-rlAB2-g00
+${MERNIK_DATA_ROOT}/gptq-venv/bin/python scripts/merge_gram_parts.py $W/gram-rlAB2-g00
 ```
 
 Operational rules (all learned the hard way):
@@ -124,7 +127,7 @@ Defaults from held-out sweeps: `--damp 0.1 --shrink-alpha 256`
 One-shot (Gnom allocation, Q4_K experts only):
 
 ```bash
-/mnt/Vsio/gptq-venv/bin/python scripts/gptq_q4k_apply.py \
+${MERNIK_DATA_ROOT}/gptq-venv/bin/python scripts/gptq_q4k_apply.py \
   --baseline <gnom-quantized.gguf> --source <bf16.gguf> \
   --gram-dir <gram-dir> --out <out.gguf> \
   --damp 0.1 --shrink-alpha 256 --no-base-log
@@ -134,7 +137,7 @@ One-shot dense allocation (all Q4_K by default; add tiers via `--types`,
 e.g. `Q4_K,Q6_K,IQ2_XXS,IQ3_S,IQ2_S,IQ1_M,Q8_0`):
 
 ```bash
-/mnt/Vsio/gptq-venv/bin/python scripts/gptq_apply_dense.py \
+${MERNIK_DATA_ROOT}/gptq-venv/bin/python scripts/gptq_apply_dense.py \
   --baseline <stock-Q4_K_M.gguf> --source <bf16.gguf> \
   --gram-dir <gram-dir> --out <out.gguf> \
   --damp 0.1 --shrink-alpha 256 --types Q4_K --no-base-log
@@ -153,7 +156,7 @@ e.g. `Q4_K,Q6_K,IQ2_XXS,IQ3_S,IQ2_S,IQ1_M,Q8_0`):
 Sequential (chunkwise recapture on hybrid trajectory):
 
 ```bash
-/mnt/Vsio/gptq-venv/bin/python scripts/gptq_sequential.py \
+${MERNIK_DATA_ROOT}/gptq-venv/bin/python scripts/gptq_sequential.py \
   --baseline <stock-Q4_K_M.gguf> --source <bf16.gguf> \
   --corpus <corpus.raw> --out <out.gguf> --work-dir <seq-work> \
   --chunk-size 2 --damp 0.1 --shrink-alpha 256
@@ -167,7 +170,7 @@ compensation re-runs idempotently (weights always from original source).
 Held-out check before any full build (train A grams → eval B grams):
 
 ```bash
-/mnt/Vsio/gptq-venv/bin/python scripts/gptq_heldout_eval.py \
+${MERNIK_DATA_ROOT}/gptq-venv/bin/python scripts/gptq_heldout_eval.py \
   --gram-a <dirA> --gram-b <dirB>
 ```
 
@@ -176,10 +179,10 @@ Held-out check before any full build (train A grams → eval B grams):
 Wiki KLD exam (never calibrate on wiki — RL corpus only):
 
 ```bash
-llama-perplexity -m <candidate.gguf> -f /mnt/Vsio/wikitext-2-raw/wiki.test.raw \
+llama-perplexity -m <candidate.gguf> -f ${MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw \
   -c 1024 -b 2048 -ub 2048 -s 7 -ngl 99 \
   --kl-divergence --kl-divergence-base \
-  /mnt/Vsio/assets/refs/ref_zaya1.5_8b_diffusion_q8_wiki_b512.dat
+  ${MERNIK_DATA_ROOT}/assets/refs/ref_zaya1.5_8b_diffusion_q8_wiki_b512.dat
 ```
 
 Reference `.dat` regeneration (only if missing; 72 GB, needs Q8_0 model

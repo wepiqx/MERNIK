@@ -3,7 +3,7 @@
 1.38.401.643 I cmn          init: llama threadpool init, n_threads = 4
 2.14.097.445 I 
 2.14.100.334 I system_info: n_threads = 4 (n_threads_batch = 4) / 8 | CUDA : ARCHS = 610 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
-2.14.100.878 I perplexity: saving all logits to /mnt/Vsio/MERNIK/gnom/ref_ling_rlmini.dat
+2.14.100.878 I perplexity: saving all logits to gnom/ref_ling_rlmini.dat
 2.14.101.077 I perplexity: tokenizing the input ..
 2.14.448.531 I perplexity: tokenization took 347.45 ms
 2.14.448.599 I perplexity: calculating perplexity over 110 chunks, n_ctx=1024, batch_size=512, n_seq=1

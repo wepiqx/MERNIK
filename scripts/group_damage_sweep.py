@@ -9,6 +9,7 @@ Usage:
 
 ~4.5 min/label on 1.7B (quant + PPL). ~130 labels ≈ 10h. Run overnight.
 """
+from pathlib import Path
 import argparse
 import json
 import os
@@ -28,10 +29,10 @@ from quantizer import run_quantization
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BIN = os.environ.get("LLAMA_QUANTIZE",
-                     "/home/wepiqx/llama.cpp/build/bin/llama-quantize")
+                     str((Path.home() / 'llama.cpp/build/bin/llama-quantize')))
 PPL = os.environ.get("LLAMA_PPL",
-                     "/home/wepiqx/llama.cpp/build/bin/llama-perplexity")
-WIKI = os.environ.get("WIKITEXT_DATA", "/mnt/Vsio/wikitext-2-raw/wiki.test.raw")
+                     str((Path.home() / 'llama.cpp/build/bin/llama-perplexity')))
+WIKI = os.environ.get("WIKITEXT_DATA")
 
 
 def run_ppl(model_path: str, ctx: int = 1024, n: int = 64,
@@ -54,7 +55,13 @@ def run_ppl(model_path: str, ctx: int = 1024, n: int = 64,
     (Perplexity Illusion), and on the forge it doubles wall time.
     ppl comes back None; callers must treat it as "not measured".
     """
-    cmd = [PPL, "-m", model_path, "-f", wiki or WIKI, "-ngl", str(ngl),
+    wiki_path = wiki or WIKI
+    if not wiki_path:
+        root = os.environ.get("MERNIK_DATA_ROOT")
+        if not root:
+            raise RuntimeError("set WIKITEXT_DATA or MERNIK_DATA_ROOT")
+        wiki_path = str(Path(root) / "wikitext-2-raw/wiki.test.raw")
+    cmd = [PPL, "-m", model_path, "-f", wiki_path, "-ngl", str(ngl),
            "--load-mode", "mmap",
            "-c", str(ctx), "-n", str(n), "-b",
            os.environ.get("LLAMA_PPL_BATCH", "512"), "--seed", "7"]

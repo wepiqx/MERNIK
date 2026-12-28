@@ -1,19 +1,23 @@
 # Nanbeige4.3-3B quantization notes — DRAFT
 
-**Status:** local draft; generated quants in `/mnt/Vsio/assets/models`; KLD/PPL not measured yet.
+Set `MERNIK_DATA_ROOT` to the storage root containing the model and reference
+files before running the command examples. Generated run artifacts are
+stored under `run-output/`.
+
+**Status:** local draft; generated quants in `${MERNIK_DATA_ROOT}/assets/models`; KLD/PPL not measured yet.
 
 ## Source + build
 
 ```text
 model:     Nanbeige4.3-3B
 arch:      nanbeige
-source:    /mnt/Vsio/Downloads/Nanbeige4.3-3B-BF16.gguf
-imatrix:   /mnt/Vsio/assets/models/Nanbeige4.3-3B-imatrix.gguf
+source:    ${MERNIK_DATA_ROOT}/Downloads/Nanbeige4.3-3B-BF16.gguf
+imatrix:   ${MERNIK_DATA_ROOT}/assets/models/Nanbeige4.3-3B-imatrix.gguf
 n_tensors: 201
 n_layers:  22
 ```
 
-Source checkpoint is BF16. Calibration `llama-imatrix` GGUF is `Nanbeige4.3-3B-imatrix.gguf`; builds use `LLAMA_QUANTIZE=/home/wepiqx/llama.cpp/build/bin/llama-quantize` or `python main.py --llama.cpp /home/wepiqx/llama.cpp ...`.
+Source checkpoint is BF16. Calibration `llama-imatrix` GGUF is `Nanbeige4.3-3B-imatrix.gguf`; builds use `LLAMA_QUANTIZE=~/llama.cpp/build/bin/llama-quantize` or `python main.py --llama.cpp ~/llama.cpp ...`.
 
 ### MERNIK builds
 
@@ -26,13 +30,13 @@ utility:    smse | gnom
 **SMSE**
 
 ```text
-output: /mnt/Vsio/assets/models/Nanbeige4.3-3B-MERNIK-SMSE-2500.gguf
+output: ${MERNIK_DATA_ROOT}/assets/models/Nanbeige4.3-3B-MERNIK-SMSE-2500.gguf
 ```
 
 **Gnom v5.3.1 zero-shot**
 
 ```text
-output:  /mnt/Vsio/assets/models/Nanbeige4.3-3B-MERNIK-Gnom-v531-2500.gguf
+output:  ${MERNIK_DATA_ROOT}/assets/models/Nanbeige4.3-3B-MERNIK-Gnom-v531-2500.gguf
 schema:  v53
 artifact: matching-schema Gnom v5.3.1 k-fold `gnom_kfold_v531_36x48x24x8x1`
 network: 36→48→24→8→1, 5 folds × 3 seeds, 75 nets
@@ -41,13 +45,13 @@ family:  rl4b
 
 `rl4b` is a `Gnom` **training-family selector** inside the shipped k-fold artifact, not the model being quantized and not part of the output model name. It selects predictions from the `Gnom` `rl4b` leg (`Spark-4B` + RL damage labels, `rl4b_q4` / `rl4b_q3`, `spark4b` features); output remains Nanbeige4.3-3B. `family=rl4b` was chosen as closest shipped dense `Gnom` family; it is **not** Nanbeige-trained or Nanbeige-matching. Nanbeige itself is dense; `Gnom` zero-shot is strongest on dense, weaker on MoE; matching family + measured calibration would improve results.
 
-`netpred` was generated for Nanbeige + current imatrix + features from `Gnom v5.3.1`; no measured Nanbeige KLD labels required for zero-shot. Generated local `netpred` currently `/tmp/opencode/nanbeige4.3-gnom-v531-rl4b-netpred.json`. Model-specific `netpred` stats: `n=88`, `mean≈0.004002`, `std≈0.005873`, `min≈-0.026559`, `max≈0.022197`.
+`netpred` was generated for Nanbeige + current imatrix + features from `Gnom v5.3.1`; no measured Nanbeige KLD labels required for zero-shot. Generated `netpred`: `run-output/nanbeige4.3-gnom-v531-rl4b-netpred.json`. Model-specific `netpred` stats: `n=88`, `mean≈0.004002`, `std≈0.005873`, `min≈-0.026559`, `max≈0.022197`.
 
 ### Standard references
 
 ```text
-Q4_K_M: /mnt/Vsio/assets/models/Nanbeige4.3-3B-Q4_K_M.gguf
-Q8_0:   /mnt/Vsio/assets/models/Nanbeige4.3-3B-Q8_0.gguf
+Q4_K_M: ${MERNIK_DATA_ROOT}/assets/models/Nanbeige4.3-3B-Q4_K_M.gguf
+Q8_0:   ${MERNIK_DATA_ROOT}/assets/models/Nanbeige4.3-3B-Q8_0.gguf
 ```
 
 `Q4_K_M` pre-existed; `Q8_0` created from BF16 source with `llama-quantize ... Q8_0`. `Q4_K_M`, `Q8_0`, `SMSE`, `Gnom`, and `Q8_0` reference comparisons are planned, not measured.
@@ -191,13 +195,13 @@ Distribution-only section; measured KLD/PPL results follow. HumanEval + HumanEva
 **Protocol**
 
 ```text
-corpus:      /mnt/Vsio/wikitext-2-raw/wiki.test.raw
+corpus:      ${MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw
 chunks:      292
 n_ctx:       1024
 batch:       Q4_K_M + SMSE -b128; Gnom -b1024 -ub1024; reference saved with -b128
 seed:        7
 GPU:         llama-perplexity -ngl 99; llama-quantize same llama.cpp checkout
-reference:   Q8_0 logits, /mnt/Vsio/assets/refs/ref_nanbeige4.3_q8_wiki.dat
+reference:   Q8_0 logits, ${MERNIK_DATA_ROOT}/assets/refs/ref_nanbeige4.3_q8_wiki.dat
 KLD base:    Q8_0 output + wiki + same -c1024 -s7, not BF16
 metric run:  llama-perplexity --kl-divergence --kl-divergence-base REF.dat
 ```

@@ -26,7 +26,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/assets/models/Ornith-1.5-9B-Q4_K_M.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/assets/models/Ornith-1.5-9B-Q4_K_M.gguf",
   "serve_sha256": "35600b767e99943c839f447536f854c89b969cecc26f8882dd03a1365ede0bc4",
   "server_args": [
     "-ngl",
@@ -38,7 +38,7 @@
     "--cache-ram",
     "0"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-23T14:22:17"
 }

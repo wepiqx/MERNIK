@@ -1,5 +1,9 @@
 # SenseNova-Loop 9B — MERNIK 5300 field notes
 
+Set `MERNIK_DATA_ROOT` and `MERNIK_MIXED_ROOT` to the roots containing the
+model, calibration, and reference files used by the examples. Build logs and
+allocation dumps are shown under `run-output/`.
+
 Date: 2026-11-01  
 Scope: first MERNIK build of `SenseNova-Loop-9B-Preview`, the looping/MTP
 observations, and the exact allocation that was used. This is a field note,
@@ -61,25 +65,25 @@ classes, so it can move bits to the tail.
 
 | Artifact | Path | Size | Notes |
 |---|---|---:|---|
-| F32 GGUF | `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf` | 36.8 GB | 538 tensors, `block_count 57`, `nextn_predict_layers 1` |
-| Q4_K_M smoke | `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf` | 5,766,728,640 B / 5.00 BPW | generic recipe; loops on the task |
-| imatrix | `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf` | 10,307,840 B | calibration v6, Q4_K_M proxy, 248 tensors |
-| MERNIK 5300 | `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf` | 5,566,467,296 B / 5309 MiB / 4.83 BPW | target was 5300 MiB; +9 MiB metadata/alignment |
-| MERNIK 5300 SSMF32 | `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf` | 5,568,302,304 B / 5310 MiB / 4.83 BPW | 48 `ssm_alpha`/`ssm_beta` pinned F32; 328 F32 tensors |
-| Gnom artifact | `/mnt/Vsio/MERNIK/gnom/artifacts/gnom_kfold_v5_2026-10-31.safetensors` | 1,375,664 B | v5, 15 nets |
-| Features | `/mnt/Vsio/MERNIK/gnom/features/sensenova_loop_2026-11-01.npz` | 248 tensors × 18 | `n_layers=56` |
-| Netpred | `/mnt/Vsio/MERNIK/gnom/models/netpred_sensenova_v5_lingmoe.json` | 128 keys | chosen for the build |
-| Netpred alt | `/mnt/Vsio/MERNIK/gnom/models/netpred_sensenova_v5_rl9b.json` | 128 keys | stronger family, not built |
-| Calibration | `/mnt/Vsio/Downloads/Ling-3.0-tiny-calibration-v6.txt` | 1,200,501 B | 7,395 lines, EN/ZH scientific text |
+| F32 GGUF | `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf` | 36.8 GB | 538 tensors, `block_count 57`, `nextn_predict_layers 1` |
+| Q4_K_M smoke | `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf` | 5,766,728,640 B / 5.00 BPW | generic recipe; loops on the task |
+| imatrix | `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf` | 10,307,840 B | calibration v6, Q4_K_M proxy, 248 tensors |
+| MERNIK 5300 | `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf` | 5,566,467,296 B / 5309 MiB / 4.83 BPW | target was 5300 MiB; +9 MiB metadata/alignment |
+| MERNIK 5300 SSMF32 | `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf` | 5,568,302,304 B / 5310 MiB / 4.83 BPW | 48 `ssm_alpha`/`ssm_beta` pinned F32; 328 F32 tensors |
+| Gnom artifact | `gnom/artifacts/gnom_kfold_v5_2026-10-31.safetensors` | 1,375,664 B | v5, 15 nets |
+| Features | `gnom/features/sensenova_loop_2026-11-01.npz` | 248 tensors × 18 | `n_layers=56` |
+| Netpred | `gnom/models/netpred_sensenova_v5_lingmoe.json` | 128 keys | chosen for the build |
+| Netpred alt | `gnom/models/netpred_sensenova_v5_rl9b.json` | 128 keys | stronger family, not built |
+| Calibration | `${MERNIK_DATA_ROOT}/Downloads/Ling-3.0-tiny-calibration-v6.txt` | 1,200,501 B | 7,395 lines, EN/ZH scientific text |
 
 Logs and dumps:
 
-- `/tmp/opencode/sensenova_5300_build.log`
-- `/tmp/opencode/sensenova-5300-lingmoe-mhcf32-build.json`
-- `/tmp/opencode/sensenova-5300-lingmoe-mhcf32.log`
-- `/tmp/opencode/sensenova-5300-lingmoe.log`
-- `/tmp/opencode/sensenova-5300-rl9b.json`
-- `/tmp/opencode/sensenova_imatrix.log`
+- `run-output/sensenova_5300_build.log`
+- `run-output/sensenova-5300-lingmoe-mhcf32-build.json`
+- `run-output/sensenova-5300-lingmoe-mhcf32.log`
+- `run-output/sensenova-5300-lingmoe.log`
+- `run-output/sensenova-5300-rl9b.json`
+- `run-output/sensenova_imatrix.log`
 
 ## 3. Build recipe
 
@@ -94,23 +98,23 @@ llama_model_quantize: failed to quantize: unknown model architecture: 'sensenova
 Use the CUDA fork:
 
 ```
-/home/wepiqx/llama.cpp-sensenova-loop
+~/llama.cpp-sensenova-loop
 ```
 
 and always point MERNIK at its quantizer:
 
 ```
-export LLAMA_QUANTIZE=/home/wepiqx/llama.cpp-sensenova-loop/build/bin/llama-quantize
+export LLAMA_QUANTIZE=~/llama.cpp-sensenova-loop/build/bin/llama-quantize
 ```
 
 This env is required by `main.py`, `gnom/build_features.py`, and
 `gnom/predict_net.py`. Without it they call the stock
-`/home/wepiqx/llama.cpp/build/bin/llama-quantize` and fail.
+`~/llama.cpp/build/bin/llama-quantize` and fail.
 
 `llama-imatrix` was built explicitly:
 
 ```
-cmake --build /home/wepiqx/llama.cpp-sensenova-loop/build \
+cmake --build ~/llama.cpp-sensenova-loop/build \
   --target llama-imatrix -j$(nproc)
 ```
 
@@ -121,10 +125,10 @@ torch venv because the `opencode-env` HuggingFace stack is broken for
 conversion:
 
 ```
-/home/wepiqx/.venvs/ar/bin/python \
-  /home/wepiqx/llama.cpp-sensenova-loop/convert_hf_to_gguf.py \
-  /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview \
-  --outfile /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+~/.venvs/ar/bin/python \
+  ~/llama.cpp-sensenova-loop/convert_hf_to_gguf.py \
+  ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview \
+  --outfile ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
   --outtype f32
 ```
 
@@ -134,9 +138,9 @@ partial offload, and an F32 imatrix is impractical on this box.
 ### 3.3 Q4_K_M smoke
 
 ```
-/home/wepiqx/llama.cpp-sensenova-loop/build/bin/llama-quantize \
-  /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf \
+~/llama.cpp-sensenova-loop/build/bin/llama-quantize \
+  ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf \
   Q4_K_M
 ```
 
@@ -151,10 +155,10 @@ would be CPU-bound for hours. The tensor names are identical; activations are
 a proxy.
 
 ```
-/home/wepiqx/llama.cpp-sensenova-loop/build/bin/llama-imatrix \
-  -m /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf \
-  -f /mnt/Vsio/Downloads/Ling-3.0-tiny-calibration-v6.txt \
-  -o /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+~/llama.cpp-sensenova-loop/build/bin/llama-imatrix \
+  -m ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-Q4_K_M.gguf \
+  -f ${MERNIK_DATA_ROOT}/Downloads/Ling-3.0-tiny-calibration-v6.txt \
+  -o ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --output-format gguf --no-ppl \
   -c 512 -b 512 -ub 512 -ngl 99
 ```
@@ -176,19 +180,19 @@ Caveats:
 ### 3.5 Gnom features and netpred
 
 ```
-export LLAMA_QUANTIZE=/home/wepiqx/llama.cpp-sensenova-loop/build/bin/llama-quantize
+export LLAMA_QUANTIZE=~/llama.cpp-sensenova-loop/build/bin/llama-quantize
 
-/mnt/Vsio/opencode-env/bin/python gnom/build_features.py \
-  --model /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  --imatrix /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+${MERNIK_DATA_ROOT}/opencode-env/bin/python gnom/build_features.py \
+  --model ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  --imatrix ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --out gnom/features/sensenova_loop_2026-11-01.npz
 
-/mnt/Vsio/opencode-env/bin/python gnom/predict_net.py \
+${MERNIK_DATA_ROOT}/opencode-env/bin/python gnom/predict_net.py \
   --artifact gnom/artifacts/gnom_kfold_v5_2026-10-31.safetensors \
   --family ling_moe \
   --features gnom/features/sensenova_loop_2026-11-01.npz \
-  --model /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  --imatrix /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+  --model ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  --imatrix ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --out gnom/models/netpred_sensenova_v5_lingmoe.json
 ```
 
@@ -200,13 +204,13 @@ the stronger OOF family (0.489 vs 0.134) but is dense.
 ### 3.6 Dry run
 
 ```
-/mnt/Vsio/opencode-env/bin/python main.py \
-  --model /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  --imatrix /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+${MERNIK_DATA_ROOT}/opencode-env/bin/python main.py \
+  --model ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  --imatrix ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --size 5300 \
   --utility gnom \
   --netpred gnom/models/netpred_sensenova_v5_lingmoe.json \
-  --dump-alloc /tmp/opencode/sensenova-5300-lingmoe-mhcf32.json
+  --dump-alloc run-output/sensenova-5300-lingmoe-mhcf32.json
 ```
 
 Dry run prints the class × tier table and the quantizer preflight. It does not
@@ -215,21 +219,21 @@ write a model.
 ### 3.7 Build
 
 ```
-/mnt/Vsio/opencode-env/bin/python main.py \
-  --model /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  --imatrix /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+${MERNIK_DATA_ROOT}/opencode-env/bin/python main.py \
+  --model ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  --imatrix ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --size 5300 \
   --utility gnom \
   --netpred gnom/models/netpred_sensenova_v5_lingmoe.json \
-  --output /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf \
-  --dump-alloc /tmp/opencode/sensenova-5300-lingmoe-mhcf32-build.json \
+  --output ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf \
+  --dump-alloc run-output/sensenova-5300-lingmoe-mhcf32-build.json \
   --run
 ```
 
 Build log ends with:
 
 ```
-Done: /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf (5309 MiB)
+Done: ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300.gguf (5309 MiB)
 Done!
 ```
 
@@ -270,14 +274,14 @@ allocation (§4).
 ### 3.9 SSMF32 build
 
 ```
-/mnt/Vsio/opencode-env/bin/python main.py \
-  --model /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
-  --imatrix /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
+${MERNIK_DATA_ROOT}/opencode-env/bin/python main.py \
+  --model ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-F32.gguf \
+  --imatrix ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-imatrix.gguf \
   --size 5300 \
   --utility gnom \
   --netpred gnom/models/netpred_sensenova_v5_lingmoe.json \
-  --output /mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf \
-  --dump-alloc /tmp/opencode/sensenova-5300-ssmf32-build.json \
+  --output ${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf \
+  --dump-alloc run-output/sensenova-5300-ssmf32-build.json \
   --run
 ```
 
@@ -436,7 +440,7 @@ assignment). The SSMF32 build has all 48 at F32 and 328 F32 tensors total.
 See §4.1 for the rebalance this caused at target 5300.
 
 **The binary does not pin these on its own.** In
-`/home/wepiqx/llama.cpp-sensenova-loop/src/llama-quant.cpp` (fork `fad174e`),
+`~/llama.cpp-sensenova-loop/src/llama-quant.cpp` (fork `fad174e`),
 `llama_tensor_get_type_impl` special-cases only `ssm_conv1d` to F32
 (`:488`); mHC is protected by the arch fallback (`:516`), not by a general
 rank-2 rule. `ssm_alpha` / `ssm_beta` are rank-2, end in `.weight`, and are not
@@ -549,7 +553,7 @@ Representative excerpt (the trace continues beyond this):
 > I'm thinking through the 3D voxel approach using InstancedMesh for
 > performance ...
 >
-> `$ ls /home/wepiqx/threejs-interaction/`
+> `$ ls ~/threejs-interaction/`
 > `SKILL.md`
 >
 > Let me create the HTML file ... I'll build a comprehensive Three.js scene ...
@@ -559,7 +563,7 @@ difference is the MTP path, not the prompt.
 
 ### 5.5 SSMF32: loop gone, including MTP
 
-Build: `/mnt/Vsio/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf`
+Build: `${MERNIK_DATA_ROOT}/assets/models/SenseNova-Loop-9B-Preview-MERNIK-5300-SSMF32.gguf`
 (5,568,302,304 B / **5310 MiB** / 4.83 BPW; 328 F32 tensors; all 48
 `ssm_alpha`/`ssm_beta` verified F32).
 
@@ -735,7 +739,7 @@ lower or absent. If the low-temp edge matters, test 0.4 / 0.5 on SSMF32 and
 ## 9. Provenance and repo state
 
 - Build dates: 2026-11-01 (base 5300); 2026-11-02 (SSMF32).
-- Fork: `/home/wepiqx/llama.cpp-sensenova-loop`, build `fad174e`.
+- Fork: `~/llama.cpp-sensenova-loop`, build `fad174e`.
 - Build log final lines: `Done: ...MERNIK-5300.gguf (5309 MiB)`; SSMF32
   `Done: ...MERNIK-5300-SSMF32.gguf (5310 MiB)`.
 - No SHA256 has been stamped yet. Compute `sha256sum` for both builds and the

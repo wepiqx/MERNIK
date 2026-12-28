@@ -26,7 +26,7 @@
     "top_k": 0,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/assets/models/Spark-X2.6-4B-MERNIK-2250-LAWONLY.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/assets/models/Spark-X2.6-4B-MERNIK-2250-LAWONLY.gguf",
   "serve_sha256": "e1ef6fbdae2bfe2a6eac9981d21a7b0e0048ef0ec310fcca6b0eee6470795acd",
   "server_args": [
     "-ngl",
@@ -40,7 +40,7 @@
     "--cache-ram",
     "0"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-22T09:12:17"
 }

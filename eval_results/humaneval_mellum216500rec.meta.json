@@ -28,7 +28,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/Mellum2.1-12B-A2.5B-Thinking-MERNIK-6500-RECOVERY.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/Mellum2.1-12B-A2.5B-Thinking-MERNIK-6500-RECOVERY.gguf",
   "serve_sha256": "a8b3fe60e5385ef68938311e07891e9d7814079a394a7784be3703e2bed2828b",
   "server_args": [
     "-ngl",
@@ -44,7 +44,7 @@
     "--parallel",
     "1"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-10T21:59:53"
 }

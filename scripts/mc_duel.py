@@ -8,6 +8,7 @@ Usage:
 Score(option) = mean logprob of option tokens given ctx (length-normalized,
 standard HellaSwag practice). No generation — prefill only, fast.
 """
+from pathlib import Path
 import argparse
 import json
 import os
@@ -20,7 +21,7 @@ import requests
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SERVER_BIN = os.environ.get(
-    "LLAMA_SERVER", "/home/wepiqx/llama.cpp/build/bin/llama-server")
+    "LLAMA_SERVER", str((Path.home() / 'llama.cpp/build/bin/llama-server')))
 OUT_DIR = os.path.join(REPO_ROOT, "eval_results")
 
 

@@ -28,7 +28,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/FrogNano-4B-MERNIK-2000-ALPHA.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/FrogNano-4B-MERNIK-2000-ALPHA.gguf",
   "serve_sha256": "48ab3c94e1649cc25d281eda855a0f0b6c524431a475e6be484edf47e20f23b7",
   "server_args": [
     "-ngl",
@@ -40,7 +40,7 @@
     "--cache-reuse",
     "256"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-08T21:19:34"
 }

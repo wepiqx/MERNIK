@@ -6,6 +6,7 @@ Hessian relative error on disjoint Gram set B. Candidates: baseline
 payload, custom RTN, GPTQ damp {0.01,0.1}, shrinkage to pooled Hessian
 alpha {32,256,1024}, damp0.1+shrink256, identity-fallback<256 tokens.
 """
+from pathlib import Path
 import argparse
 import gc
 import os
@@ -34,13 +35,21 @@ def load_manifest(gram_dir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", default="/mnt/Vsio/Downloads/Zaya1.5-8B-Diffusion-bf16.gguf")
-    ap.add_argument("--baseline", default="/mnt/Vsio/assets/models/Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf")
+    ap.add_argument("--source")
+    ap.add_argument("--baseline")
     ap.add_argument("--gram-a", required=True)
     ap.add_argument("--gram-b", required=True)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
+
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if (not args.source or not args.baseline) and not data_root:
+        ap.error("set MERNIK_DATA_ROOT or pass both --source and --baseline")
+    if data_root:
+        data_root = Path(data_root)
+    args.source = args.source or str(data_root / "Downloads/Zaya1.5-8B-Diffusion-bf16.gguf")
+    args.baseline = args.baseline or str(data_root / "assets/models/Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf")
 
     dev = args.device if torch.cuda.is_available() else "cpu"
     manA = load_manifest(args.gram_a)

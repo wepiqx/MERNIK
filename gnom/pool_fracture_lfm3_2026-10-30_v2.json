@@ -1,31 +1,31 @@
 [
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/spark17.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_17b_rlmini_kldonly.jsonl",
+  "features": "gnom/features/spark17.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_rlmini_kldonly.jsonl",
   "model": "rl17_q4",
   "base_bpw": 5.5,
   "drop_bpw": 4.5,
   "metric": "damage_kld"
  },
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/spark17.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_17b_rlmini_q3.jsonl",
+  "features": "gnom/features/spark17.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_rlmini_q3.jsonl",
   "model": "rl17_q3",
   "base_bpw": 5.5,
   "drop_bpw": 3.5,
   "metric": "damage_kld"
  },
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/spark4b.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_4b_rlmini_kldonly.jsonl",
+  "features": "gnom/features/spark4b.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_rlmini_kldonly.jsonl",
   "model": "rl4b_q4",
   "base_bpw": 5.5,
   "drop_bpw": 4.5,
   "metric": "damage_kld"
  },
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/spark4b.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_4b_rlmini_q3.jsonl",
+  "features": "gnom/features/spark4b.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_rlmini_q3.jsonl",
   "model": "rl4b_q3",
   "base_bpw": 5.5,
   "drop_bpw": 3.5,
@@ -33,7 +33,7 @@
  },
  {
   "features": "gnom/features/ornith_full_2026-10-29.npz",
-  "labels": "/mnt/Vsio/assets/labels/ornith_q4_rankonly_2026-10-30.jsonl",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/ornith_q4_rankonly_2026-10-30.jsonl",
   "model": "rl9b_q4",
   "base_bpw": 5.5,
   "drop_bpw": 4.5,
@@ -41,23 +41,23 @@
  },
  {
   "features": "gnom/features/ling_full_2026-10-29.npz",
-  "labels": "/mnt/Vsio/assets/labels/ling_moe_q4_rankonly_2026-10-29.jsonl",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/ling_moe_q4_rankonly_2026-10-29.jsonl",
   "model": "ling_moe_q4",
   "base_bpw": 5.5,
   "drop_bpw": 4.5,
   "metric": "damage_kld"
  },
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/lfm3_full_2026-10-30.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_lfm3_q4_rankonly_2026-10-30.jsonl",
+  "features": "gnom/features/lfm3_full_2026-10-30.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_lfm3_q4_rankonly_2026-10-30.jsonl",
   "model": "lfm3_q4",
   "base_bpw": 5.5,
   "drop_bpw": 4.5,
   "metric": "damage_kld"
  },
  {
-  "features": "/mnt/Vsio/MERNIK/gnom/features/lfm3_full_2026-10-30.npz",
-  "labels": "/mnt/Vsio/assets/labels/damage_lfm3_q3_rankonly_2026-10-30.jsonl",
+  "features": "gnom/features/lfm3_full_2026-10-30.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_lfm3_q3_rankonly_2026-10-30.jsonl",
   "model": "lfm3_q3",
   "base_bpw": 5.5,
   "drop_bpw": 3.5,

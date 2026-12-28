@@ -1,5 +1,9 @@
 # Ornith 1.5 9B — MERNIK 5300 SSM-F32
 
+Artifact examples use `MERNIK_DATA_ROOT`; set it to the storage root that
+contains the model and calibration files. Build logs and allocation dumps
+are shown under `run-output/`.
+
 Local build, 2026-11-02. Not published; Ornith stays local. The planned
 new HF quant repo is for SenseNova only.
 
@@ -7,13 +11,13 @@ new HF quant repo is for SenseNova only.
 
 | | |
 |---|---|
-| Source | `/mnt/Vsio/assets/models/Ornith-1.5-9B-BF16.gguf` |
+| Source | `${MERNIK_DATA_ROOT}/assets/models/Ornith-1.5-9B-BF16.gguf` |
 | Architecture | `qwen35` |
 | Blocks | 33 (0–32) |
 | Tensors | 442 |
 | SSM layers | 24 |
-| Imatrix | `/mnt/Vsio/assets/models/Ornith-1.5-Paretrix-imatrix.gguf` |
-| Build | `/mnt/Vsio/assets/models/Ornith-1.5-9B-MERNIK-5300-SSMF32.gguf` |
+| Imatrix | `${MERNIK_DATA_ROOT}/assets/models/Ornith-1.5-Paretrix-imatrix.gguf` |
+| Build | `${MERNIK_DATA_ROOT}/assets/models/Ornith-1.5-9B-MERNIK-5300-SSMF32.gguf` |
 | Size | 5,567,639,232 B / **5309.7 MiB file**; 5299.25 MiB tensor payload / 4.83 BPW |
 
 ## Why the SSM gates are pinned
@@ -55,7 +59,7 @@ there are zero non-F32 2-D tensors under 8 MiB F32.
 ## Build
 
 Gnom v5 waterfill, `alpha=2.4`, target 5300 MiB, stock
-`/home/wepiqx/llama.cpp/build/bin/llama-quantize` (correct binary for
+`~/llama.cpp/build/bin/llama-quantize` (correct binary for
 `qwen35`; the SenseNova fork is not needed here).
 
 Actual geometry:
@@ -80,10 +84,10 @@ message is harmless.
 
 Config and logs:
 
-- `/mnt/Vsio/assets/models/Ornith-1.5-9B-MERNIK-5300-SSMF32-WFGNOMV5.json`
-- `/tmp/opencode/ornith-5300-wf.json` (allocation dump)
-- `/tmp/opencode/ornith-5300-wf.log` (dry run / preflight)
-- `/tmp/opencode/ornith-5300-wf-build.log` (actual build)
+- `${MERNIK_DATA_ROOT}/assets/models/Ornith-1.5-9B-MERNIK-5300-SSMF32-WFGNOMV5.json`
+- `run-output/ornith-5300-wf.json` (allocation dump)
+- `run-output/ornith-5300-wf.log` (dry run / preflight)
+- `run-output/ornith-5300-wf-build.log` (actual build)
 
 The config was generated as `...-WFGNOMV5.gguf`; the finished file was
 renamed to the approved `Ornith-1.5-9B-MERNIK-5300-SSMF32.gguf`.
@@ -115,7 +119,7 @@ WFGNOMV5.
    files were deleted). Check for loops, broken geometry, and the
    “camera angled wrong” failure mode seen in the SenseNova baseline.
 4. Record the exact command, temp, MTP setting, and result.
-5. Optional: PPL on `/mnt/Vsio/wikitext-2-raw/wiki.test.raw` when the GPU is
+5. Optional: PPL on `${MERNIK_DATA_ROOT}/wikitext-2-raw/wiki.test.raw` when the GPU is
    free.
 
 ## Status

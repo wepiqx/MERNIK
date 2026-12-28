@@ -3,6 +3,7 @@
 Sensitivity sweep: vary one tensor class tier, measure PPL.
 Usage: python sensitivity_sweep.py --model M.gguf --imatrix I.gguf --class ffn_down --tiers Q3_K,IQ4_XS,Q4_K,Q5_K,Q6_K,Q8_0
 """
+from pathlib import Path
 
 import argparse
 import json
@@ -22,11 +23,20 @@ from constants import (
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LLAMA_PPL = os.environ.get(
-    "LLAMA_PPL", "/home/wepiqx/llama.cpp/build/bin/llama-perplexity"
+    "LLAMA_PPL", str((Path.home() / 'llama.cpp/build/bin/llama-perplexity'))
 )
 WIKITEXT_DATA = os.environ.get(
-    "WIKITEXT_DATA", "/mnt/Vsio/wikitext-2-raw/wiki.test.raw"
+    "WIKITEXT_DATA"
 )
+
+
+def wikitext_path():
+    if WIKITEXT_DATA:
+        return WIKITEXT_DATA
+    root = os.environ.get("MERNIK_DATA_ROOT")
+    if not root:
+        raise RuntimeError("set WIKITEXT_DATA or MERNIK_DATA_ROOT")
+    return str(Path(root) / "wikitext-2-raw/wiki.test.raw")
 
 
 def parse_tiers(tier_str):
@@ -132,7 +142,7 @@ def main():
         cmd = [
             LLAMA_PPL,
             "-m", out_path,
-            "-f", WIKITEXT_DATA,
+            "-f", wikitext_path(),
             "-c", "1024", "-ngl", "0"  # CPU only
         ]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)

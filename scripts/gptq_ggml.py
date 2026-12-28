@@ -11,13 +11,14 @@ each with ggml using per-column importance from the inverse-Hessian block,
 push rounding error into future columns through the Cholesky factor.
 Single-matrix version (no expert batching/pool).
 """
+from pathlib import Path
 import ctypes
 
 import numpy as np
 import torch
 
 BLOCK = 256
-LIB_PATH = "/home/wepiqx/llama.cpp/build/bin/libggml-base.so"
+LIB_PATH = str((Path.home() / 'llama.cpp/build/bin/libggml-base.so'))
 
 
 class _Traits(ctypes.Structure):

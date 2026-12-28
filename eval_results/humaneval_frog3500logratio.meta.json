@@ -28,7 +28,7 @@
     "top_k": 20,
     "top_p": 0.95
   },
-  "serve_model": "/mnt/Vsio/Downloads/FrogNano-4B-MERNIK-3500-LOGRATIO.gguf",
+  "serve_model": "${MERNIK_DATA_ROOT}/Downloads/FrogNano-4B-MERNIK-3500-LOGRATIO.gguf",
   "serve_sha256": "97470125dcfe1ef39308f640f81904716739f59219d85b92dd510904c15279b7",
   "server_args": [
     "-ngl",
@@ -40,7 +40,7 @@
     "--cache-reuse",
     "256"
   ],
-  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_bin": "~/llama.cpp/build/bin/llama-server",
   "server_url": "http://127.0.0.1:28082",
   "started": "2026-10-08T18:08:38"
 }

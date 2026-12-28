@@ -17,8 +17,8 @@ match (trunk trained with --tail-feats needs --with-tail-feats here).
 
     predict_net.py --trunk gnom/models/v4_tz.npz
                    --features gnom/features/spark4b.npz
-                   --model /mnt/Vsio/Downloads/Spark-X2.5-4B.gguf
-                   --imatrix /mnt/Vsio/Downloads/Spark-X2.5-4B-imatrix.gguf
+                   --model $MERNIK_DATA_ROOT/Downloads/Spark-X2.5-4B.gguf
+                   --imatrix $MERNIK_DATA_ROOT/Downloads/Spark-X2.5-4B-imatrix.gguf
                    --base-bpw 5.5 --drop-bpw 4.5
                    --out models/netpred_spark4b.json
 """

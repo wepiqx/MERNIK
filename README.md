@@ -14,6 +14,18 @@ cd MERNIK
 pip install -r requirements.txt
 ```
 
+Research scripts that use external model/data files read them from
+`MERNIK_DATA_ROOT`. Point it at the storage directory containing paths such as
+`assets/models/` and `Downloads/`:
+
+```bash
+export MERNIK_DATA_ROOT=/path/to/your/data
+```
+
+Some Sensenova experiments also use files under a separate mixed-data
+directory; set `MERNIK_MIXED_ROOT` for those. The main quantization CLI does not
+need either variable when its input files are provided directly.
+
 External llama.cpp tools are required. `llama-quantize` is always needed; `llama-perplexity` + `llama-server` are used for evaluation / verification. Use `llama-quantize` from `PATH`, set `LLAMA_QUANTIZE`, or pass `--llama.cpp`. Related env vars are `LLAMA_PPL` + `LLAMA_SERVER`.
 
 ```bash

@@ -10,6 +10,7 @@ baseline payload (llama.cpp RTN+imatrix), custom RTN Q4_K, FP-GPTQ
 (group-128) requantized to Q4_K, and native Q4_K GPTQ — all by Hessian
 relative error against the slice Gram.
 """
+from pathlib import Path
 import argparse
 import gc
 import os
@@ -225,9 +226,9 @@ def load_expert_manifests(gram_dir):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--source", default="/mnt/Vsio/Downloads/Zaya1.5-8B-Diffusion-bf16.gguf")
-    ap.add_argument("--baseline", default="/mnt/Vsio/assets/models/Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf")
-    ap.add_argument("--gram-dir", default="/mnt/Vsio/assets/models/zaya-gnom-work/gram-zayaq8-full")
+    ap.add_argument("--source")
+    ap.add_argument("--baseline")
+    ap.add_argument("--gram-dir")
     ap.add_argument("--damp", type=float, default=0.01)
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--slices", nargs="+", default=[
@@ -237,6 +238,15 @@ def main():
         "blk.20.ffn_down_exps.weight:11",
     ], help="tensor:expert specs; expert clamped to available grams")
     args = ap.parse_args()
+
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if (not args.source or not args.baseline or not args.gram_dir) and not data_root:
+        ap.error("set MERNIK_DATA_ROOT or pass --source, --baseline and --gram-dir")
+    if data_root:
+        data_root = Path(data_root)
+    args.source = args.source or str(data_root / "Downloads/Zaya1.5-8B-Diffusion-bf16.gguf")
+    args.baseline = args.baseline or str(data_root / "assets/models/Zaya1.5-8B-Diffusion-MERNIK-Gnom-v531-5200.gguf")
+    args.gram_dir = args.gram_dir or str(data_root / "assets/models/zaya-gnom-work/gram-zayaq8-full")
 
     from gguf import GGUFReader
     from gguf.quants import dequantize, GGMLQuantizationType as GQ

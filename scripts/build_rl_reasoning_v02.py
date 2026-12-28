@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import argparse
 import hashlib
 import json
@@ -9,11 +10,9 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
-BASE = Path("/mnt/Vsio/MERNIK/corpus/rl_reasoning_mini.raw")
-PARQUET = Path("/mnt/Vsio/Downloads/code.parquet")
-OUT = Path("/mnt/Vsio/MERNIK/corpus/rl_reasoning_v0.2.raw")
-META = Path("/mnt/Vsio/MERNIK/corpus/rl_reasoning_v0.2.meta.json")
-TOP = Path("/mnt/Vsio/rl_reasoning_v0.2.raw")
+BASE = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl_reasoning_mini.raw')))
+OUT = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl_reasoning_v0.2.raw')))
+META = Path(str((Path(__file__).resolve().parents[1] / 'corpus/rl_reasoning_v0.2.meta.json')))
 HEADER_RE = re.compile(r"(?m)^=== (RL/\w+) #(\d+) ===\n")
 
 
@@ -40,12 +39,18 @@ def main():
     ap.add_argument("--max-chars", type=int, default=5000)
     args = ap.parse_args()
 
+    data_root = os.environ.get("MERNIK_DATA_ROOT")
+    if not data_root:
+        ap.error("set MERNIK_DATA_ROOT to the directory containing Downloads/")
+    parquet_path = Path(data_root) / "Downloads/code.parquet"
+    top_path = Path(data_root) / "rl_reasoning_v0.2.raw"
+
     base_text = BASE.read_bytes().decode("utf-8")
     rows = parse_corpus(base_text)
     old_code = [r["body"] for r in rows if r["tag"] == "RL/code"]
     old_norm = {sha256_text(norm(x)) for x in old_code}
 
-    table = pq.read_table(PARQUET)
+    table = pq.read_table(parquet_path)
     prompt_lists = table["prompt"].to_pylist()
     instance_ids = table["extra_info"].to_pylist()
     texts = ["\n\n".join(m["content"] for m in p).strip() for p in prompt_lists]
@@ -91,7 +96,7 @@ def main():
 
     out_text = "\n\n".join(f"=== {r['tag']} #{r['id']} ===\n{r['body']}" for r in kept).rstrip() + "\n"
     OUT.write_bytes(out_text.encode("utf-8"))
-    TOP.write_bytes(out_text.encode("utf-8"))
+    top_path.write_bytes(out_text.encode("utf-8"))
 
     counts = Counter(r["tag"] for r in kept)
     meta = {
@@ -99,8 +104,8 @@ def main():
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "base": {"path": str(BASE), "sha256": sha256_text(base_text), "rows": len(rows)},
         "source": {
-            "path": str(PARQUET),
-            "sha256": hashlib.sha256(PARQUET.read_bytes()).hexdigest(),
+            "path": str(parquet_path),
+            "sha256": hashlib.sha256(parquet_path.read_bytes()).hexdigest(),
             "rows": table.num_rows,
         },
         "selection": {
