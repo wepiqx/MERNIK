@@ -6,35 +6,18 @@ linked docs carry the detail.
 
 ## Setup
 
-Python dependencies (a recent CPython 3.10+ in a venv is fine):
+Short version — full detail in the [README quick start](README.md#quick-start):
+`pip install -r requirements.txt`, build llama.cpp tools (`llama-quantize`
+required; `llama-perplexity`/`llama-server` for eval), then point MERNIK at
+your checkout with `--llama.cpp <path>` (or `LLAMA_QUANTIZE` etc.). Any fork
+works — see `docs/gptq-build.md` for the patched build behind the GPTQ
+pipeline. Input models are normally BF16/F16 GGUFs plus an imatrix.
 
-```bash
-pip install -r requirements.txt
-```
-
-You also need llama.cpp tools: `llama-quantize` is always required,
-`llama-perplexity` and `llama-server` are used for evaluation/verification.
-Build your own checkout (or use any fork — see `docs/gptq-build.md` for the
-patched build used by the GPTQ pipeline) and point MERNIK at it:
-
-```bash
-python main.py --llama.cpp /path/to/llama.cpp \
-  --model M.gguf --imatrix M.imatrix.gguf --size 6800
-```
-
-`--llama.cpp` accepts a checkout root, its `build`/`build/bin`, or the
-`llama-quantize` binary itself; `LLAMA_QUANTIZE` / `LLAMA_PPL` /
-`LLAMA_SERVER` env vars work too. Input models are normally BF16/F16 GGUFs
-plus an imatrix from `llama-imatrix`. Calibration corpora and damage labels
-live on Hugging Face (`wepiqx/MERNIK-rlmini-kld`,
-`wepiqx/MERNIK-Fracture`) — see `docs/repo-hygiene.md`.
-
-Smoke check (dry-run: allocation + llama.cpp preflight, no model written):
+Smoke check before opening a PR (dry-run writes no model):
 
 ```bash
 python main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800
-python tests/test_expect.py
-python tests/test_provenance.py
+python tests/test_expect.py && python tests/test_provenance.py
 ```
 
 ## Code map
@@ -60,13 +43,33 @@ MERNIK is **measure-first**: claims need numbers under the repo protocols
   same-top against a Q8_0 reference, capability claims use HumanEval
   HE/HE+ on all columns.
 - No binaries in git: `*.gguf`/`*.dat` are ignored. Publish models and
-  label datasets to Hugging Face under `wepiqx` (`docs/repo-hygiene.md`).
+  label datasets to Hugging Face under **your own** account/org
+  (`docs/repo-hygiene.md` describes the split: code here, artifacts on HF).
 - llama.cpp changes ship as patches in `patches/` that apply cleanly to a
   stated upstream base — do not vendor a fork into this repo.
 - New CLI flags must be documented in `docs/cli.md` in the same change.
   Archived paths belong behind the `--legacy-modes` quarantine, not in the
   default flow.
 - Keep changes focused; match the existing style of the file you touch.
+
+## Ways to contribute
+
+- **Code** — allocator, GPTQ pipeline, sweep/eval scripts, tests. New
+  llama.cpp forks/architectures are welcome via `--llama.cpp` discovery.
+- **Damage labels** — the highest-leverage contribution: run
+  `scripts/group_damage_sweep.py` on a model family MERNIK does not cover
+  yet (especially new architectures), publish the dataset under your own
+  name, and PR the link. Labels are how Gnom generalizes zero-shot;
+  follow the protocols in `docs/evaluation.md`.
+- **Model builds** — quantize with MERNIK, publish under your own name,
+  and share budgets + measured numbers (KLD/PPL/HumanEval).
+- **Docs & lab notes** — fixes, clarifications, and measurement-backed
+  experiment notes (format: `docs/research-notes.md`) are welcome.
+- **Reports with measurements** — intended-vs-actual size/type mismatches,
+  dry-run failures: include the command line and llama.cpp version.
+
+CPU-only is fine for allocator work, dry-runs, and labels on small models;
+GPTQ Gram capture needs a CUDA llama.cpp build.
 
 ## Pull requests & issues
 
