@@ -1,0 +1,2 @@
+{"unit": "attn_gate@0+attn_qkv@0", "status": "failed", "stage": "ppl", "error": "RuntimeError: no KLD in output for /mnt/Vsio/MERNIK/models/.sweep_0_attn_gate@0+attn_qkv@0.gguf:\n#6  0x00007fdd8f2"}
+{"unit": "attn_output@0", "status": "failed", "stage": "ppl", "error": "RuntimeError: no PPL in output for /mnt/Vsio/MERNIK/models/.sweep_1_attn_output@0.gguf:\n0.17.223.211 I system_info"}

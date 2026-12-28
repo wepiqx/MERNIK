@@ -1,0 +1,14 @@
+[
+  {"features": "gnom/features/spark4b.npz",
+   "labels": "gnom/labels/damage_4b_kld.jsonl",
+   "model": "kld4b_q4", "base_bpw": 5.5, "drop_bpw": 4.5, "metric": "damage_kld"},
+  {"features": "gnom/features/spark4b.npz",
+   "labels": "gnom/labels/damage_4b_kld_q3.jsonl",
+   "model": "kld4b_q3", "base_bpw": 5.5, "drop_bpw": 3.5, "metric": "damage_kld"},
+  {"features": "gnom/features/spark4b.npz",
+   "labels": "gnom/labels/damage_4b_kld_q2.jsonl",
+   "model": "kld4b_q2", "base_bpw": 5.5, "drop_bpw": 2.5, "metric": "damage_kld"},
+  {"features": "gnom/features/spark17.npz",
+   "labels": "gnom/labels/damage_17_kld.jsonl",
+   "model": "kld17_q3", "base_bpw": 5.5, "drop_bpw": 3.5, "metric": "damage_kld"}
+]

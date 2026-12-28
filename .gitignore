@@ -8,9 +8,6 @@ nohup.out
 /tmp/
 # private two-agent channel: local only, never push
 AGENTS.md
-# experimental scratch: local only, never push
-gnom/
 provenance/
-tinynet.py
 train_net.py
 all.log

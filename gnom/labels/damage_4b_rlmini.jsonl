@@ -1,0 +1,145 @@
+{"unit": "BASELINE", "ppl": 19.9934}
+{"unit": "attn_gate@0+attn_qkv@0", "tensors": ["blk.0.attn_gate.weight", "blk.0.attn_qkv.weight"], "ppl": 20.0279, "damage": 0.034499999999997755}
+{"unit": "attn_output@0", "tensors": ["blk.0.attn_output.weight"], "ppl": 20.1152, "damage": 0.12180000000000035}
+{"unit": "ffn_down@0", "tensors": ["blk.0.ffn_down.weight"], "ppl": 19.9309, "damage": -0.0625}
+{"unit": "ffn_gate@0+ffn_up@0", "tensors": ["blk.0.ffn_gate.weight", "blk.0.ffn_up.weight"], "ppl": 19.871, "damage": -0.1224000000000025}
+{"unit": "attn_gate@1+attn_qkv@1", "tensors": ["blk.1.attn_gate.weight", "blk.1.attn_qkv.weight"], "ppl": 19.9747, "damage": -0.018700000000002603}
+{"unit": "attn_output@1", "tensors": ["blk.1.attn_output.weight"], "ppl": 19.9293, "damage": -0.06409999999999982}
+{"unit": "ffn_down@1", "tensors": ["blk.1.ffn_down.weight"], "ppl": 19.9743, "damage": -0.01910000000000167}
+{"unit": "ffn_gate@1+ffn_up@1", "tensors": ["blk.1.ffn_gate.weight", "blk.1.ffn_up.weight"], "ppl": 19.844, "damage": -0.14939999999999998}
+{"unit": "attn_gate@10+attn_qkv@10", "tensors": ["blk.10.attn_gate.weight", "blk.10.attn_qkv.weight"], "ppl": 20.0868, "damage": 0.09339999999999904}
+{"unit": "attn_output@10", "tensors": ["blk.10.attn_output.weight"], "ppl": 20.229, "damage": 0.23559999999999803}
+{"unit": "ffn_down@10", "tensors": ["blk.10.ffn_down.weight"], "ppl": 19.9715, "damage": -0.02190000000000225}
+{"unit": "ffn_gate@10+ffn_up@10", "tensors": ["blk.10.ffn_gate.weight", "blk.10.ffn_up.weight"], "ppl": 20.1136, "damage": 0.12020000000000053}
+{"unit": "attn_gate@11+attn_qkv@11", "tensors": ["blk.11.attn_gate.weight", "blk.11.attn_qkv.weight"], "ppl": 19.8634, "damage": -0.13000000000000256}
+{"unit": "attn_output@11", "tensors": ["blk.11.attn_output.weight"], "ppl": 20.1271, "damage": 0.1336999999999975}
+{"unit": "ffn_down@11", "tensors": ["blk.11.ffn_down.weight"], "ppl": 19.845, "damage": -0.1484000000000023}
+{"unit": "ffn_gate@11+ffn_up@11", "tensors": ["blk.11.ffn_gate.weight", "blk.11.ffn_up.weight"], "ppl": 19.8828, "damage": -0.11060000000000159}
+{"unit": "attn_gate@12+attn_qkv@12", "tensors": ["blk.12.attn_gate.weight", "blk.12.attn_qkv.weight"], "ppl": 20.0392, "damage": 0.04579999999999984}
+{"unit": "attn_output@12", "tensors": ["blk.12.attn_output.weight"], "ppl": 19.7804, "damage": -0.21300000000000097}
+{"unit": "ffn_down@12", "tensors": ["blk.12.ffn_down.weight"], "ppl": 19.962, "damage": -0.03140000000000143}
+{"unit": "ffn_gate@12+ffn_up@12", "tensors": ["blk.12.ffn_gate.weight", "blk.12.ffn_up.weight"], "ppl": 19.9874, "damage": -0.006000000000000227}
+{"unit": "attn_gate@13+attn_qkv@13", "tensors": ["blk.13.attn_gate.weight", "blk.13.attn_qkv.weight"], "ppl": 20.0112, "damage": 0.017799999999997596}
+{"unit": "attn_output@13", "tensors": ["blk.13.attn_output.weight"], "ppl": 19.9134, "damage": -0.08000000000000185}
+{"unit": "ffn_down@13", "tensors": ["blk.13.ffn_down.weight"], "ppl": 19.9592, "damage": -0.03420000000000201}
+{"unit": "ffn_gate@13+ffn_up@13", "tensors": ["blk.13.ffn_gate.weight", "blk.13.ffn_up.weight"], "ppl": 19.9667, "damage": -0.026700000000001722}
+{"unit": "attn_gate@14+attn_qkv@14", "tensors": ["blk.14.attn_gate.weight", "blk.14.attn_qkv.weight"], "ppl": 19.995, "damage": 0.0015999999999998238}
+{"unit": "attn_output@14", "tensors": ["blk.14.attn_output.weight"], "ppl": 19.9938, "damage": 0.00039999999999906777}
+{"unit": "ffn_down@14", "tensors": ["blk.14.ffn_down.weight"], "ppl": 20.0542, "damage": 0.06080000000000041}
+{"unit": "ffn_gate@14+ffn_up@14", "tensors": ["blk.14.ffn_gate.weight", "blk.14.ffn_up.weight"], "ppl": 19.9722, "damage": -0.02120000000000033}
+{"unit": "attn_gate@15+attn_qkv@15", "tensors": ["blk.15.attn_gate.weight", "blk.15.attn_qkv.weight"], "ppl": 20.0091, "damage": 0.015699999999998937}
+{"unit": "attn_output@15", "tensors": ["blk.15.attn_output.weight"], "ppl": 19.9437, "damage": -0.04970000000000141}
+{"unit": "ffn_down@15", "tensors": ["blk.15.ffn_down.weight"], "ppl": 19.9465, "damage": -0.04690000000000083}
+{"unit": "ffn_gate@15+ffn_up@15", "tensors": ["blk.15.ffn_gate.weight", "blk.15.ffn_up.weight"], "ppl": 19.8999, "damage": -0.09350000000000236}
+{"unit": "attn_gate@16+attn_qkv@16", "tensors": ["blk.16.attn_gate.weight", "blk.16.attn_qkv.weight"], "ppl": 19.8856, "damage": -0.107800000000001}
+{"unit": "attn_output@16", "tensors": ["blk.16.attn_output.weight"], "ppl": 20.0434, "damage": 0.04999999999999716}
+{"unit": "ffn_down@16", "tensors": ["blk.16.ffn_down.weight"], "ppl": 19.9623, "damage": -0.031100000000002126}
+{"unit": "ffn_gate@16+ffn_up@16", "tensors": ["blk.16.ffn_gate.weight", "blk.16.ffn_up.weight"], "ppl": 20.0578, "damage": 0.06439999999999912}
+{"unit": "attn_gate@17+attn_qkv@17", "tensors": ["blk.17.attn_gate.weight", "blk.17.attn_qkv.weight"], "ppl": 19.882, "damage": -0.11139999999999972}
+{"unit": "attn_output@17", "tensors": ["blk.17.attn_output.weight"], "ppl": 19.9855, "damage": -0.007900000000002905}
+{"unit": "ffn_down@17", "tensors": ["blk.17.ffn_down.weight"], "ppl": 19.9704, "damage": -0.022999999999999687}
+{"unit": "ffn_gate@17+ffn_up@17", "tensors": ["blk.17.ffn_gate.weight", "blk.17.ffn_up.weight"], "ppl": 19.9794, "damage": -0.014000000000002899}
+{"unit": "attn_gate@18+attn_qkv@18", "tensors": ["blk.18.attn_gate.weight", "blk.18.attn_qkv.weight"], "ppl": 20.0217, "damage": 0.028299999999997993}
+{"unit": "attn_output@18", "tensors": ["blk.18.attn_output.weight"], "ppl": 19.9853, "damage": -0.008100000000002439}
+{"unit": "ffn_down@18", "tensors": ["blk.18.ffn_down.weight"], "ppl": 20.1093, "damage": 0.11589999999999989}
+{"unit": "ffn_gate@18+ffn_up@18", "tensors": ["blk.18.ffn_gate.weight", "blk.18.ffn_up.weight"], "ppl": 19.9883, "damage": -0.005100000000002325}
+{"unit": "attn_gate@19+attn_qkv@19", "tensors": ["blk.19.attn_gate.weight", "blk.19.attn_qkv.weight"], "ppl": 20.0434, "damage": 0.04999999999999716}
+{"unit": "attn_output@19", "tensors": ["blk.19.attn_output.weight"], "ppl": 20.0009, "damage": 0.007500000000000284}
+{"unit": "ffn_down@19", "tensors": ["blk.19.ffn_down.weight"], "ppl": 20.0013, "damage": 0.007899999999999352}
+{"unit": "ffn_gate@19+ffn_up@19", "tensors": ["blk.19.ffn_gate.weight", "blk.19.ffn_up.weight"], "ppl": 20.0684, "damage": 0.07499999999999929}
+{"unit": "attn_gate@2+attn_qkv@2", "tensors": ["blk.2.attn_gate.weight", "blk.2.attn_qkv.weight"], "ppl": 19.925, "damage": -0.06840000000000046}
+{"unit": "attn_output@2", "tensors": ["blk.2.attn_output.weight"], "ppl": 19.8827, "damage": -0.11070000000000135}
+{"unit": "ffn_down@2", "tensors": ["blk.2.ffn_down.weight"], "ppl": 19.9415, "damage": -0.051899999999999835}
+{"unit": "ffn_gate@2+ffn_up@2", "tensors": ["blk.2.ffn_gate.weight", "blk.2.ffn_up.weight"], "ppl": 19.9446, "damage": -0.048799999999999955}
+{"unit": "attn_gate@20+attn_qkv@20", "tensors": ["blk.20.attn_gate.weight", "blk.20.attn_qkv.weight"], "ppl": 19.9393, "damage": -0.05410000000000181}
+{"unit": "attn_output@20", "tensors": ["blk.20.attn_output.weight"], "ppl": 20.0042, "damage": 0.010799999999999699}
+{"unit": "ffn_down@20", "tensors": ["blk.20.ffn_down.weight"], "ppl": 20.0402, "damage": 0.04679999999999751}
+{"unit": "ffn_gate@20+ffn_up@20", "tensors": ["blk.20.ffn_gate.weight", "blk.20.ffn_up.weight"], "ppl": 20.0378, "damage": 0.04439999999999955}
+{"unit": "attn_gate@21+attn_qkv@21", "tensors": ["blk.21.attn_gate.weight", "blk.21.attn_qkv.weight"], "ppl": 20.0874, "damage": 0.09399999999999764}
+{"unit": "attn_output@21", "tensors": ["blk.21.attn_output.weight"], "ppl": 20.0242, "damage": 0.030799999999999272}
+{"unit": "ffn_down@21", "tensors": ["blk.21.ffn_down.weight"], "ppl": 19.9899, "damage": -0.003500000000002501}
+{"unit": "ffn_gate@21+ffn_up@21", "tensors": ["blk.21.ffn_gate.weight", "blk.21.ffn_up.weight"], "ppl": 20.0156, "damage": 0.022199999999998}
+{"unit": "attn_gate@22+attn_qkv@22", "tensors": ["blk.22.attn_gate.weight", "blk.22.attn_qkv.weight"], "ppl": 20.0305, "damage": 0.0370999999999988}
+{"unit": "attn_output@22", "tensors": ["blk.22.attn_output.weight"], "ppl": 20.0388, "damage": 0.04539999999999722}
+{"unit": "ffn_down@22", "tensors": ["blk.22.ffn_down.weight"], "ppl": 20.0388, "damage": 0.04539999999999722}
+{"unit": "ffn_gate@22+ffn_up@22", "tensors": ["blk.22.ffn_gate.weight", "blk.22.ffn_up.weight"], "ppl": 20.0465, "damage": 0.05310000000000059}
+{"unit": "attn_gate@23+attn_qkv@23", "tensors": ["blk.23.attn_gate.weight", "blk.23.attn_qkv.weight"], "ppl": 20.0461, "damage": 0.05269999999999797}
+{"unit": "attn_output@23", "tensors": ["blk.23.attn_output.weight"], "ppl": 19.9783, "damage": -0.015100000000000335}
+{"unit": "ffn_down@23", "tensors": ["blk.23.ffn_down.weight"], "ppl": 19.9894, "damage": -0.004000000000001336}
+{"unit": "ffn_gate@23+ffn_up@23", "tensors": ["blk.23.ffn_gate.weight", "blk.23.ffn_up.weight"], "ppl": 19.9882, "damage": -0.005200000000002092}
+{"unit": "attn_gate@24+attn_qkv@24", "tensors": ["blk.24.attn_gate.weight", "blk.24.attn_qkv.weight"], "ppl": 19.9752, "damage": -0.018200000000000216}
+{"unit": "attn_output@24", "tensors": ["blk.24.attn_output.weight"], "ppl": 19.9692, "damage": -0.024200000000000443}
+{"unit": "ffn_down@24", "tensors": ["blk.24.ffn_down.weight"], "ppl": 19.9759, "damage": -0.017500000000001847}
+{"unit": "ffn_gate@24+ffn_up@24", "tensors": ["blk.24.ffn_gate.weight", "blk.24.ffn_up.weight"], "ppl": 20.0141, "damage": 0.020699999999997942}
+{"unit": "attn_gate@25+attn_qkv@25", "tensors": ["blk.25.attn_gate.weight", "blk.25.attn_qkv.weight"], "ppl": 19.9916, "damage": -0.0018000000000029104}
+{"unit": "attn_output@25", "tensors": ["blk.25.attn_output.weight"], "ppl": 19.9848, "damage": -0.008600000000001273}
+{"unit": "ffn_down@25", "tensors": ["blk.25.ffn_down.weight"], "ppl": 19.9941, "damage": 0.0006999999999983686}
+{"unit": "ffn_gate@25+ffn_up@25", "tensors": ["blk.25.ffn_gate.weight", "blk.25.ffn_up.weight"], "ppl": 19.9871, "damage": -0.006299999999999528}
+{"unit": "attn_gate@26+attn_qkv@26", "tensors": ["blk.26.attn_gate.weight", "blk.26.attn_qkv.weight"], "ppl": 20.0089, "damage": 0.015499999999999403}
+{"unit": "attn_output@26", "tensors": ["blk.26.attn_output.weight"], "ppl": 20.0, "damage": 0.006599999999998829}
+{"unit": "ffn_down@26", "tensors": ["blk.26.ffn_down.weight"], "ppl": 19.9723, "damage": -0.021100000000000563}
+{"unit": "ffn_gate@26+ffn_up@26", "tensors": ["blk.26.ffn_gate.weight", "blk.26.ffn_up.weight"], "ppl": 20.0057, "damage": 0.012299999999999756}
+{"unit": "attn_gate@27+attn_qkv@27", "tensors": ["blk.27.attn_gate.weight", "blk.27.attn_qkv.weight"], "ppl": 20.0018, "damage": 0.008399999999998187}
+{"unit": "attn_output@27", "tensors": ["blk.27.attn_output.weight"], "ppl": 20.0266, "damage": 0.03319999999999723}
+{"unit": "ffn_down@27", "tensors": ["blk.27.ffn_down.weight"], "ppl": 19.9826, "damage": -0.010799999999999699}
+{"unit": "ffn_gate@27+ffn_up@27", "tensors": ["blk.27.ffn_gate.weight", "blk.27.ffn_up.weight"], "ppl": 19.995, "damage": 0.0015999999999998238}
+{"unit": "attn_gate@28+attn_qkv@28", "tensors": ["blk.28.attn_gate.weight", "blk.28.attn_qkv.weight"], "ppl": 19.9832, "damage": -0.010200000000001097}
+{"unit": "attn_output@28", "tensors": ["blk.28.attn_output.weight"], "ppl": 19.9934, "damage": 0.0}
+{"unit": "ffn_down@28", "tensors": ["blk.28.ffn_down.weight"], "ppl": 20.0004, "damage": 0.006999999999997897}
+{"unit": "ffn_gate@28+ffn_up@28", "tensors": ["blk.28.ffn_gate.weight", "blk.28.ffn_up.weight"], "ppl": 19.9961, "damage": 0.00269999999999726}
+{"unit": "attn_gate@29+attn_qkv@29", "tensors": ["blk.29.attn_gate.weight", "blk.29.attn_qkv.weight"], "ppl": 19.9829, "damage": -0.010500000000000398}
+{"unit": "attn_output@29", "tensors": ["blk.29.attn_output.weight"], "ppl": 19.9975, "damage": 0.00409999999999755}
+{"unit": "ffn_down@29", "tensors": ["blk.29.ffn_down.weight"], "ppl": 19.9993, "damage": 0.00590000000000046}
+{"unit": "ffn_gate@29+ffn_up@29", "tensors": ["blk.29.ffn_gate.weight", "blk.29.ffn_up.weight"], "ppl": 19.984, "damage": -0.009399999999999409}
+{"unit": "attn_gate@3+attn_qkv@3", "tensors": ["blk.3.attn_gate.weight", "blk.3.attn_qkv.weight"], "ppl": 19.74, "damage": -0.25340000000000273}
+{"unit": "attn_output@3", "tensors": ["blk.3.attn_output.weight"], "ppl": 19.8167, "damage": -0.1767000000000003}
+{"unit": "ffn_down@3", "tensors": ["blk.3.ffn_down.weight"], "ppl": 19.9511, "damage": -0.04230000000000089}
+{"unit": "ffn_gate@3+ffn_up@3", "tensors": ["blk.3.ffn_gate.weight", "blk.3.ffn_up.weight"], "ppl": 19.9136, "damage": -0.07980000000000231}
+{"unit": "attn_gate@30+attn_qkv@30", "tensors": ["blk.30.attn_gate.weight", "blk.30.attn_qkv.weight"], "ppl": 20.0093, "damage": 0.01589999999999847}
+{"unit": "attn_output@30", "tensors": ["blk.30.attn_output.weight"], "ppl": 19.9905, "damage": -0.0029000000000003467}
+{"unit": "ffn_down@30", "tensors": ["blk.30.ffn_down.weight"], "ppl": 20.0101, "damage": 0.01670000000000016}
+{"unit": "ffn_gate@30+ffn_up@30", "tensors": ["blk.30.ffn_gate.weight", "blk.30.ffn_up.weight"], "ppl": 20.0004, "damage": 0.006999999999997897}
+{"unit": "attn_gate@31+attn_qkv@31", "tensors": ["blk.31.attn_gate.weight", "blk.31.attn_qkv.weight"], "ppl": 19.9645, "damage": -0.028900000000000148}
+{"unit": "attn_output@31", "tensors": ["blk.31.attn_output.weight"], "ppl": 19.9964, "damage": 0.0030000000000001137}
+{"unit": "ffn_down@31", "tensors": ["blk.31.ffn_down.weight"], "ppl": 19.9975, "damage": 0.00409999999999755}
+{"unit": "ffn_gate@31+ffn_up@31", "tensors": ["blk.31.ffn_gate.weight", "blk.31.ffn_up.weight"], "ppl": 20.0062, "damage": 0.01279999999999859}
+{"unit": "attn_gate@32+attn_qkv@32", "tensors": ["blk.32.attn_gate.weight", "blk.32.attn_qkv.weight"], "ppl": 20.0144, "damage": 0.020999999999997243}
+{"unit": "attn_output@32", "tensors": ["blk.32.attn_output.weight"], "ppl": 19.9875, "damage": -0.00590000000000046}
+{"unit": "ffn_down@32", "tensors": ["blk.32.ffn_down.weight"], "ppl": 20.0113, "damage": 0.017899999999997362}
+{"unit": "ffn_gate@32+ffn_up@32", "tensors": ["blk.32.ffn_gate.weight", "blk.32.ffn_up.weight"], "ppl": 20.0217, "damage": 0.028299999999997993}
+{"unit": "attn_gate@33+attn_qkv@33", "tensors": ["blk.33.attn_gate.weight", "blk.33.attn_qkv.weight"], "ppl": 20.1852, "damage": 0.19179999999999708}
+{"unit": "attn_output@33", "tensors": ["blk.33.attn_output.weight"], "ppl": 19.9832, "damage": -0.010200000000001097}
+{"unit": "ffn_down@33", "tensors": ["blk.33.ffn_down.weight"], "ppl": 19.9975, "damage": 0.00409999999999755}
+{"unit": "ffn_gate@33+ffn_up@33", "tensors": ["blk.33.ffn_gate.weight", "blk.33.ffn_up.weight"], "ppl": 19.9802, "damage": -0.01320000000000121}
+{"unit": "attn_gate@34+attn_qkv@34", "tensors": ["blk.34.attn_gate.weight", "blk.34.attn_qkv.weight"], "ppl": 19.9851, "damage": -0.008300000000001972}
+{"unit": "attn_output@34", "tensors": ["blk.34.attn_output.weight"], "ppl": 20.0082, "damage": 0.014799999999997482}
+{"unit": "ffn_down@34", "tensors": ["blk.34.ffn_down.weight"], "ppl": 20.0076, "damage": 0.01419999999999888}
+{"unit": "ffn_gate@34+ffn_up@34", "tensors": ["blk.34.ffn_gate.weight", "blk.34.ffn_up.weight"], "ppl": 20.0124, "damage": 0.01899999999999835}
+{"unit": "attn_gate@35+attn_qkv@35", "tensors": ["blk.35.attn_gate.weight", "blk.35.attn_qkv.weight"], "ppl": 20.0246, "damage": 0.03119999999999834}
+{"unit": "attn_output@35", "tensors": ["blk.35.attn_output.weight"], "ppl": 20.0093, "damage": 0.01589999999999847}
+{"unit": "ffn_down@35", "tensors": ["blk.35.ffn_down.weight"], "ppl": 19.963, "damage": -0.030400000000000205}
+{"unit": "ffn_gate@35+ffn_up@35", "tensors": ["blk.35.ffn_gate.weight", "blk.35.ffn_up.weight"], "ppl": 20.0469, "damage": 0.05349999999999966}
+{"unit": "attn_gate@4+attn_qkv@4", "tensors": ["blk.4.attn_gate.weight", "blk.4.attn_qkv.weight"], "ppl": 19.9452, "damage": -0.04820000000000135}
+{"unit": "attn_output@4", "tensors": ["blk.4.attn_output.weight"], "ppl": 20.1408, "damage": 0.14739999999999753}
+{"unit": "ffn_down@4", "tensors": ["blk.4.ffn_down.weight"], "ppl": 19.776, "damage": -0.21740000000000137}
+{"unit": "ffn_gate@4+ffn_up@4", "tensors": ["blk.4.ffn_gate.weight", "blk.4.ffn_up.weight"], "ppl": 20.0407, "damage": 0.0472999999999999}
+{"unit": "attn_gate@5+attn_qkv@5", "tensors": ["blk.5.attn_gate.weight", "blk.5.attn_qkv.weight"], "ppl": 19.9185, "damage": -0.07489999999999952}
+{"unit": "attn_output@5", "tensors": ["blk.5.attn_output.weight"], "ppl": 19.9264, "damage": -0.06700000000000017}
+{"unit": "ffn_down@5", "tensors": ["blk.5.ffn_down.weight"], "ppl": 19.9542, "damage": -0.03920000000000101}
+{"unit": "ffn_gate@5+ffn_up@5", "tensors": ["blk.5.ffn_gate.weight", "blk.5.ffn_up.weight"], "ppl": 19.9455, "damage": -0.04790000000000205}
+{"unit": "attn_gate@6+attn_qkv@6", "tensors": ["blk.6.attn_gate.weight", "blk.6.attn_qkv.weight"], "ppl": 19.884, "damage": -0.10940000000000083}
+{"unit": "attn_output@6", "tensors": ["blk.6.attn_output.weight"], "ppl": 19.9874, "damage": -0.006000000000000227}
+{"unit": "ffn_down@6", "tensors": ["blk.6.ffn_down.weight"], "ppl": 20.0721, "damage": 0.07869999999999777}
+{"unit": "ffn_gate@6+ffn_up@6", "tensors": ["blk.6.ffn_gate.weight", "blk.6.ffn_up.weight"], "ppl": 19.9503, "damage": -0.04310000000000258}
+{"unit": "attn_gate@7+attn_qkv@7", "tensors": ["blk.7.attn_gate.weight", "blk.7.attn_qkv.weight"], "ppl": 19.7965, "damage": -0.1968999999999994}
+{"unit": "attn_output@7", "tensors": ["blk.7.attn_output.weight"], "ppl": 19.8173, "damage": -0.1761000000000017}
+{"unit": "ffn_down@7", "tensors": ["blk.7.ffn_down.weight"], "ppl": 19.9534, "damage": -0.0400000000000027}
+{"unit": "ffn_gate@7+ffn_up@7", "tensors": ["blk.7.ffn_gate.weight", "blk.7.ffn_up.weight"], "ppl": 19.9367, "damage": -0.05670000000000286}
+{"unit": "attn_gate@8+attn_qkv@8", "tensors": ["blk.8.attn_gate.weight", "blk.8.attn_qkv.weight"], "ppl": 19.7081, "damage": -0.28529999999999944}
+{"unit": "attn_output@8", "tensors": ["blk.8.attn_output.weight"], "ppl": 19.9339, "damage": -0.059499999999999886}
+{"unit": "ffn_down@8", "tensors": ["blk.8.ffn_down.weight"], "ppl": 19.9783, "damage": -0.015100000000000335}
+{"unit": "ffn_gate@8+ffn_up@8", "tensors": ["blk.8.ffn_gate.weight", "blk.8.ffn_up.weight"], "ppl": 19.9234, "damage": -0.07000000000000028}
+{"unit": "attn_gate@9+attn_qkv@9", "tensors": ["blk.9.attn_gate.weight", "blk.9.attn_qkv.weight"], "ppl": 20.0252, "damage": 0.031800000000000495}
+{"unit": "attn_output@9", "tensors": ["blk.9.attn_output.weight"], "ppl": 20.0831, "damage": 0.08970000000000056}
+{"unit": "ffn_down@9", "tensors": ["blk.9.ffn_down.weight"], "ppl": 20.0258, "damage": 0.032399999999999096}
+{"unit": "ffn_gate@9+ffn_up@9", "tensors": ["blk.9.ffn_gate.weight", "blk.9.ffn_up.weight"], "ppl": 19.8957, "damage": -0.09769999999999968}

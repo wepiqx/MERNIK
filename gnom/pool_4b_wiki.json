@@ -1,0 +1,5 @@
+[
+  {"features": "gnom/features/spark4b.npz",
+   "labels": "gnom/labels/damage_4b.jsonl",
+   "model": "spark4b_wiki", "base_bpw": 5.5, "drop_bpw": 4.5, "metric": "damage"}
+]
