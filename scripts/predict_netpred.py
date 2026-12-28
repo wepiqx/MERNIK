@@ -31,9 +31,11 @@ from constants import get_tensor_type, EMBD_PIN_TYPES, ROUTER_PIN_TYPES
 
 
 def unit_tag(names):
-    return "+".join(n.replace(".weight", "").split(".")[-1] + "@" +
-                    n.split(".")[1] for n in names
-                    if n.startswith("blk.")) or "global"
+    blk = [n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
+           for n in names if n.startswith("blk.")]
+    if blk:
+        return "+".join(blk)
+    return "+".join(n.replace(".weight", "") for n in names) or "global"
 
 
 def main():
@@ -96,7 +98,7 @@ def main():
         if tname not in ne_map:
             ne_map[tname] = info["n_elements"]
     pool = set(ne_map.keys())
-    for pin in (EMBD_PIN_TYPES, ROUTER_PIN_TYPES):
+    for pin in (ROUTER_PIN_TYPES,):  # embd included: global unit predicted when features carry it
         pool = {n for n in pool
                 if imp_table.get(n, {}).get("type", get_tensor_type(n)) not in pin}
     pool = {n for n in pool if "norm" not in n}

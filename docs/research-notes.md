@@ -155,8 +155,15 @@ Findings:
   token-embedding flag, so IQ3_S is the practical embd floor through
   stock tooling. Records: Q4 appended to `damage_17_rlmini.jsonl`,
   IQ3_S as standalone leg `damage_17_embd_iq3s.jsonl`. Until embd labels
-  enter training (v5.3.2), `--free-pins` demotes embd blind (missing
-  netpred = damage 0) — keep pins on for shipped builds.
+  enter training (v5.3.2), `--free-pins` demoted embd blind (missing
+  netpred = damage 0). Pipeline fixed without allocator hacks: unit tags
+  for non-blk tensors are now name-derived (`token_embd`/`output`) instead
+  of collapsing to `global` (sweep/predict/classifier), `build_features`
+  emits embd rows (zero timp, real weight stats), and predict aggregation
+  includes embd in the pool. Regenerated Spark17 netpred predicts embd
+  Q5→Q4 damage 0.0075 (measured 0.0187); free-pins dry-run at 900 MiB now
+  assigns token_embd Q4_K from prediction instead of blind IQ demotion.
+  Keep pins on for shipped builds until embd labels enter training.
 
 ## Historical corrections
 

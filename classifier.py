@@ -524,9 +524,11 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
 
     # Relief ceilings: measured sweet spots from the damage sweep.
     def _unit_tag(unit):
-        return "+".join(n.replace(".weight", "").split(".")[-1] + "@" +
-                        n.split(".")[1] for n in unit
-                        if n.startswith("blk.")) or "global"
+        blk = [n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
+               for n in unit if n.startswith("blk.")]
+        if blk:
+            return "+".join(blk)
+        return "+".join(n.replace(".weight", "") for n in unit) or "global"
     relief_ceiling: Dict[int, str] = {}
     if relief:
         for g_id, (g_names, _, _, _) in group_registry.items():

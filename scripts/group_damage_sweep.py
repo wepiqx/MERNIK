@@ -342,9 +342,11 @@ def main():
                           ("kld_max", "kld_median", "dp_rms", "same_top")}
 
     def unit_tag(unit):
-        return "+".join(n.replace(".weight", "").split(".")[-1] + "@" +
-                        n.split(".")[1] for n in unit
-                        if n.startswith("blk.")) or "global"
+        blk = [n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
+               for n in unit if n.startswith("blk.")]
+        if blk:
+            return "+".join(blk)
+        return "+".join(n.replace(".weight", "") for n in unit) or "global"
 
     # Pipelined: quant(unit i+1) on CPU overlaps PPL(unit i) on GPU.
     # UNIQUE tmp file per unit: rotating buffers raced when a slow PPL
