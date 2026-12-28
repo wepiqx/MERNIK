@@ -137,6 +137,9 @@ def main():
     ap.add_argument("--units", default=None,
                     help="comma-separated unit tags to measure (subset mode "
                          "for the active loop); default: all unfinished")
+    ap.add_argument("--include-embd", action="store_true",
+                    help="keep EMBD_PIN_TYPES tensors (token_embd/output) in the "
+                         "pool so their drop damage gets measured (v5.3.2 label gap)")
     ap.add_argument("--ppl-n", type=int, default=64,
                     help="v2: short protocol (-n 32) if damage is ctx-invariant")
     ap.add_argument("--kld-base", default=None,
@@ -173,7 +176,8 @@ def main():
     from constants import (get_tensor_type, EMBD_PIN_TYPES, ROUTER_PIN_TYPES,
                            is_mtp_tensor)
     pool = set(ne_map.keys())
-    for pin in (EMBD_PIN_TYPES, ROUTER_PIN_TYPES):
+    _pin_sets = (ROUTER_PIN_TYPES,) if args.include_embd else (EMBD_PIN_TYPES, ROUTER_PIN_TYPES)
+    for pin in _pin_sets:
         pool = {n for n in pool
                 if imp_table.get(n, {}).get("type", get_tensor_type(n)) not in pin}
     pool = {n for n in pool if "norm" not in n}

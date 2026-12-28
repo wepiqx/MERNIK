@@ -144,6 +144,19 @@ Findings:
   duel noise on all columns vs both RTN baseline and Xylolabs.
 - FP-space compensation + requantize (double rounding) is dead:
   wiki 1.4393 vs RTN 0.5597 on Gnom-5200. Native-grid packing required.
+- EmbD blind spot measured (Spark-X2.5-1.7B, 2026-12-28): the sweep pool
+  excluded `EMBD_PIN_TYPES` by construction, so Fracture labels never
+  measured token_embd/output (router/MTP absence is harmless — binary law
+  pins them F32/F16 regardless). Probe with `--include-embd` in
+  `group_damage_sweep.py` (global unit = token_embd, tied head):
+  Q5_K→Q4_K damage_kld +0.0187 (median +0.0091, same_top −1.8pp);
+  Q5_K→IQ3_S +0.1947 (median +0.0747, same_top −10.4pp) — steep below Q4.
+  IQ2_XXS embd drop is not quantizable via llama-quantize's
+  token-embedding flag, so IQ3_S is the practical embd floor through
+  stock tooling. Records: Q4 appended to `damage_17_rlmini.jsonl`,
+  IQ3_S as standalone leg `damage_17_embd_iq3s.jsonl`. Until embd labels
+  enter training (v5.3.2), `--free-pins` demotes embd blind (missing
+  netpred = damage 0) — keep pins on for shipped builds.
 
 ## Historical corrections
 
