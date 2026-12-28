@@ -64,7 +64,8 @@ CLASS_MAX_TIER = {
 # (matched against tensor *type*: ffn_gate, ffn_up, ffn_down, attn_output, ssm_out).
 # Default is adaptive: the allocator tries the Q4_K floor first and only lowers
 # this floor when --size is too small for it. --dont-allow-q3 disables the fallback.
-CAN_Q3 = {"ffn_gate", "ffn_up", "ffn_down", "attn_output", "ssm_out"}
+CAN_Q3 = {"ffn_gate", "ffn_up", "ffn_down", "attn_output", "ssm_out",
+          "ffn_gate_up", "ffn_gate_exps", "ffn_up_exps", "ffn_gate_up_exps"}
 ALLOW_LOWER_FLOOR = "IQ2_XXS"  # first fallback when the Q4_K floor does not fit
 EXTREME_FLOOR = "IQ1_M"        # last resort for budgets below the IQ2 floor; IQ1_S is dominated by IQ1_M and removed from the ladder
 
