@@ -149,7 +149,10 @@ def main():
                          "stored alongside PPL damage.")
     ap.add_argument("--baseline-cache-dir", default=None,
                     help="reuse baseline quant+PPL/KLD across drop-tier runs "
-                         "(keyed by model/imatrix/corpus/tier/scorer settings)")
+                         "(keyed by model/imatrix/corpus/tier/scorer settings); "
+                         "default: <sweep_tmp>/baseline-cache")
+    ap.add_argument("--no-baseline-cache", action="store_true",
+                    help="disable the baseline cache (always rebuild+rescore baseline)")
     ap.add_argument("--kld-only", action="store_true",
                     help="skip the plain-PPL pass (PPL lies, and it doubles "
                          "wall time on slow backends). Requires --kld-base. "
@@ -317,7 +320,7 @@ def main():
     kb = args.kld_base
     kld_only = args.kld_only
     _bc_meta = _bc_gguf = None
-    if args.baseline_cache_dir:
+    if not args.no_baseline_cache:
         import hashlib
         def _fsig(p):
             st = os.stat(p)
@@ -328,9 +331,10 @@ def main():
                              str(args.ppl_ctx), str(args.ppl_n), str(kld_only),
                              str(args.ngl), str(args.ncmoe)])
         _bc_key = hashlib.sha256(_key_src.encode()).hexdigest()[:16]
-        os.makedirs(args.baseline_cache_dir, exist_ok=True)
-        _bc_meta = os.path.join(args.baseline_cache_dir, f"baseline-{_bc_key}.json")
-        _bc_gguf = os.path.join(args.baseline_cache_dir, f"baseline-{_bc_key}.gguf")
+        _bc_dir = args.baseline_cache_dir or os.path.join(sweep_tmp, "baseline-cache")
+        os.makedirs(_bc_dir, exist_ok=True)
+        _bc_meta = os.path.join(_bc_dir, f"baseline-{_bc_key}.json")
+        _bc_gguf = os.path.join(_bc_dir, f"baseline-{_bc_key}.gguf")
     if "BASELINE" not in done and _bc_meta and os.path.exists(_bc_meta) and os.path.exists(_bc_gguf):
         _m = json.load(open(_bc_meta))
         base_ppl, base_kld, base_extra = _m.get("ppl"), _m.get("kld"), _m.get("extra") or {}

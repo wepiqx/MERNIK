@@ -26,8 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gguf import GGUFReader
 from gguf.quants import dequantize, GGMLQuantizationType as GQ, Q4_K, Q6_K
 from gptq_core import weighted_rel_err
-from gptq_q4k_spike import gptq_q4k, pack_q4k, params_to_arrays, slice_weights
-from gptq_q6k import gptq_q6k, pack_q6k, params_to_arrays_q6k
+from gptq_q4k_spike import slice_weights, compensate_slice, slice_bytes_for, GGML_BLOCK_TYPES
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -162,7 +161,7 @@ def main():
         targets = []
         for t in rb.tensors:
             tt = int(t.tensor_type)
-            if tt not in (int(GQ.Q4_K), int(GQ.Q6_K)):
+            if tt not in (int(GQ.Q4_K), int(GQ.Q6_K)) and tt not in GGML_BLOCK_TYPES:
                 continue
             if not t.name.startswith(prefix):
                 continue
@@ -185,8 +184,7 @@ def main():
                 n_expert = 1
                 slice_idx = [None]
                 is_exp = False
-            block_bytes = 210 if is_q6 else 144
-            slice_bytes = rows * (cols // 256) * block_bytes
+            slice_bytes = slice_bytes_for(tt, rows, cols)
             assert slice_bytes * n_expert == int(tb.n_bytes), name
             bf16_slice = rows * cols * 2
             assert bf16_slice * n_expert == int(ts.n_bytes), name
@@ -224,14 +222,7 @@ def main():
                         H = np.fromfile(path, dtype=np.float32).reshape(d_in, d_in)
                 Wt = torch.tensor(slice_weights(ts, ex, rows, cols), device=dev)
                 Ht = torch.tensor(H, device=dev)
-                if is_q6:
-                    Qn, codes, params = gptq_q6k(Wt, Ht, args.damp)
-                    sc, d = params_to_arrays_q6k(params)
-                    packed = pack_q6k(codes.cpu().numpy(), sc, d)
-                else:
-                    Qn, codes, params = gptq_q4k(Wt, Ht, args.damp)
-                    ls, lm, d, dmin = params_to_arrays(params, rows)
-                    packed = pack_q4k(codes.cpu().numpy(), ls, lm, d, dmin)
+                packed, Qn = compensate_slice(Wt, Ht, tt, args.damp)
                 assert len(packed) == slice_bytes, (name, len(packed), slice_bytes)
                 # write packed codes into output GGUF
                 fout.seek(int(tb.data_offset) + (ex or 0) * slice_bytes)

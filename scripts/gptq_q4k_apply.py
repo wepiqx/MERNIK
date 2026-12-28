@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gguf import GGUFReader
 from gguf.quants import dequantize, GGMLQuantizationType as GQ, Q4_K
 from gptq_core import weighted_rel_err
-from gptq_q4k_spike import gptq_q4k, load_expert_manifests, pack_q4k, params_to_arrays, slice_weights
+from gptq_q4k_spike import load_expert_manifests, slice_weights, compensate_slice
 
 
 def main():
@@ -90,9 +90,7 @@ def main():
                 H = np.fromfile(path, dtype=np.float32).reshape(d_in, d_in)
             Wt = torch.tensor(slice_weights(ts, ex, rows, cols), device=dev)
             Ht = torch.tensor(H, device=dev)
-            Qn, codes, params = gptq_q4k(Wt, Ht, args.damp)
-            ls, lm, d, dmin = params_to_arrays(params, rows)
-            packed = pack_q4k(codes.cpu().numpy(), ls, lm, d, dmin)
+            packed, Qn = compensate_slice(Wt, Ht, int(tb.tensor_type), args.damp)
             assert len(packed) == slice_bytes
             # gguf-py TensorInfo.data_offset is an absolute file offset
             fout.seek(int(tb.data_offset) + ex * slice_bytes)

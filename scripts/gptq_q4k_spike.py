@@ -324,5 +324,41 @@ def slice_weights(t, ex, rows, cols):
     return np.asarray(dequantize(t.data, t.tensor_type), dtype=np.float32)[ex]
 
 
+GGML_BLOCK_TYPES = {8, 13, 16, 17, 18, 19, 21, 22, 23, 29}  # Q8_0, Q5_K, IQ lattice
+_GGML_CODECS = {}
+
+
+def _codec(tt):
+    if "lib" not in _GGML_CODECS:
+        from gptq_ggml import load_lib
+        _GGML_CODECS["lib"] = load_lib()
+    if tt not in _GGML_CODECS:
+        from gptq_ggml import Codec
+        _GGML_CODECS[tt] = Codec(_GGML_CODECS["lib"], tt)
+    return _GGML_CODECS[tt]
+
+
+def compensate_slice(Wt, Ht, tt: int, damp: float):
+    """GPTQ one 2D slice on its target grid -> (packed bytes, dequantized Q)."""
+    if tt == 12:  # Q4_K (per-column GPTQ)
+        Qn, codes, params = gptq_q4k(Wt, Ht, damp)
+        ls, lm, d, dmin = params_to_arrays(params, Wt.shape[0])
+        return pack_q4k(codes.cpu().numpy(), ls, lm, d, dmin), Qn
+    if tt == 14:  # Q6_K (per-column GPTQ)
+        from gptq_q6k import gptq_q6k, pack_q6k, params_to_arrays_q6k
+        Qn, codes, params = gptq_q6k(Wt, Ht, damp)
+        sc, d = params_to_arrays_q6k(params)
+        return pack_q6k(codes.cpu().numpy(), sc, d), Qn
+    from gptq_ggml import block_gptq
+    packed_arr, Qn = block_gptq(Wt, Ht, _codec(tt), damp)
+    return packed_arr.tobytes(), Qn
+
+
+def slice_bytes_for(tt: int, rows: int, cols: int) -> int:
+    if tt in GGML_BLOCK_TYPES:
+        return rows * (cols // 256) * _codec(tt).bpb
+    return rows * (cols // 256) * (210 if tt == 14 else 144)
+
+
 if __name__ == "__main__":
     main()

@@ -19,12 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gguf import GGUFReader
 from gguf.quants import dequantize, GGMLQuantizationType as GQ
 from gptq_core import weighted_rel_err
-from gptq_q4k_spike import gptq_q4k, pack_q4k, params_to_arrays, load_expert_manifests, slice_weights
-from gptq_q6k import gptq_q6k, pack_q6k, params_to_arrays_q6k
-from gptq_ggml import load_lib, Codec, block_gptq
-
-# Types handled via ggml-native block GPTQ (IQ lattice + Q8_0/Q5_K):
-GGML_BLOCK_TYPES = {8, 13, 16, 17, 18, 19, 21, 22, 23, 29}
+from gptq_q4k_spike import (load_expert_manifests, slice_weights, compensate_slice,
+                            slice_bytes_for, GGML_BLOCK_TYPES)
 
 
 def load_manifests(gram_dir):
@@ -79,14 +75,6 @@ def main():
             continue
         if t.name in dense_g or t.name in expert_g:
             targets.append(t)
-    _lib = load_lib() if any(int(t.tensor_type) in GGML_BLOCK_TYPES for t in targets) else None
-    _codecs = {}
-
-    def get_codec(tt):
-        if tt not in _codecs:
-            _codecs[tt] = Codec(_lib, tt)
-        return _codecs[tt]
-
     print(f"GPTQ target tensors: {len(targets)}", flush=True)
     if args.limit_tensors:
         targets = targets[:args.limit_tensors]
@@ -112,9 +100,7 @@ def main():
             n_expert = 1
             slice_idx = [None]
             is_exp = False
-        use_ggml = tt in GGML_BLOCK_TYPES
-        block_bytes = get_codec(tt).bpb if use_ggml else (210 if is_q6 else 144)
-        slice_bytes = rows * (cols // 256) * block_bytes
+        slice_bytes = slice_bytes_for(tt, rows, cols)
         assert slice_bytes * n_expert == int(tb.n_bytes), name
 
         # shrinkage pool for expert tensors
@@ -152,17 +138,7 @@ def main():
                     H = np.fromfile(path, dtype=np.float32).reshape(d_in, d_in)
             Wt = torch.tensor(Wsl, device=dev)
             Ht = torch.tensor(H, device=dev)
-            if use_ggml:
-                packed_arr, Qn = block_gptq(Wt, Ht, get_codec(tt), args.damp)
-                packed = packed_arr.tobytes()
-            elif is_q6:
-                Qn, codes, params = gptq_q6k(Wt, Ht, args.damp)
-                sc, d = params_to_arrays_q6k(params)
-                packed = pack_q6k(codes.cpu().numpy(), sc, d)
-            else:
-                Qn, codes, params = gptq_q4k(Wt, Ht, args.damp)
-                ls, lm, d, dmin = params_to_arrays(params, rows)
-                packed = pack_q4k(codes.cpu().numpy(), ls, lm, d, dmin)
+            packed, Qn = compensate_slice(Wt, Ht, tt, args.damp)
             assert len(packed) == slice_bytes, (name, len(packed), slice_bytes)
             off = int(tb.data_offset) + (ex or 0) * slice_bytes
             fout.seek(off)
