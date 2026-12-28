@@ -99,6 +99,7 @@ Published checkpoints + per-family cards + measured results live in Hugging Face
 - [Research notes](docs/research-notes.md) — measured laws, results, parked experiments
 - [Legacy modes](LEGACY.md) — archived flags and reproduction-only utilities
 - [Repo hygiene](docs/repo-hygiene.md) — code on GitHub, models/datasets on Hugging Face
+- [Contributing](CONTRIBUTING.md) — setup, tests, house rules for contributors
 
 #### Lab notes
 
