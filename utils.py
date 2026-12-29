@@ -43,4 +43,15 @@ def find_llama_cpp_binary(root: str | os.PathLike, name: str) -> str | None:
             candidate = base / exe
             if candidate.is_file():
                 return str(candidate.resolve())
+    # Non-standard build dirs (build-cuda, build-release, ...): scan
+    # build-*/bin then build-*/ after the standard locations above,
+    # so a plain `build` always wins when several builds coexist.
+    for build_dir in sorted(root_path.glob("build-*")):
+        if not build_dir.is_dir():
+            continue
+        for base in (build_dir / "bin", build_dir):
+            for exe in exe_names:
+                candidate = base / exe
+                if candidate.is_file():
+                    return str(candidate.resolve())
     return None

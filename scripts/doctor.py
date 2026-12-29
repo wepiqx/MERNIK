@@ -64,6 +64,20 @@ def main():
                 if cand and os.path.isfile(cand) \
                         and os.access(cand, os.X_OK):
                     return cand, cand
+            # non-standard build dirs (build-cuda, ...), after the
+            # standard locations, same order as utils.py
+            if os.path.isdir(root):
+                for entry in sorted(os.listdir(root)):
+                    if not entry.startswith("build-"):
+                        continue
+                    bd = os.path.join(root, entry)
+                    if not os.path.isdir(bd):
+                        continue
+                    for cand in (os.path.join(bd, "bin", binname),
+                                 os.path.join(bd, binname)):
+                        if os.path.isfile(cand) \
+                                and os.access(cand, os.X_OK):
+                            return cand, cand
             return None, f"not found under --llama.cpp {root}"
         env = os.environ.get(envvar)
         if env:

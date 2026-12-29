@@ -60,7 +60,7 @@ Create `M.imatrix.gguf` with llama.cpp `llama-imatrix`. `M.gguf` should normally
 
 ### Custom llama.cpp checkout or fork
 
-Point `--llama.cpp` at a checkout root, `build`, `build/bin`, or `llama-quantize` itself. It finds `llama-quantize`, `llama-perplexity`, `llama-server`, sets `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER`, and overrides existing values when binaries are found.
+Point `--llama.cpp` at a checkout root, `build`, `build/bin`, or `llama-quantize` itself. It finds `llama-quantize`, `llama-perplexity`, `llama-server`, sets `LLAMA_QUANTIZE`, `LLAMA_PPL`, `LLAMA_SERVER`, and overrides existing values when binaries are found. A checkout root also works with a non-standard build directory: `build-*` subdirectories (e.g. `build-cuda/bin`) are scanned automatically after the standard `build/bin` locations. For a fork living in a nested directory (e.g. `llama.cpp-dory/build-cuda`), pass that fork's root or build directory directly — it is not discovered from the parent checkout.
 
 ```bash
 python3 main.py \
