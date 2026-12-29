@@ -1,0 +1,2 @@
+{"unit": "BASELINE", "ppl": 19.865, "kld": 0.076865, "kld_max": 16.229708, "kld_median": 0.018776, "dp_rms": 0.06781, "same_top": 0.89507}
+{"unit": "token_embd", "tensors": ["token_embd.weight"], "ppl": 21.156, "damage": 1.2910000000000004, "kld": 0.193337, "damage_kld": 0.116472, "kld_max": 19.521521, "damage_kld_max": 3.291813000000001, "kld_median": 0.065868, "damage_kld_median": 0.047091999999999995, "dp_rms": 0.1024, "damage_dp_rms": 0.03459000000000001, "same_top": 0.82214, "damage_same_top": -0.07293000000000005}

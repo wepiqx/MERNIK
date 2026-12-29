@@ -90,6 +90,24 @@
   "metric": "damage_kld"
  },
  {
+  "features": "gnom/features/spark4b_v54.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_q4.jsonl",
+  "model": "rl4b_embd_q4",
+  "family": "rl4b",
+  "base_bpw": 5.5,
+  "drop_bpw": 4.5,
+  "metric": "damage_kld"
+ },
+ {
+  "features": "gnom/features/spark4b_v54.npz",
+  "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_iq3s.jsonl",
+  "model": "rl4b_embd_iq3",
+  "family": "rl4b",
+  "base_bpw": 5.5,
+  "drop_bpw": 3.44,
+  "metric": "damage_kld"
+ },
+ {
   "features": "gnom/features/minicpm5_2b_v54.npz",
   "labels": "${MERNIK_DATA_ROOT}/assets/labels/damage_minicpm5_2b_rlmini_kldonly.jsonl",
   "model": "minicpm5_2b_q4",

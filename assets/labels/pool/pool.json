@@ -116,6 +116,44 @@
       ]
     },
     {
+      "name": "rl4b_embd_q4",
+      "model": "spark4b",
+      "tier": "Q4_K",
+      "corpus": "rlmini",
+      "n_cols": 5,
+      "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_q4.jsonl",
+      "file": "rl4b_embd_q4.jsonl",
+      "rows": 2,
+      "units": 1,
+      "terminated": 0,
+      "kld_cols": [
+        "damage_kld",
+        "damage_kld_max",
+        "damage_kld_median",
+        "damage_dp_rms",
+        "damage_same_top"
+      ]
+    },
+    {
+      "name": "rl4b_embd_iq3",
+      "model": "spark4b",
+      "tier": "IQ3_S",
+      "corpus": "rlmini",
+      "n_cols": 5,
+      "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_iq3s.jsonl",
+      "file": "rl4b_embd_iq3.jsonl",
+      "rows": 2,
+      "units": 1,
+      "terminated": 0,
+      "kld_cols": [
+        "damage_kld",
+        "damage_kld_max",
+        "damage_kld_median",
+        "damage_dp_rms",
+        "damage_same_top"
+      ]
+    },
+    {
       "name": "rl2b_q4",
       "model": "minicpm5_2b",
       "tier": "Q4_K",
