@@ -26,6 +26,26 @@ def _get_base_type(model: dict) -> str:
     return "Q5_K_M"
 
 
+def _policy_assignments(args, target_mib):
+    """Gnom v5.3.2 policy path: learned map -> projected assignments."""
+    from policy_predict import predict_map, project
+    if len(args.imatrix) != 1:
+        print("main.py: error: --policy needs a single --imatrix file")
+        sys.exit(1)
+    groups, tiers, dmgs, prep, _model, _imp, _tied = predict_map(
+        args.policy, args.policy_features, args.model, args.imatrix[0],
+        target_mib)
+    assignments, padded = project(
+        groups, tiers, dmgs, prep, _imp, _model, target_mib,
+        args.pin_small, args.pin_small_tier)
+    print(f"  POLICY: {args.policy} -> {len(tiers)} unit tiers; "
+          f"token_embd={tiers.get('token_embd')} "
+          f"output={tiers.get('output')} "
+          f"(dmg embd={dmgs.get('token_embd', 0):.5f} "
+          f"output={dmgs.get('output', 0):.5f})")
+    return assignments, padded
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="MERNIK: imatrix-driven hybrid quantization"
@@ -90,6 +110,13 @@ def main():
                              "reproducibility; not the active path. See LEGACY.md.")
     parser.add_argument("--netpred", default=None,
                         help="Gnom predicted-damage table (required by --utility gnom)")
+    parser.add_argument("--policy", default=None,
+                        help="Gnom v5.3.2 policy artifact (.safetensors): "
+                             "learned allocation map + projection; "
+                             "overrides --utility/--netpred")
+    parser.add_argument("--policy-features", default=None,
+                        help="v54 features .npz for --policy "
+                             "(gnom/build_features.py --schema v54)")
     parser.add_argument("--hinge-w", type=float, default=0.0,
                         help=argparse.SUPPRESS)
     parser.add_argument("--huber-delta", type=float, default=3e-4,
@@ -202,13 +229,22 @@ def main():
         print("reproducibility. The active line is Gnom:")
         print("  --utility gnom [--top-down] --netpred models/...json")
         print("=" * 68)
-    if args.utility == "gnom":
+    if args.utility == "gnom" and not getattr(args, "policy", None):
         if not args.netpred:
             print("main.py: error: --utility gnom needs --netpred")
             sys.exit(1)
         if not os.path.exists(args.netpred):
             print(f"main.py: error: Gnom table not found: {args.netpred}")
             sys.exit(1)
+    if getattr(args, "policy", None):
+        if not args.policy_features:
+            print("main.py: error: --policy needs --policy-features "
+                  "(build_features --schema v54 .npz)")
+            sys.exit(1)
+        for _p in (args.policy, args.policy_features):
+            if not os.path.exists(_p):
+                print(f"main.py: error: policy file not found: {_p}")
+                sys.exit(1)
 
     if args.verify and not args.run:
         # verify-only: score an existing build, skip the whole classify path
@@ -382,22 +418,25 @@ def main():
         if hit < total:
             print(f"  WARNING: {total - hit} group(s) have no prediction; "
                   f"they are demoted first / never upgraded")
-    assignments, padded_ne_map = classify(
-        imp_table, tied_groups, model,
-        target_size_mib=target_mib,
-        allow_q3=args.allow_q3,
-        free_pins=args.free_pins,
-        uopt=uopt,
-        legacy_1d=args.legacy_1d,
-        pin_small=args.pin_small,
-        pin_small_tier=args.pin_small_tier,
-        **({"ceiling": args.max_tier} if (args.max_tier and not args.top_down) else {}),
-        **({} if args.top_down else {
-            "relief": relief,
-            "relief_thr": args.relief_thr,
-            "allowed_tiers": (["IQ1_M", "F16"] if args.squeeze else None),
-        }),
-    )
+    if getattr(args, "policy", None):
+        assignments, padded_ne_map = _policy_assignments(args, target_mib)
+    else:
+        assignments, padded_ne_map = classify(
+            imp_table, tied_groups, model,
+            target_size_mib=target_mib,
+            allow_q3=args.allow_q3,
+            free_pins=args.free_pins,
+            uopt=uopt,
+            legacy_1d=args.legacy_1d,
+            pin_small=args.pin_small,
+            pin_small_tier=args.pin_small_tier,
+            **({"ceiling": args.max_tier} if (args.max_tier and not args.top_down) else {}),
+            **({} if args.top_down else {
+                "relief": relief,
+                "relief_thr": args.relief_thr,
+                "allowed_tiers": (["IQ1_M", "F16"] if args.squeeze else None),
+            }),
+        )
     if args.squeeze:
         print("  SQUEEZE mode: dungeon IQ1_M or palace F16, nothing between")
     ne_map = {k: v["n_elements"] for k, v in model.get("tensors", {}).items()}
