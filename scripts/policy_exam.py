@@ -91,7 +91,7 @@ def score_kld(gguf, ref_dat, logf):
     cmd = [llama_bin("llama-perplexity"), "-m", gguf, "-f", WIKI,
            "-c", "1024", "-b", "2048", "-ub", "2048", "-s", "7",
            "-ngl", "99", "--load-mode", "mmap",
-           "--kl-divergence-base", ref_dat]
+           "--kl-divergence", "--kl-divergence-base", ref_dat]
     print("+", " ".join(cmd), flush=True)
     r = subprocess.run(cmd, capture_output=True, text=True)
     with open(logf, "a") as lf:
@@ -129,7 +129,7 @@ def main():
     if os.path.exists(res_path):
         for line in open(res_path):
             d = json.loads(line)
-            if d.get("kld_mean") is not None:
+            if d.get("kld_mean"):
                 done.add((d["model"], d["budget"], d["method"]))
     resf = open(res_path, "a")
     for mkey in [s for s in args.models.split(",") if s]:

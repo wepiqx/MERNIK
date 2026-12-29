@@ -62,6 +62,7 @@ def main():
     ap.add_argument("--added", default="", help="family added in --new (label)")
     ap.add_argument("--models", default="rl17,minicpm5_2b,rl4b,ling_moe,lfm3")
     ap.add_argument("--pool", default="gnom/pool_fracture_v532.json")
+    ap.add_argument("--fracs", default="0.25,0.5,0.75,0.95")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -121,9 +122,11 @@ def main():
         print(f"\n== {fam} (added={args.added or '?'}) "
               f"floor {s_floor:.0f} all-Q5 {s_q5:.0f} MiB", flush=True)
 
+        bundle = (groups, model, imp, tied, prep)
+
         def tiers_at(art, tgt):
             _g, tiers, dmgs, _p, _m, _i, _t = predict_map(
-                art, feat, mpath, ipath, tgt)
+                art, feat, mpath, ipath, tgt, bundle=bundle)
             aa, _pp = project(_g, tiers, dmgs, _p, _i, _m, tgt,
                               pin_small=0.0, tier_cap="Q5_K")
             return lomo.group_tiers(aa, groups)
@@ -138,7 +141,7 @@ def main():
                                  prep["f32_map"].get(n, False))
             return tot
 
-        for frac in (0.25, 0.5, 0.75, 0.95):
+        for frac in [float(x) for x in args.fracs.split(",") if x]:
             tgt = s_floor + frac * (s_q5 - s_floor)
             ta = tiers_at(args.base, tgt)
             tb = tiers_at(args.new, tgt)

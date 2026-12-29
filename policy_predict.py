@@ -51,15 +51,20 @@ def load_policy(path):
 
 
 def predict_map(artifact_path, features_path, model_path, imatrix_path,
-                target_mib):
+                target_mib, bundle=None):
     """Returns (groups, tiers, dmg, prep, model, imp, tied).
 
-    tiers/dmg are dicts keyed by unit tag."""
+    tiers/dmg are dicts keyed by unit tag. `bundle` optionally carries
+    a precomputed allocator_groups() result for the same model/imatrix
+    (exam harnesses evaluating many budgets/artifacts)."""
     import torch
 
     (net, head_t, head_d), meta = load_policy(artifact_path)
-    groups, model, imp, tied, prep = allocator_groups(model_path,
-                                                     imatrix_path)
+    if bundle is None:
+        groups, model, imp, tied, prep = allocator_groups(model_path,
+                                                          imatrix_path)
+    else:
+        groups, model, imp, tied, prep = bundle
     X36, present, z = pooled_features(features_path, groups)
     if 0 in present:
         # match training exactly: pooled_features zero-fills units with
