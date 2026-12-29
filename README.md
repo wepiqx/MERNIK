@@ -26,6 +26,10 @@ Some Sensenova experiments also use files under a separate mixed-data
 directory; set `MERNIK_MIXED_ROOT` for those. The main quantization CLI does not
 need either variable when its input files are provided directly.
 
+Requires Python 3.10+ (developed/tested on 3.12–3.14). Verify a fresh
+environment with `python main.py --doctor` (or the dependency-free
+`python scripts/doctor.py` before installing anything).
+
 External llama.cpp tools are required. `llama-quantize` is always needed; `llama-perplexity` + `llama-server` are used for evaluation / verification. Use `llama-quantize` from `PATH`, set `LLAMA_QUANTIZE`, or pass `--llama.cpp`. Related env vars are `LLAMA_PPL` + `LLAMA_SERVER`.
 
 ```bash

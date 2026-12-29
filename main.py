@@ -7,23 +7,96 @@ import sys
 import time
 from collections import Counter, defaultdict
 
-import llama_inspect
-from llama_inspect import read_model
-from imatrix_reader import read_imatrix, detect_tied_groups, build_importance_table
-from classifier import optimal_classify, optimal_classify_topdown, compute_stats
-from config_generator import generate_flags, format_flags
-import quantizer
-from quantizer import run_dry_run_ex, run_quantization
-from constants import get_tensor_class, get_tensor_type
-from legacy_modes import LEGACY_MODES
-from utils import find_llama_cpp_binary
-import gnom
-import preflight
-import protocol
+try:
+    import llama_inspect
+    from llama_inspect import read_model
+    from imatrix_reader import (read_imatrix, detect_tied_groups,
+                                build_importance_table)
+    from classifier import (optimal_classify, optimal_classify_topdown,
+                            compute_stats)
+    from config_generator import generate_flags, format_flags
+    import quantizer
+    from quantizer import run_dry_run_ex, run_quantization
+    from constants import get_tensor_class, get_tensor_type
+    from legacy_modes import LEGACY_MODES
+    from utils import find_llama_cpp_binary
+    import gnom
+    import preflight
+    import protocol
+except ModuleNotFoundError as _e:
+    print(f"main.py: missing dependency: {_e.name} "
+          f"(import path: {_e.path})")
+    print("Install with:  pip install -r requirements.txt")
+    print("Diagnose a bare environment with:  "
+          "python scripts/doctor.py")
+    sys.exit(2)
 
 
 def _get_base_type(model: dict) -> str:
     return "Q5_K_M"
+
+
+def _doctor(args) -> int:
+    """Environment check for first-time clones: Python, imports,
+    llama.cpp binaries. Exit 0 only if every required item passes."""
+    import shutil
+    failures = []
+
+    def row(name, good, detail="", fatal=True):
+        tag = "OK  " if good else ("MISS" if fatal else "warn")
+        print(f"  [{tag}] {name} {detail}")
+        if fatal and not good:
+            failures.append(name)
+
+    print("MERNIK doctor")
+    v = sys.version_info
+    row(f"Python {v.major}.{v.minor}.{v.micro}", v >= (3, 10),
+        "(need >= 3.10; tested on 3.12-3.14)")
+    for mod, label, fatal in (
+            ("numpy", "numpy", True), ("gguf", "gguf", True),
+            ("safetensors", "safetensors", True),
+            ("ml_dtypes", "ml_dtypes", True),
+            ("huggingface_hub", "huggingface_hub (HF uploads)", False),
+            ("requests", "requests", False),
+            ("evalplus", "evalplus (HumanEval verify only)", False)):
+        try:
+            m = __import__(mod)
+            row(f"{label}", True, getattr(m, "__version__", ""))
+        except Exception as e:
+            row(f"{label}", False, f"({e})", fatal=fatal)
+            if fatal:
+                print("       -> pip install -r requirements.txt")
+
+    def resolve(binname, envvar):
+        if getattr(args, "llama_cpp", None):
+            p = find_llama_cpp_binary(
+                os.path.abspath(os.path.expanduser(args.llama_cpp)),
+                binname)
+            if p:
+                return p
+        if os.environ.get(envvar):
+            return os.environ[envvar]
+        return shutil.which(binname)
+
+    q = resolve("llama-quantize", "LLAMA_QUANTIZE")
+    row("llama-quantize", q is not None,
+        f"({q})" if q else "(build llama.cpp, pass --llama.cpp, "
+        "set LLAMA_QUANTIZE, or put build/bin on PATH)")
+    for b, e in (("llama-perplexity", "LLAMA_PPL"),
+                 ("llama-server", "LLAMA_SERVER")):
+        p = resolve(b, e)
+        row(f"{b} (eval/verify)", p is not None,
+            f"({p})" if p else "(optional)", fatal=False)
+    dr = os.environ.get("MERNIK_DATA_ROOT")
+    print(f"  [info] MERNIK_DATA_ROOT = {dr or 'unset'} "
+          "(only pool/label tooling needs it)")
+    if failures:
+        print(f"DOCTOR FAIL: {len(failures)} required item(s) missing: "
+              f"{', '.join(failures)}")
+        return 1
+    print("DOCTOR PASS: environment ready for dry-runs and builds "
+          "(see the quick start in README.md)")
+    return 0
 
 
 def _policy_assignments(args, target_mib):
@@ -151,6 +224,10 @@ def main():
     parser.add_argument("--strict-preflight", action="store_true",
                         help="Abort if the binary will not write the assigned "
                              "tiers (default: warn loudly and continue)")
+    parser.add_argument("--doctor", action="store_true",
+                        help="Check Python version, dependencies and "
+                             "llama.cpp binaries for this environment, "
+                             "then exit (0 = ready, 1 = gaps listed)")
 
     args = parser.parse_args()
 
@@ -173,6 +250,9 @@ def main():
         if server:
             os.environ["LLAMA_SERVER"] = server
             protocol.SERVER_BIN = server
+
+    if args.doctor:
+        sys.exit(_doctor(args))
 
     core = {"mse", "smse", "smape", "gnom"}
     aliases = {"netpure": "gnom", "netfd": "gnom"}
