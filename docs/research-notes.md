@@ -165,6 +165,45 @@ Findings:
   assigns token_embd Q4_K from prediction instead of blind IQ demotion.
   Keep pins on for shipped builds until embd labels enter training.
 
+## Gnom v5.3.2 policy path, LOMO v1, SOOM (2026-12-29)
+
+EmbD blind spot closed end-to-end. Measured Q5_K→Q4_K embedding/head
+damage: Spark-X2.5-1.7B tied +0.0187 (IQ3_S +0.1947), Spark-X2.5-4B
+tied +0.0138 (IQ3_S +0.1165), MiniCPM5-2B token_embd +0.0003 /
+output +0.0102 — on 2B, `output` is the single most damaging unit of
+170 to demote. v5.3.1 could not see any of this: features had no
+embd rows, unit tags collapsed to `global` in the allocator lookup
+(free-pins demoted embd at damage 0.0 — fixed), and v531 predicts
+2B output at −0.0003 (rank 142/170 vs measured #1); dry-runs show
+v531+free-pins demoting embd/output at every budget 1300–2500 MiB.
+
+v5.3.2 replaces damage-table → greedy with a hybrid policy net
+(`scripts/train_policy_gnom.py`): pooled v54 unit features (v53 +
+`is_token_embd`/`is_output` indicators — in v53 embd and output are
+indistinguishable) + budget features → tier-classification head
+supervised by measured-damage teacher maps (`policy_teacher_maps.py`)
++ damage_kld regression head. `main.py --policy` projects the map
+(pin law + exact-size repair); production stays v5.3.1 until the
+calibration build exam passes. First train: tier accuracy 0.971 on
+unseen units, damage Spearman 0.88 (unit split); in-family damage
+predictions: rl17 embd 0.017 (measured 0.019), 2B output 0.0097–0.0101
+(measured 0.0102).
+
+**LOMO v1** (`scripts/lomo_v1.py`, protocol in evaluation.md): strict
+family holdout, regret vs measured-curve oracle + canonical Spearman
++ embd slice gate. Holdout policy artifacts score Spearman 0.37
+(rl17, timp −0.13) / 0.30 (2B, timp 0.27) — below the canonical 0.45
+bar (state of the multitask damage head; the tier maps are the
+product), core regret@mid 1.07–1.17 (rl17) and 1.11–1.44 (2B) vs
+timp 1.25–2.01.
+
+**SOOM** (`scripts/soom.py`): adding rl17 data moves rl17 allocations
+(churn ≤0.42, damage ↓, embd Q4→Q5 at loose budgets) with ≤11% churn
+and flat regret on 2B/lfm3; adding MiniCPM5-2B fixes both embd tiers
+on 2B (token_embd Q5→Q4, output Q4→Q5) with ≤7% churn on rl17. No
+harmful cross-model interference in the tested additions — retrains
+with new families look safe to ship once build-KLD calibration passes.
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.

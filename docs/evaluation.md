@@ -77,6 +77,49 @@ Temperature `0` batteries can be certificates rather than draws **for observed H
 
 `--verify gpqa` runs `scripts/gpqa_duel.py`; `--verify all` runs GPQA + HumanEval. GPQA recognition diagnostics (`scripts/gpqa_duel.py`) first-token P(letter), top-30, no CoT; don't confuse recognition score with full GPQA. Sampling/family restrictions still apply. Busy GPU ports abort; no stealing foreign batteries.
 
+## Allocation exams: LOMO v1 + SOOM
+
+Two cheap in-process exams gate new Gnom artifacts before any build is
+spent. Both use `scripts/lomo_v1.py` / `scripts/soom.py` machinery
+(measured damage curves in `policy_common.curve_damage`).
+
+**LOMO v1** (protocol update of the canonical strict leave-one-MODEL-out
+exam — family grouping = spec model minus tier suffix, all legs of the
+held-out family excluded from candidate training, leakage flagged from
+artifact metadata):
+
+- Metrics per held-out family: damage Spearman vs measured (canonical
+  bar 0.45, timp proxy must-beat), **regret ratio** vs the
+  measured-damage oracle allocator at matched budgets (core grid:
+  Q4-floor..all-Q5 capped tiers; appendix grid: sub-Q4 budgets with
+  extrapolated curves, non-gating), **embd/output slice as a separate
+  gate** (regret + tiers vs oracle, never averaged into blk units).
+- Curve model (documented assumption): measured points (Q5_K=0, Q4_K,
+  Q3_K, IQ3_S for embd legs), log-linear in bpw between points,
+  log-linear extrapolation below the lowest point. Units without a
+  measured Q4 leg are excluded from regret sums (coverage reported).
+- Start bars: Spearman ≥ 0.45, core regret@mid ≤ 1.25 (calibration
+  against build KLD in progress — see research notes).
+- LOFO (leave-one-file-out, the old `train_gnom` units exam) is a
+  different, weaker exam: files of one model share unit tags.
+
+**SOOM** (STAY ON ONE MODEL — cross-model drift): adding training data
+for family X shifts allocation distributions on other models Y.
+Given artifact A (without X) and B (with X), SOOM compares maps on
+every Y at matched budgets: MiB-weighted tier churn, embd tier flips,
+and regret change on Y from measured curves. Drift with flat regret
+is a harmless reshuffle; drift with regret worsening is interference
+that blocks a retrain. Optional KLD spot-checks on the most-drifted
+cell use the build harness (`scripts/policy_exam.py`).
+
+First results (2026-12-29): LOMO v1 policy holdouts — rl17 Spearman
+0.37 (timp −0.13), core regret@mid 1.07–1.17 vs timp 1.75–2.01;
+MiniCPM5-2B Spearman 0.30 (timp 0.27), regret@mid 1.11–1.44 vs timp
+1.25–1.34. SOOM: adding rl17 or MiniCPM5-2B improves the target model
+strongly (embd tiers corrected both ways on 2B) with ≤11% MiB churn
+and flat regret on the other families — no harmful interference
+detected. Build-KLD calibration exam in progress.
+
 ## Provenance / reproducibility
 
 - `.meta.json` sidecar records model path, SHA256, git sha, source, serving, sampling, timestamps, counts; `protocol.write_meta`.

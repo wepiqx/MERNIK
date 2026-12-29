@@ -137,8 +137,9 @@ def main():
     val_keys = set(uniq[:max(1, len(uniq) // 7)])
     va = np.array([k in val_keys for k in keys])
     tr = ~va
-    mu, sd = X[tr].mean(axis=0), X[tr].std(axis=0) + 1e-12
-    Xs = (X - mu) / sd
+    mu = X[tr].mean(axis=0)
+    sd = np.maximum(X[tr].std(axis=0), 1e-4)
+    Xs = np.clip((X - mu) / sd, -10.0, 10.0)
     dmu = float(np.nanmean(yd[tr]))
     dsd = float(np.nanstd(yd[tr])) + 1e-12
     ydz = np.where(np.isnan(yd), 0.0, (yd - dmu) / dsd)

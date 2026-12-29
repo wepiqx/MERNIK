@@ -62,10 +62,12 @@ def predict_map(artifact_path, features_path, model_path, imatrix_path,
                                                      imatrix_path)
     X36, present, z = pooled_features(features_path, groups)
     if 0 in present:
+        # match training exactly: pooled_features zero-fills units with
+        # no feature rows (e.g. ssm conv tensors absent from old
+        # feature builds); the net saw the same zeros in training.
         bad = [groups[i]["tag"] for i, p in enumerate(present) if p == 0]
-        raise SystemExit(f"policy: {len(bad)} unit(s) have no feature "
-                         f"rows (first: {bad[:3]}); rebuild features "
-                         f"with --schema v54 for this model")
+        print(f"policy: WARN {len(bad)} unit(s) without feature rows "
+              f"(zero-filled as in training): {bad[:5]}", flush=True)
     # align columns by name to the artifact's feature order (a v53
     # features file simply lacks the embd indicators -> zeros there)
     have = [str(x) for x in z["feature_names"]]
@@ -82,7 +84,7 @@ def predict_map(artifact_path, features_path, model_path, imatrix_path,
     X = np.hstack([base, extra])
     mu = np.array(meta["input_mu"])
     sd = np.array(meta["input_sd"])
-    Xs = (X - mu) / np.where(sd < 1e-12, 1.0, sd)
+    Xs = np.clip((X - mu) / np.where(sd < 1e-6, 1.0, sd), -10.0, 10.0)
     with torch.no_grad():
         h = net(torch.tensor(Xs, dtype=torch.float32))
         cls = head_t(h).argmax(1).numpy()
@@ -101,7 +103,7 @@ def predict_damages(artifact_path, features_path, model_path,
 
 
 def project(groups, tiers, dmgs, prep, imp, model, target_mib,
-            pin_small=5.0, pin_small_tier="F16"):
+            pin_small=5.0, pin_small_tier="F16", tier_cap=None):
     """Allocation map -> exact tensor->tier assignments.
 
     The policy map decides tiers for ordinary groups (embd/output
@@ -152,6 +154,8 @@ def project(groups, tiers, dmgs, prep, imp, model, target_mib,
             tier = "Q4_K"
         ceil = CLASS_MAX_TIER.get(get_tensor_class(ttype(movable[0])),
                                   "Q8_0")
+        if tier_cap is not None and lidx.get(tier_cap, 99) < lidx[ceil]:
+            ceil = tier_cap
         if lidx[tier] > lidx.get(ceil, len(ladder) - 1):
             tier = ceil
         for n in movable:

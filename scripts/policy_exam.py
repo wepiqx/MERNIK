@@ -101,12 +101,17 @@ def score_kld(gguf, ref_dat, logf):
     def grab(pat):
         m = re.search(pat, txt)
         return float(m.group(1)) if m else None
-    return {
+    out = {
         "kld_mean": grab(r"Mean\s+KLD:\s+(-?[\d.]+)"),
         "kld_median": grab(r"Median\s+KLD:\s+(-?[\d.]+)"),
         "kld_max": grab(r"Maximum\s+KLD:\s+(-?[\d.]+)"),
         "kld_p99": grab(r"99\.0%\s+KLD:\s+(-?[\d.]+)"),
     }
+    if r.returncode != 0 or out["kld_mean"] is None:
+        raise RuntimeError(f"KLD scoring failed rc={r.returncode} "
+                           f"(see {logf}); first lines: "
+                           f"{txt[:300]!r}")
+    return out
 
 
 def main():
@@ -124,7 +129,8 @@ def main():
     if os.path.exists(res_path):
         for line in open(res_path):
             d = json.loads(line)
-            done.add((d["model"], d["budget"], d["method"]))
+            if d.get("kld_mean") is not None:
+                done.add((d["model"], d["budget"], d["method"]))
     resf = open(res_path, "a")
     for mkey in [s for s in args.models.split(",") if s]:
         cfg = EXAM[mkey]
