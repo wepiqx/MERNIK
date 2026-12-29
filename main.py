@@ -68,25 +68,38 @@ def _doctor(args) -> int:
                 print("       -> pip install -r requirements.txt")
 
     def resolve(binname, envvar):
+        """Mirror production resolution exactly: --llama.cpp wins,
+        then the env var (validated as an executable — a stale env
+        value is a MISS, not a silent fall-through to PATH, because
+        quantizer.py/llama_inspect.py would use it verbatim and
+        fail the same way), then PATH."""
         if getattr(args, "llama_cpp", None):
-            p = find_llama_cpp_binary(
-                os.path.abspath(os.path.expanduser(args.llama_cpp)),
-                binname)
-            if p:
-                return p
-        if os.environ.get(envvar):
-            return os.environ[envvar]
-        return shutil.which(binname)
+            root = os.path.abspath(os.path.expanduser(args.llama_cpp))
+            p = find_llama_cpp_binary(root, binname)
+            return (p, p if p else
+                    f"not found under --llama.cpp {root}")
+        env = os.environ.get(envvar)
+        if env:
+            if "/" in env:
+                ok = os.path.isfile(env) and os.access(env, os.X_OK)
+                return (env, env) if ok else (
+                    None, f"{envvar}={env} is not an executable file")
+            p = shutil.which(env)
+            return (p, p) if p else (
+                None, f"{envvar}={env} not found on PATH")
+        p = shutil.which(binname)
+        return (p, p) if p else (None, f"{binname} not on PATH")
 
-    q = resolve("llama-quantize", "LLAMA_QUANTIZE")
+    q, q_detail = resolve("llama-quantize", "LLAMA_QUANTIZE")
     row("llama-quantize", q is not None,
-        f"({q})" if q else "(build llama.cpp, pass --llama.cpp, "
-        "set LLAMA_QUANTIZE, or put build/bin on PATH)")
+        f"({q_detail})" if q else
+        f"({q_detail}; build llama.cpp, pass --llama.cpp, fix "
+        f"LLAMA_QUANTIZE, or put build/bin on PATH)")
     for b, e in (("llama-perplexity", "LLAMA_PPL"),
                  ("llama-server", "LLAMA_SERVER")):
-        p = resolve(b, e)
+        p, detail = resolve(b, e)
         row(f"{b} (eval/verify)", p is not None,
-            f"({p})" if p else "(optional)", fatal=False)
+            f"({detail})" if p else f"({detail}; optional)", fatal=False)
     dr = os.environ.get("MERNIK_DATA_ROOT")
     print(f"  [info] MERNIK_DATA_ROOT = {dr or 'unset'} "
           "(only pool/label tooling needs it)")
