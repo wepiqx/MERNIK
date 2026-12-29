@@ -71,7 +71,7 @@ python main.py \
 
 Use the same flag for **any llama.cpp fork**, including forks adding model architectures, tensor types, patches, or runtime support; build at least `llama-quantize` first. `--llama.cpp` takes precedence over `LLAMA_QUANTIZE` + `LLAMA_PPL` + `LLAMA_SERVER` for discovered binaries, not over model compatibility inside your chosen llama.cpp/fork.
 
-Gnom uses measured damage predictions instead of the default MSE heuristic:
+Gnom (advanced) uses measured damage predictions instead of the built-in MSE (requires generating PRED.json first — see Gnom docs):
 
 ```bash
 python main.py \
