@@ -34,6 +34,21 @@ SOURCES = [
     # 9B — new clean 5-col (Q4, accumulating on the forge).
     {"name": "rl9b_q4",  "model": "ornith", "tier": "Q4_K", "corpus": "rlmini",
      "n_cols": 5, "path": None},  # --forge supplies this
+    # EmbD legs (v5.3.2): token_embd/output drop damage, invisible to
+    # pre-v5.4 features (zero one-hot, zero timp — output prices like
+    # embd there although measured damages differ up to 30x). Tied-head
+    # models carry one token_embd unit; untied carry both units.
+    {"name": "rl17_embd_q4",  "model": "spark17", "tier": "Q4_K", "corpus": "rlmini",
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_embd_q4.jsonl"},
+    {"name": "rl17_embd_iq3", "model": "spark17", "tier": "IQ3_S", "corpus": "rlmini",
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_embd_iq3s.jsonl"},
+    {"name": "rl4b_embd_q4",  "model": "spark4b", "tier": "Q4_K", "corpus": "rlmini",
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_q4.jsonl"},
+    {"name": "rl4b_embd_iq3", "model": "spark4b", "tier": "IQ3_S", "corpus": "rlmini",
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_4b_embd_iq3s.jsonl"},
+    # MiniCPM5-2B full KLD leg (170 units incl. token_embd + output).
+    {"name": "rl2b_q4",  "model": "minicpm5_2b", "tier": "Q4_K", "corpus": "rlmini",
+     "n_cols": 5, "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_minicpm5_2b_rlmini_kldonly.jsonl"},
 ]
 
 KLD_COLS = ["damage_kld", "damage_kld_max", "damage_kld_median",

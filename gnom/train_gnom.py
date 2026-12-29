@@ -233,11 +233,14 @@ def spearman(a, b):
 
 
 def _unit_tag(names):
-    # same rule as the allocator lookup (experimental._group_netdmg_z)
-    # and predict_net: tissue@layer per blk tensor, "global" otherwise
-    return "+".join(n.replace(".weight", "").split(".")[-1] + "@" +
-                    n.split(".")[1] for n in names
-                    if n.startswith("blk.")) or "global"
+    # same rule as the allocator lookup (gnom.group_tag), the damage
+    # sweep and both predictors: tissue@layer per blk tensor, tensor
+    # names joined otherwise (token_embd, output, ...)
+    blk = [n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
+           for n in names if n.startswith("blk.")]
+    if blk:
+        return "+".join(blk)
+    return "+".join(n.replace(".weight", "") for n in names) or "global"
 
 
 def load_pool_multi(path, metrics, force_metric=True, strict_map=True,

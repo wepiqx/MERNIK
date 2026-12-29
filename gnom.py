@@ -15,11 +15,16 @@ _CACHE: Dict[str, Tuple[Dict[str, float], float, float]] = {}
 
 
 def group_tag(g_names: List[str]) -> str:
-    """The predictor's unit key for a tied group (same rule as training)."""
-    return "+".join(
-        n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
-        for n in g_names if n.startswith("blk.")
-    ) or "global"
+    """The predictor's unit key for a tied group (same rule as training,
+    the damage sweep and both predictors): blk tensors are tissue@layer,
+    non-blk groups keep their tensor names (token_embd, output,
+    output_norm, ...) so embedding/head damages stay addressable instead
+    of collapsing into one "global" bucket the predictors never write."""
+    blk = [n.replace(".weight", "").split(".")[-1] + "@" + n.split(".")[1]
+           for n in g_names if n.startswith("blk.")]
+    if blk:
+        return "+".join(blk)
+    return "+".join(n.replace(".weight", "") for n in g_names) or "global"
 
 
 def _load(path: str | None) -> Tuple[Dict[str, float], float, float]:

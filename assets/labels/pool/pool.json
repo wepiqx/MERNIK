@@ -78,15 +78,53 @@
       ]
     },
     {
-      "name": "rl9b_q4",
-      "model": "ornith",
+      "name": "rl17_embd_q4",
+      "model": "spark17",
       "tier": "Q4_K",
       "corpus": "rlmini",
       "n_cols": 5,
-      "path": null,
-      "file": "rl9b_q4.jsonl",
-      "rows": 210,
-      "units": 209,
+      "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_embd_q4.jsonl",
+      "file": "rl17_embd_q4.jsonl",
+      "rows": 2,
+      "units": 1,
+      "terminated": 0,
+      "kld_cols": [
+        "damage_kld",
+        "damage_kld_max",
+        "damage_kld_median",
+        "damage_dp_rms",
+        "damage_same_top"
+      ]
+    },
+    {
+      "name": "rl17_embd_iq3",
+      "model": "spark17",
+      "tier": "IQ3_S",
+      "corpus": "rlmini",
+      "n_cols": 5,
+      "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_17b_embd_iq3s.jsonl",
+      "file": "rl17_embd_iq3.jsonl",
+      "rows": 2,
+      "units": 1,
+      "terminated": 0,
+      "kld_cols": [
+        "damage_kld",
+        "damage_kld_max",
+        "damage_kld_median",
+        "damage_dp_rms",
+        "damage_same_top"
+      ]
+    },
+    {
+      "name": "rl2b_q4",
+      "model": "minicpm5_2b",
+      "tier": "Q4_K",
+      "corpus": "rlmini",
+      "n_cols": 5,
+      "path": "${MERNIK_DATA_ROOT}/assets/labels/damage_minicpm5_2b_rlmini_kldonly.jsonl",
+      "file": "rl2b_q4.jsonl",
+      "rows": 171,
+      "units": 170,
       "terminated": 0,
       "kld_cols": [
         "damage_kld",

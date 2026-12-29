@@ -3,7 +3,7 @@
 
     build_features.py --model M.gguf --imatrix I.gguf --out gnom/features/<m>.npz
                       [--ssim-table models/ssim_table.npz] [--n-layers N]
-                      [--labels labels.jsonl] [--schema v51|v52|v53]
+                      [--labels labels.jsonl] [--schema v51|v52|v53|v54]
 
 Output .npz: X (n_tensors x width, RAW), names, feature_version,
 feature_names, timp_mean/std, logN_median for per-model standardization.
@@ -14,6 +14,10 @@ Schemas:
        + 3 MoE context + is_other.
   v52  38 cols: v51 + 8 within-tensor expert/router dispersion columns.
   v53  34 cols: v51 + 4 layer/tensor-relative columns.
+  v54  36 cols: v53 + is_token_embd + is_output indicators. In v53 the
+       embedding/head tensors are indistinguishable (zero type one-hot,
+       zero timp) although their measured drop damages can differ by
+       30x; the indicators let the net price them separately.
 
 --ssim-table is DEAD (2026-10-16): 4/4 structural metrics rank together and
 orthogonal to KLD/PPL — kept only to reproduce archival features byte-for-byte.
@@ -31,7 +35,8 @@ from gguf import GGUFReader
 from llama_inspect import read_model
 from imatrix_reader import read_imatrix, build_importance_table
 from tinynet import (FEATURE_NAMES, FEATURE_NAMES_V51, FEATURE_NAMES_V53,
-                     append_layer_relative, featurize, tensor_flags)
+                     FEATURE_NAMES_V54, append_layer_relative, featurize,
+                     tensor_flags)
 from constants import EMBD_PIN_TYPES, get_tensor_type
 
 
@@ -158,10 +163,12 @@ def main():
     ap.add_argument("--labels", default=None,
                     help="jsonl damage file: unit tensors the imatrix does "
                          "not cover (MoE/SSM/MLA) still get feature rows")
-    ap.add_argument("--schema", choices=["v51", "v52", "v53"], default="v52",
+    ap.add_argument("--schema", choices=["v51", "v52", "v53", "v54"],
+                    default="v52",
                     help="v52 appends 8 within-tensor expert/router "
                          "dispersion columns; v51 reproduces the old width; "
-                         "v53 = v51 + 4 layer-relative columns")
+                         "v53 = v51 + 4 layer-relative columns; "
+                         "v54 = v53 + is_token_embd/is_output indicators")
     args = ap.parse_args()
 
     model = read_model(args.model)
@@ -268,7 +275,7 @@ def main():
                 moe_stats = [0.0] * 8
         else:
             moe_stats = None
-        base_schema = "v51" if args.schema == "v53" else args.schema
+        base_schema = "v51" if args.schema in ("v53", "v54") else args.schema
         row = featurize(n, info.get("n_elements", 0), tm0, tx0,
                         frag=frag, econc=econc, n_layers=n_layers, wstats=ws,
                         imp_min=tmn, imp_sum=tsm, n_experts=ne,
@@ -280,17 +287,25 @@ def main():
         if (idx + 1) % 32 == 0 or idx + 1 == len(names):
             print(f"  [{idx + 1}/{len(names)}] {n}", flush=True)
     X = np.array(X, dtype=np.float64)
-    if args.schema == "v53":
+    if args.schema in ("v53", "v54"):
         X = append_layer_relative(X, kept)
+    if args.schema == "v54":
+        ind = np.array([[1.0 if n.startswith("token_embd.") else 0.0,
+                         1.0 if (n.startswith("output.")
+                                 and not n.startswith("output_norm."))
+                         else 0.0]
+                        for n in kept])
+        X = np.hstack([X, ind])
     tm = np.array([table[n].get("importance_mean", 0.0) for n in kept])
     logn = np.log10(np.array([table[n].get("n_elements", 1)
                               for n in kept]) + 1)
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    feat_names = (FEATURE_NAMES if args.schema == "v52"
+    feat_names = (FEATURE_NAMES_V54 if args.schema == "v54"
+                  else FEATURE_NAMES if args.schema == "v52"
                   else FEATURE_NAMES_V53 if args.schema == "v53"
                   else FEATURE_NAMES_V51)
     ver = ({"v51": "gnom-v5.1", "v52": "gnom-v5.2",
-            "v53": "gnom-v5.3"}[args.schema])
+            "v53": "gnom-v5.3", "v54": "gnom-v5.4"}[args.schema])
     np.savez(args.out, X=X, names=np.array(kept),
              feature_version=np.array([ver]),
              feature_names=np.array(feat_names),
