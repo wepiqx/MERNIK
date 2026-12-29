@@ -412,7 +412,7 @@ def build_groups(tied_groups: List[List[str]], non_mtp_names: Set[str],
             assigned_tensors.update(clean_group)
 
     unassigned_tensors = non_mtp_names - assigned_tensors
-    next_group_idx = len(group_registry)
+    next_group_idx = max(group_registry, default=-1) + 1
 
     for name in unassigned_tensors:
         group_registry[next_group_idx] = ([name], ne_map.get(name, 0),
