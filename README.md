@@ -27,8 +27,19 @@ directory; set `MERNIK_MIXED_ROOT` for those. The main quantization CLI does not
 need either variable when its input files are provided directly.
 
 Requires Python 3.10+ (developed/tested on 3.12–3.14). Verify a fresh
-environment with `python main.py --doctor` (or the dependency-free
-`python scripts/doctor.py` before installing anything).
+environment before your first build:
+
+```bash
+python main.py --doctor        # after pip install
+python scripts/doctor.py --llama.cpp /path/to/llama.cpp   # before install (stdlib-only)
+```
+
+`--doctor` checks the interpreter version, the required imports
+(`gguf`, `numpy`, `safetensors`, `ml_dtypes`) and `llama-quantize`
+discovery (`--llama.cpp` flag / `LLAMA_*` env vars / PATH), printing a
+fix hint for every miss. Exit 0 = ready, 1 = required items missing.
+`scripts/doctor.py` needs no installed dependencies, so it also works
+on a bare clone to tell you exactly what to install/build first.
 
 External llama.cpp tools are required. `llama-quantize` is always needed; `llama-perplexity` + `llama-server` are used for evaluation / verification. Use `llama-quantize` from `PATH`, set `LLAMA_QUANTIZE`, or pass `--llama.cpp`. Related env vars are `LLAMA_PPL` + `LLAMA_SERVER`.
 

@@ -24,7 +24,7 @@ python main.py \
 }
 ```
 
-Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for tied groups; global tensors use `global`. Values are numeric predicted damage. `gnom.coverage` reports `hit/total`; missing groups default to `0`, are considered first for demotion / never upgraded in bottom-up, and should not be treated as a correct prediction. Use a table generated for the same model + imatrix; matching model/family + measured labels improve confidence.
+Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for tied groups; non-blk tensors keep their names (`token_embd`, `output`). Values are numeric predicted damage. `gnom.coverage` reports `hit/total`; missing groups default to `0`, are considered first for demotion / never upgraded in bottom-up, and should not be treated as a correct prediction. Use a table generated for the same model + imatrix; matching model/family + measured labels improve confidence.
 
 ### Zero-shot
 
@@ -90,6 +90,43 @@ Aliases:
 
 - `--utility netpure` → `gnom` bottom-up, deprecated.
 - `--utility netfd` → `gnom` top-down, enables `--top-down`, deprecated.
+
+## v5.3.2 policy path (experimental)
+
+v5.3.2 replaces damage-table → greedy allocation with a learned
+allocation map. A hybrid policy net (`scripts/train_policy_gnom.py`)
+takes pooled unit features (`--schema v54`: v53 + `is_token_embd` /
+`is_output` indicators — in v53 embedding and head tensors are
+indistinguishable although measured damages differ up to 30×) plus
+budget features, and outputs per-unit tier logits supervised by
+teacher allocations computed from **measured** damages
+(`scripts/policy_teacher_maps.py`), with an auxiliary damage_kld
+regression head. `main.py --policy ARTIFACT --policy-features FEATS`
+projects the map through the usual pin law + exact-size repair;
+`output`/`token_embd` are policy-decided on this path (measured
+embd damage Q5_K→Q4_K: Spark17 tied +0.0187, Spark4B tied +0.0138,
+MiniCPM5-2B token_embd +0.0003 / output +0.0102 — the latter the
+single most damaging unit to demote on that model).
+
+```bash
+python3 gnom/build_features.py --model M.gguf --imatrix M.imatrix.gguf \
+  --out features_M_v54.npz --schema v54
+python3 main.py --model M.gguf --imatrix M.imatrix.gguf --size 6800 \
+  --policy gnom/artifacts/candidates/gnom_policy_v532.safetensors \
+  --policy-features features_M_v54.npz --run
+```
+
+Exams gate this path (see `docs/evaluation.md`): **LOMO v1**
+(`scripts/lomo_v1.py` — strict leave-one-model-out regret vs the
+measured oracle + canonical Spearman + embd slice) and **SOOM**
+(`scripts/soom.py` — cross-model drift when a family joins training).
+First measurements: holdout damage Spearman 0.37 (rl17) / 0.30 (2B)
+vs timp −0.13 / 0.27; core regret@mid 1.07–1.17 / 1.11–1.44; SOOM
+shows no harmful interference between tested families (≤13% MiB
+churn, flat regret on others). End-to-end build-KLD calibration
+(`scripts/policy_exam.py`) in progress — first cell (Spark17 @1000:
+policy zero-shot 0.278 vs v5.3.1 in-family 0.310 mean KLD).
+Production remains v5.3.1 until calibration completes.
 
 ## What is trained
 
