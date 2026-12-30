@@ -488,7 +488,7 @@ def optimal_classify(importance_table: dict, tied_groups: list, model: dict,
                      legacy_1d: bool = False,
                      ceiling: str | None = None,
                      pin_small: float = 0.0,
-                     pin_small_tier: str = "F16") -> Tuple[dict, dict]:
+                     pin_small_tier: str = "Q8_0") -> Tuple[dict, dict]:
     """relief: {sweep_unit_tag: Q5->Q4 damage}. Groups with damage below
     relief_thr get ceiling Q4 (their measured sweet spot): the queue never
     upgrades them above Q4, and the saved budget flows to other groups.
@@ -684,7 +684,7 @@ def optimal_classify_topdown(importance_table: dict, tied_groups: list, model: d
                              uopt: Dict[str, Any] | None = None,
                              legacy_1d: bool = False,
                              pin_small: float = 0.0,
-                             pin_small_tier: str = "F16",
+                             pin_small_tier: str = "Q8_0",
                              low_floor: str | None = None) -> Tuple[dict, dict]:
     """Top-down classification: start at F16, downgrade to fit."""
     if target_size_mib <= 0:

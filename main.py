@@ -181,10 +181,19 @@ def main():
                         help="Pin source-compressible 2D tensors whose F16 payload is under MIB; "
                              "protect small control/gate/expert tensors outside budget; "
                              "0 disables (default: 5)")
-    parser.add_argument("--pin-small-tier", choices=["F16", "Q8_0"], default="F16",
-                        help="Tier used for --pin-small tensors (default: F16). "
+    # Pin-small default Q8_0 since the 2026-12-30 build exam (wiki KLD,
+    # policy path, scripts/policy_exam.py): MiniCPM5-2B mean KLD improved
+    # at every budget (1500: 0.0623->0.0561, 1700: 0.0479->0.0455,
+    # 1900: 0.0394->0.0339); Spark-1.7B neutral at 1000/1080
+    # (0.2784->0.2785, 0.2110->0.2078), worse mean but better max at the
+    # top budget 1160 (0.2065->0.2192, max 16.66->12.80). F16 pins remain
+    # available via --pin-small-tier F16 (e.g. ultra-large tiers where the
+    # freed bytes are negligible).
+    parser.add_argument("--pin-small-tier", choices=["F16", "Q8_0"], default="Q8_0",
+                        help="Tier used for --pin-small tensors (default: Q8_0). "
                              "Q8_0 frees bytes for flexible upgrades while keeping "
-                             "small tensors pinned outside the queue")
+                             "small tensors pinned outside the queue; F16 restores "
+                             "the historical pins")
     parser.add_argument("--max-tier", default=None,
                         help=argparse.SUPPRESS)
     parser.add_argument("--utility", default="mse",

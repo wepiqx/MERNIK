@@ -108,7 +108,7 @@ def predict_damages(artifact_path, features_path, model_path,
 
 
 def project(groups, tiers, dmgs, prep, imp, model, target_mib,
-            pin_small=5.0, pin_small_tier="F16", tier_cap=None):
+            pin_small=5.0, pin_small_tier="Q8_0", tier_cap=None):
     """Allocation map -> exact tensor->tier assignments.
 
     The policy map decides tiers for ordinary groups (embd/output
