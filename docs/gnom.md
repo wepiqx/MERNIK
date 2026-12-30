@@ -156,10 +156,11 @@ v5.3.2 @5200 mean **0.4376** / same-top 65.2% vs v5.3.1 0.5597 /
 70.9% vs v5.3.1 0.4334 / 66.7% and stock Q5_K_M 0.4737 / 63.1%
 (bigger file). Tail caveat at 5200: one chunk blew up (max 336.9 vs
 156.4) while the 99.9%/99% tails improved (26.9/8.7 vs 36.8/11.6).
-External GPTQ reference (Xylolabs Q4_K_M, different protocol
-`-b2048`): mean 0.3248 @5353 MiB — the remaining gap is what GPTQ
-error compensation buys; our own GPTQ stage can be layered on the
-same allocation.
+External GPTQ reference (Xylolabs Q4_K_M), measured by us against
+the same Q8_0 reference at `-b2048` (their own BF16-ref benchmark
+reports 0.2996): mean 0.3248 @5353 MiB — the remaining gap at
+comparable size is what GPTQ error compensation buys; our own
+GPTQ stage can be layered on the same allocation.
 
 **Adoption:** v5.3.2 is now the preferred path for new work even
 where v5.3.1 tables remain competitive, because the workflow is
