@@ -82,6 +82,10 @@ def build_args(method, cfg, budget, out_gguf):
     elif method == "v532":
         base += ["--policy", os.path.join(ROOT, cfg["policy"]),
                  "--policy-features", os.path.join(ROOT, cfg["features"])]
+    elif method == "v532q8":
+        base += ["--policy", os.path.join(ROOT, cfg["policy"]),
+                 "--policy-features", os.path.join(ROOT, cfg["features"]),
+                 "--pin-small-tier", "Q8_0"]
     else:
         raise ValueError(method)
     return base
