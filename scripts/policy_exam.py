@@ -99,8 +99,8 @@ def score_kld(gguf, ref_dat, logf):
         lf.write(r.stderr or "")
     txt = (r.stdout or "") + (r.stderr or "")
     def grab(pat):
-        m = re.search(pat, txt)
-        return float(m.group(1)) if m else None
+        ms = re.findall(pat, txt)
+        return float(ms[-1]) if ms else None
     out = {
         "kld_mean": grab(r"Mean\s+KLD:\s+(-?[\d.]+)"),
         "kld_median": grab(r"Median\s+KLD:\s+(-?[\d.]+)"),
@@ -142,11 +142,18 @@ def main():
                 tag = f"{mkey}_{budget}_{method}"
                 gguf = os.path.join(args.work, tag + ".gguf")
                 logf = os.path.join(args.work, tag + ".log")
+                open(logf, "w").close()  # fresh log per attempt
+                if os.path.exists(gguf):
+                    os.remove(gguf)  # never score a stale build
                 rc = run(build_args(method, cfg, budget, gguf), logf)
                 if rc != 0 or not os.path.exists(gguf):
                     print(f"BUILD FAIL {tag} rc={rc}", flush=True)
                     continue
                 mib = os.path.getsize(gguf) / 1048576
+                if abs(mib - budget) > max(25.0, 0.02 * budget):
+                    print(f"WARN size mismatch {tag}: actual {mib:.1f} "
+                          f"MiB vs target {budget} (allocator saturation?)",
+                          flush=True)
                 sc = score_kld(gguf, cfg["ref"], logf)
                 row = {"model": mkey, "budget": budget, "method": method,
                        "actual_mib": round(mib, 1), **sc}
