@@ -186,36 +186,50 @@ def project(groups, tiers, dmgs, prep, imp, model, target_mib,
     size = size_of(assignments, prep)
     for _ in range(4000):
         if size > target_mib:
-            best = best_score = best_delta = None
+            best = best_score = best_delta = best_step = None
             for gs in gstate:
                 i = lidx[gs["tier"]]
-                if i == 0:
-                    continue
-                saved = gbytes(gs, gs["tier"]) - gbytes(gs, ladder[i - 1])
+                # Some rungs save nothing (Q4_K -> IQ4_NL is 72.0 -> 72.0
+                # MiB on a 128M-element expert tensor); a single-rung view
+                # walls the repair off from every saving rung below.
+                # Jump to the nearest rung with cumulative saving > 0.
+                saved = 0.0
+                j = i
+                while j > 0:
+                    j -= 1
+                    saved = gbytes(gs, gs["tier"]) - gbytes(gs, ladder[j])
+                    if saved > 0:
+                        break
                 if saved <= 0:
                     continue
                 score = gs["dmg"] / saved
                 if best_score is None or score < best_score:
-                    best, best_score, best_delta = gs, score, saved
+                    best, best_score = gs, score
+                    best_delta, best_step = saved, j - i
             if best is None:
                 break
-            step(best, -1)
+            step(best, best_step)
             size -= best_delta
         elif size < target_mib * 0.995:
-            best = best_score = best_delta = None
+            best = best_score = best_delta = best_step = None
             for gs in gstate:
                 i = lidx[gs["tier"]]
-                if i + 1 > gs["ceil_idx"] or i + 1 >= len(ladder):
-                    continue
-                added = gbytes(gs, ladder[i + 1]) - gbytes(gs, gs["tier"])
+                added = 0.0
+                j = i
+                while j + 1 <= gs["ceil_idx"] and j + 1 < len(ladder):
+                    j += 1
+                    added = gbytes(gs, ladder[j]) - gbytes(gs, gs["tier"])
+                    if added > 0:
+                        break
                 if added <= 0:
                     continue
                 score = gs["dmg"] / added
                 if best_score is None or score > best_score:
-                    best, best_score, best_delta = gs, score, added
+                    best, best_score = gs, score
+                    best_delta, best_step = added, j - i
             if best is None:
                 break
-            step(best, 1)
+            step(best, best_step)
             size += best_delta
         else:
             break
