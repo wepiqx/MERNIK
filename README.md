@@ -82,7 +82,7 @@ python main.py \
   --run
 ```
 
-Choose a `--netpred` table generated for the same model + imatrix; matching family + measured labels improve confidence. `Gnom` can run zero-shot on unseen models. `Gnom` tables are per-model-group predictions, not raw model weights. `Gnom v5.3.1` currently has the best zero-shot behavior; it is especially good on dense models, weaker on MoE.
+Choose a `--netpred` table generated for the same model + imatrix; matching family + measured labels improve confidence. `Gnom` can run zero-shot on unseen models. `Gnom` tables are per-model-group predictions, not raw model weights. For new models prefer the `Gnom v5.3.2` policy path (see [docs/gnom.md](docs/gnom.md) — measured build-exam results there, MoE verdict still pending); `Gnom v5.3.1` tables remain supported, especially good on dense models, weaker on MoE.
 
 ## Features
 

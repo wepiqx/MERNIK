@@ -30,7 +30,7 @@ Keys are `gnom.group_tag` values: tensor type + `@layer`, joined with `+` for ti
 
 **`Gnom` supports zero-shot on unseen model/family.** Generate model-specific `netpred` from current imatrix + features + a matching-schema shipped `Gnom` k-fold artifact; per-model measured KLD labels aren't mandatory. No incompatible `netpred` from another architecture unless using explicit strict-LOMO/zero-shot artifacts trained for it. `Gnom` does not mean automatic family inference; choose a sensible `family` / artifact when a k-fold artifact requires one.
 
-**`Gnom v5.3.1` currently has the best zero-shot.** It uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** is weaker on average; in some zero-shot MoE runs `Gnom` can still outperform `SMSE`; matching family + measured calibration improves results.
+**`Gnom v5.3.1` tables remain supported; for new zero-shot work prefer the v5.3.2 policy path below** (simpler workflow, comparable measured quality — see the build exam there). v5.3.1 uses schema `v53`, `36→48→24→8→1`, k-fold `Gnom` artifacts such as `gnom_kfold_v531_36x48x24x8x1`, 5 folds × 3 seeds. Zero-shot quality is stronger on **dense** models; **MoE** is weaker on average; in some zero-shot MoE runs `Gnom` can still outperform `SMSE`; matching family + measured calibration improves results.
 
 #### Zero-shot workflow (worked example: MiniCPM5-15B-A2.5B-Unbound)
 
@@ -91,7 +91,7 @@ Aliases:
 - `--utility netpure` → `gnom` bottom-up, deprecated.
 - `--utility netfd` → `gnom` top-down, enables `--top-down`, deprecated.
 
-## v5.3.2 policy path (experimental)
+## v5.3.2 policy path
 
 v5.3.2 replaces damage-table → greedy allocation with a learned
 allocation map. A hybrid policy net (`scripts/train_policy_gnom.py`)
@@ -120,13 +120,45 @@ Exams gate this path (see `docs/evaluation.md`): **LOMO v1**
 (`scripts/lomo_v1.py` — strict leave-one-model-out regret vs the
 measured oracle + canonical Spearman + embd slice) and **SOOM**
 (`scripts/soom.py` — cross-model drift when a family joins training).
-First measurements: holdout damage Spearman 0.37 (rl17) / 0.30 (2B)
+Measurements: holdout damage Spearman 0.37 (rl17) / 0.30 (2B)
 vs timp −0.13 / 0.27; core regret@mid 1.07–1.17 / 1.11–1.44; SOOM
 shows no harmful interference between tested families (≤13% MiB
-churn, flat regret on others). End-to-end build-KLD calibration
-(`scripts/policy_exam.py`) in progress — first cell (Spark17 @1000:
-policy zero-shot 0.278 vs v5.3.1 in-family 0.310 mean KLD).
-Production remains v5.3.1 until calibration completes.
+churn, flat regret on others).
+
+**Build exam** (`scripts/policy_exam.py`, 2026-12-30; wiki KLD vs BF16
+reference, mean — lower is better; `v532+q8p` = policy with
+`--pin-small-tier Q8_0`, the default since this exam):
+
+| Cell | v5.3.1 | v5.3.1 free-pins | v5.3.2 | v5.3.2+q8p |
+|---|---:|---:|---:|---:|
+| Spark-1.7B @1000 | 0.310 | 0.286 | **0.278** | 0.279 |
+| Spark-1.7B @1080 | 0.250 | 0.238 | 0.211 | **0.208** |
+| Spark-1.7B @1160 | 0.189 | **0.163** | 0.207 | 0.219 |
+| MiniCPM5-2B @1500 | 0.061 | 0.068 | 0.062 | **0.056** |
+| MiniCPM5-2B @1700 | 0.048 | 0.068 | 0.048 | **0.046** |
+| MiniCPM5-2B @1900 | 0.048 | 0.068 | 0.039 | **0.034** |
+
+Stock `Q4_K_M` measured for scale: Spark-1.7B 0.346 @1056 MiB,
+MiniCPM5-2B 0.062 @1489 MiB (mean tied with v5.3.2 there, but max KLD
+6.78 vs 3.31). Worst-token behaviour is where the policy path gains
+most on MiniCPM5-2B: max KLD 3.3–3.6 across budgets vs 5.1–8.2 for
+v5.3.1, because the older allocator saturates there (caps at
+1592 MiB, free-pins at 1470 MiB) while the policy spends the full
+target within ~5 MiB. Known weakness, stated plainly: near the top
+of the budget range (Spark-1.7B @1160) the policy under-upgrades
+(`token_embd` stays Q4_K where the measured oracle takes Q5_K) and
+loses on mean KLD. MoE behaviour is still being measured (Zaya1.5
+build exam at the draft sizes 5200/6140 in progress at time of
+writing); no MoE verdict is claimed yet.
+
+**Adoption:** v5.3.2 is now the preferred path for new work even
+where v5.3.1 tables remain competitive, because the workflow is
+simply better for new users and contributors: one
+`build_features --schema v54` command per model (no pool assembly,
+no per-family netpred tables to pick, embd/output decided by the
+policy, exact-size projection in `project()`), and `--doctor` /
+dry-run checks are the same as for every other path. v5.3.1
+`--netpred` remains fully supported for reproducing shipped quants.
 
 ## What is trained
 

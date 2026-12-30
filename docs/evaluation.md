@@ -118,7 +118,9 @@ MiniCPM5-2B Spearman 0.30 (timp 0.27), regret@mid 1.11–1.44 vs timp
 1.25–1.34. SOOM: adding rl17 or MiniCPM5-2B improves the target model
 strongly (embd tiers corrected both ways on 2B) with ≤11% MiB churn
 and flat regret on the other families — no harmful interference
-detected. Build-KLD calibration exam in progress.
+detected. Build-KLD calibration completed 2026-12-30 (see the table in
+`docs/gnom.md`): policy wins tight Spark budgets and large MiniCPM5-2B
+budgets, loses Spark @1160; MoE exam (Zaya1.5) in progress.
 
 ## Provenance / reproducibility
 
