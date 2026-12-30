@@ -120,7 +120,9 @@ strongly (embd tiers corrected both ways on 2B) with ≤11% MiB churn
 and flat regret on the other families — no harmful interference
 detected. Build-KLD calibration completed 2026-12-30 (see the table in
 `docs/gnom.md`): policy wins tight Spark budgets and large MiniCPM5-2B
-budgets, loses Spark @1160; MoE exam (Zaya1.5) in progress.
+budgets, loses Spark @1160; MoE exam (Zaya1.5) completed — policy
+beats v5.3.1 and stock Q5_K_M on mean KLD at both draft sizes
+(see `docs/gnom.md`).
 
 ## Provenance / reproducibility
 

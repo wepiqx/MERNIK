@@ -147,9 +147,19 @@ v5.3.1, because the older allocator saturates there (caps at
 target within ~5 MiB. Known weakness, stated plainly: near the top
 of the budget range (Spark-1.7B @1160) the policy under-upgrades
 (`token_embd` stays Q4_K where the measured oracle takes Q5_K) and
-loses on mean KLD. MoE behaviour is still being measured (Zaya1.5
-build exam at the draft sizes 5200/6140 in progress at time of
-writing); no MoE verdict is claimed yet.
+loses on mean KLD.
+
+**MoE check** (Zaya1.5-8B-Diffusion, unseen family; wiki KLD vs the
+Q8_0 reference, 2026-12-30; allocation only, no GPTQ compensation):
+v5.3.2 @5200 mean **0.4376** / same-top 65.2% vs v5.3.1 0.5597 /
+62.3% and stock Q4_K_M 1.2006 / 45.9%; @6140 mean **0.3258** /
+70.9% vs v5.3.1 0.4334 / 66.7% and stock Q5_K_M 0.4737 / 63.1%
+(bigger file). Tail caveat at 5200: one chunk blew up (max 336.9 vs
+156.4) while the 99.9%/99% tails improved (26.9/8.7 vs 36.8/11.6).
+External GPTQ reference (Xylolabs Q4_K_M, different protocol
+`-b2048`): mean 0.3248 @5353 MiB — the remaining gap is what GPTQ
+error compensation buys; our own GPTQ stage can be layered on the
+same allocation.
 
 **Adoption:** v5.3.2 is now the preferred path for new work even
 where v5.3.1 tables remain competitive, because the workflow is

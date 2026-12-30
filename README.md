@@ -71,7 +71,20 @@ python main.py \
 
 Use the same flag for **any llama.cpp fork**, including forks adding model architectures, tensor types, patches, or runtime support; build at least `llama-quantize` first. `--llama.cpp` takes precedence over `LLAMA_QUANTIZE` + `LLAMA_PPL` + `LLAMA_SERVER` for discovered binaries, not over model compatibility inside your chosen llama.cpp/fork.
 
-Gnom (advanced) uses measured damage predictions instead of the built-in MSE (requires generating PRED.json first — see Gnom docs):
+Gnom v5.3.2 policy path is the preferred route for new models (see [Gnom docs](docs/gnom.md)): generate v54 features in one step, then allocate — no per-family prediction tables or pool assembly:
+
+```bash
+python3 gnom/build_features.py --model M.gguf --imatrix M.imatrix.gguf \
+  --out feats_M_v54.npz --schema v54
+python3 main.py \
+  --model M.gguf --imatrix M.imatrix.gguf \
+  --size 6800 \
+  --policy gnom/artifacts/candidates/gnom_policy_v532.safetensors \
+  --policy-features feats_M_v54.npz \
+  --run
+```
+
+The older Gnom v5.3.1 `--netpred` path remains supported for reproducing shipped quants:
 
 ```bash
 python main.py \
@@ -82,7 +95,7 @@ python main.py \
   --run
 ```
 
-Choose a `--netpred` table generated for the same model + imatrix; matching family + measured labels improve confidence. `Gnom` can run zero-shot on unseen models. `Gnom` tables are per-model-group predictions, not raw model weights. For new models prefer the `Gnom v5.3.2` policy path (see [docs/gnom.md](docs/gnom.md) — measured build-exam results there, MoE verdict still pending); `Gnom v5.3.1` tables remain supported, especially good on dense models, weaker on MoE.
+Choose a `--netpred` table generated for the same model + imatrix; matching family + measured labels improve confidence. `Gnom` can run zero-shot on unseen models. `Gnom` tables are per-model-group predictions, not raw model weights. For new models prefer the `Gnom v5.3.2` policy path (see [docs/gnom.md](docs/gnom.md) for measured build-exam results on dense and MoE models); `Gnom v5.3.1` tables remain supported for reproducing shipped quants.
 
 ## Features
 
