@@ -45,7 +45,8 @@ def _f(name, default):
 SAMPLE = {k: v for k, v in protocol.sample_params().items() if k != "max_tokens"}
 
 
-def generate(problem, max_tokens=None):
+def generate_message(problem, max_tokens=None):
+    """Full chat message dict (content + reasoning_content) and usage."""
     if max_tokens is None:
         max_tokens = protocol.sample_params()["max_tokens"]
     resp = requests.post(
@@ -64,7 +65,13 @@ def generate(problem, max_tokens=None):
         timeout=300,
     )
     resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    d = resp.json()["choices"][0]
+    return d["message"], resp.json().get("usage") or {}
+
+
+def generate(problem, max_tokens=None):
+    msg, _usage = generate_message(problem, max_tokens)
+    return msg.get("content") or ""
 
 
 def extract_code(text):
@@ -159,6 +166,18 @@ def _battery():
         items = items[s:s + n]
     total = len(items)
 
+    # Streaming outputs: results are appended to OUTPUT_FILE line-by-line
+    # (flushed per task) and every generation (reasoning + content) goes
+    # to a sidecar log, so a battery killed mid-run still leaves usable,
+    # inspectable output instead of nothing. (Found missing the hard way
+    # on the Zaya @3200 battery: ~2.6 min/task of thinking-token bloat
+    # with no partial file to inspect.)
+    gen_log_path = OUTPUT_FILE + ".generations.log"
+    out_f = open(OUTPUT_FILE, "w")
+    gen_f = open(gen_log_path, "w")
+    print(f"streaming results -> {OUTPUT_FILE}\n"
+          f"streaming generations -> {gen_log_path}", flush=True)
+
     for i, (task_id, problem) in enumerate(items):
         # mid-run watchdog: a dead server must abort LOUDLY, never silently
         # score 100+ empties (that failure mode already cost us two batteries:
@@ -172,15 +191,35 @@ def _battery():
                     f"server died mid-run at task {i}/{total}: {e}. "
                     f"Results so far DISCARDED (not scored).")
         print(f"[{i+1}/{total}] {task_id} ... ", end="", flush=True)
+        t_task = time.time()
         try:
-            raw = generate(problem)
+            msg, usage = generate_message(problem)
+            raw = msg.get("content") or ""
             code = extract_code(raw) or raw
-            results.append({"task_id": task_id, "completion": code})
-            print("OK")
+            rec = {"task_id": task_id, "completion": code}
+            results.append(rec)
+            out_f.write(json.dumps(rec) + "\n")
+            out_f.flush()
+            os.fsync(out_f.fileno())
+            ntok = usage.get("completion_tokens", "?")
+            gen_f.write(f"\n===== {task_id} ({time.time() - t_task:.1f}s, "
+                        f"completion_tokens={ntok}) =====\n"
+                        f"[reasoning]\n{msg.get('reasoning_content') or ''}\n"
+                        f"[content]\n{raw}\n")
+            gen_f.flush()
+            print(f"OK ({time.time() - t_task:.0f}s, {ntok} tok)", flush=True)
         except Exception as e:
-            print(f"ERROR: {e}")
-            results.append({"task_id": task_id, "completion": ""})
+            print(f"ERROR: {e}", flush=True)
+            rec = {"task_id": task_id, "completion": ""}
+            results.append(rec)
+            out_f.write(json.dumps(rec) + "\n")
+            out_f.flush()
+            gen_f.write(f"\n===== {task_id} =====\n[error] {e}\n")
+            gen_f.flush()
         time.sleep(0.1)
+
+    out_f.close()
+    gen_f.close()
 
     write_jsonl(OUTPUT_FILE, results)
     dt = time.time() - t0
