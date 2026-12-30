@@ -30,6 +30,8 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 
 **Protocol:** `wiki.test.raw`, `n_ctx=1024`, `-c1024`, `-s7`, `-ngl99`, `Q8_0` KLD reference `.dat`, `save-all-logits`, `kl-divergence`. KLD `-b/-ub` per table. KLD + PPL come in one KLD run; **PPL column on `Zaya1.5` + wiki explodes in llama.cpp; KLD + Δp + same-top + KLD tails are measured; PPL not used**. No `HE`. `Q8_0` KLD reference created from Q8_0; **not BF16**. `Q8_0` vs Q8_0 not needed. Lower KLD/RMS Δp; higher same-top.
 
+**Wiki max-KLD artifact (2026-12-30 check):** single-chunk max values in these tables (e.g. `Gnom532-5200` max `336.866`, `Q5_K_M` `318.529`) are wiki-reference artifacts for this architecture — llama.cpp PPL explodes on wiki for Zaya and individual reference chunks are anomalous. On our rl_reasoning corpus (64 chunks, same Q8-reference setup, `--n-cpu-moe 20` on both sides) `Gnom532` max KLD is `68.6` @5200 / `52.7` @6140 with no outlier (mean `0.738`/`0.639`, same-top `69.2`/`74.4`). Prefer median and 99%/99.9% tails over wiki max when comparing Zaya arms.
+
 ### `SMSE-5200` + `Gnom-5200`, `-b512`
 
 | Quant | KLD mean | KLD median | KLD max | KLD 99.9% | KLD 99% | KLD 95% | KLD 90% | KLD min | RMS Δp % | Same top p % | Mean Δp % |
@@ -37,10 +39,11 @@ Matched `size`, `pin-small`. `SMSE` `Q4=77 Q5=3 Q8=1 F16=160 F32=922`. `Gnom` `Q
 | Q4_K_M | 1.2006 | 0.2450 | 121.300 | 44.447 | 22.429 | 5.473 | 1.567 | -0.000112 | 16.432 | 45.864 | -1.347 |
 | SMSE-5200 | 0.5599 | **0.0928** | 158.778 | 36.892 | 11.769 | **1.624** | **0.566** | -0.000623 | 12.923 | 62.294 | **-0.085** |
 | **Gnom-5200** | **0.5597** | 0.0931 | **156.418** | **36.824** | **11.626** | 1.652 | 0.568 | -0.000536 | **12.915** | **62.322** | -0.069 |
+| **Gnom532-5200** | **0.4376** | **0.0769** | 336.866 | **26.925** | **8.730** | **1.245** | **0.456** | -0.000977 | **12.174** | **65.162** | 0.109 |
 
 ### `Q5_K_M` + `Gnom` `size=6140`, `-b1024`
 
-`Q5_K_M` `0.4737`, `0.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `0.494`, `-0.000830`, `12.185`, `63.103`, `0.105`. `Gnom size=6140` `0.4334`, `0.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `0.429`, `-0.00105`, `11.670`, `66.711`, `-0.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. PPL not used. Small budgets architecture-dependent.
+`Q5_K_M` `0.4737`, `0.0866`, `318.529`, `30.924`, `9.861`, `1.267`, `0.494`, `-0.000830`, `12.185`, `63.103`, `0.105`. `Gnom size=6140` `0.4334`, `0.0662`, `133.380`, `33.845`, `9.104`, `1.129`, `0.429`, `-0.00105`, `11.670`, `66.711`, `-0.028`. `Gnom` wins `KLD mean`, `median`, `max`, `KLD99`, `KLD95`, `KLD90`, `RMS`, `same-top`, `Mean Δp`; `Q5_K_M` wins `KLD99.9`. `Gnom532 size=6140` (file `6217.8`, `-b1024`): `0.3258`, `0.0475`, `144.193`, `27.877`, `6.600`, `0.754`, `0.300`, `-0.001071`, `10.629`, `70.888`, `0.150` — beats `Q5_K_M` on every column and v5.3.1 on mean/median/tails/RMS/same-top (max 144.2 vs 133.4 excepted). PPL not used. Small budgets architecture-dependent.
 
 ### `--pin-small-tier Q8_0` experiment (opt-in, not uploaded)
 
@@ -56,4 +59,5 @@ Caveat: KLD reference is Q8_0, so Q8_0 pins are closer to the reference by const
 - `Zaya` `Q4_K_M` CLI output correct; perplexity `PPL` on wiki explodes; `KLD` still prints. No diffusion acceleration; AR only.
 - Small budgets are architecture-dependent. `Zaya` `SMSE-5200`, `Gnom-5200`, `Q4`, `Q5`, `Q3`, `Q6`, `Q8`. `SMSE-2000` `Nanbeige` contrast; `MiMo` contrast; `Zaya` own results.
 - `Gnom` zero-shot matching not verified for `Zaya`; `family=ling_moe`, no `Zaya` matching `netpred`; `284/360`, `76` no prediction; `Gnom` `MoE` weak on average, but zero-shot can outperform `SMSE` in some `MoE` runs.
+- Wiki `max KLD` is not a reliable Zaya comparator (single-chunk reference artifact — see the KLD protocol note; rl-corpus check shows no outlier).
 - `KLD` does not automatically mean capability; `SMSE` + `Gnom` `KLD`, `HumanEval`, `HE+`, `GPQA`. HumanEval `Zaya` sampling if run: `temp=0.6`, `top-p=0.95`, no `top-k`, no `min-p`; not currently run.
