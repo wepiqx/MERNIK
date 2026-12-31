@@ -1,0 +1,30 @@
+{"task_id": "HumanEval/0", "completion": "from typing import List\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    if len(numbers) < 2:\n        return False\n    sorted_numbers = sorted(numbers)\n    for i in range(1, len(sorted_numbers)):\n        diff = sorted_numbers[i] - sorted_numbers[i-1]\n        if diff <= threshold:\n            return True\n    return False"}
+{"task_id": "HumanEval/1", "completion": ""}
+{"task_id": "HumanEval/10", "completion": ""}
+{"task_id": "HumanEval/100", "completion": "def make_a_pile(n):\n    return [n + 2*i for i in range(n)]"}
+{"task_id": "HumanEval/101", "completion": "def words_string(s):\n    return s.replace(','', ' ').split()"}
+{"task_id": "HumanEval/102", "completion": "def choose_num(x, y):\n    if x > y:\n        return -1\n    # Find the largest even number <= y\n    if y % 2 == 0:\n        candidate = y\n    else:\n        candidate = y - 1\n    # Ensure candidate falls within the range [x, y]\n    if candidate >= x:\n        return candidate\n    else:\n        return -1"}
+{"task_id": "HumanEval/103", "completion": ""}
+{"task_id": "HumanEval/104", "completion": ""}
+{"task_id": "HumanEval/105", "completion": "def by_length(arr):\n    # Filter numbers that are between 1 and 9 inclusive\n    filtered = [x for x in arr if 1 <= x <= 9]\n    if not filtered:\n        return []\n    # Sort the filtered numbers\n    sorted_sorted = sorted(filtered)\n    # Reverse the sorted array\n    reversed_arr = sorted_sorted[::-1]\n    # Map numbers to their name strings\n    names = [\"One\", \"Two\", \"Three\", \"Four\", \"Five\", \"Six\", \"Seven\", \"Eight\", \"Nine\"]\n    return [names[n-1] for n in reversed_arr]"}
+{"task_id": "HumanEval/106", "completion": "def f(n):\n    import math\n    result = []\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            result.append(math.factorial(i))\n        else:\n            result.append(i * (i + 1) // 2)\n    return result"}
+{"task_id": "HumanEval/107", "completion": "def even_odd_palindrome(n):\n    even = 0\n    odd = 0\n    for i in range(1, n + 1):\n        s = str(i)\n        if s == s[::-1]:\n            if i % 2 == 0:\n                even += 1\n            else:\n                odd += 1\n    return (even, odd)"}
+{"task_id": "HumanEval/108", "completion": ""}
+{"task_id": "HumanEval/109", "completion": ""}
+{"task_id": "HumanEval/11", "completion": "from typing import List\n\ndef string_xor(a: str, b: str) -> str:\n    \"\"\" Input are two strings a and b consisting only of 1s and 0s.\n    Perform binary XOR on these inputs and return result also as a string.\n    >>> string_xor('010', '110')\n    '100'\n    \"\"\"\n    return ''.join('1' if a_char != b_char else '0' for a_char, b_char in zip(a, b))"}
+{"task_id": "HumanEval/110", "completion": "def exchange(lst1, lst2):\n    odd = sum(x % 2 for x in lst1)\n    even = sum(1 for x in lst2 if x % 2 == 0)\n    if odd <= even:\n        return \"YES\"\nelse:\n    return \"NO\""}
+{"task_id": "HumanEval/111", "completion": "from collections import Counter\n\ndef histogram(test):\n    tokens = test.split()\n    if not tokens:\n        return {}\n    count = Counter(tokens)\n    max_count = max(count.values())\n    result = {k: v for k, v in count.items() if v == max_count}\n    return result"}
+{"task_id": "HumanEval/112", "completion": ""}
+{"task_id": "HumanEval/113", "completion": ""}
+{"task_id": "HumanEval/114", "completion": "def minSubArraySum(nums):\n    current = nums[0]\n    min_sum = current\n    for n in nums[1:]:\n        current = min(n, current + n)\n        min_sum = min(min_sum, current)\n    return min_sum"}
+{"task_id": "HumanEval/115", "completion": "import math\n\ndef max_fill(grid, capacity):\n    total = sum(sum(row) for row in grid)\n    return math.ceil(total / capacity)"}
+{"task_id": "HumanEval/116", "completion": ""}
+{"task_id": "HumanEval/117", "completion": ""}
+{"task_id": "HumanEval/118", "completion": ""}
+{"task_id": "HumanEval/119", "completion": ""}
+{"task_id": "HumanEval/12", "completion": ""}
+{"task_id": "HumanEval/120", "completion": ""}
+{"task_id": "HumanEval/121", "completion": ""}
+{"task_id": "HumanEval/122", "completion": ""}
+{"task_id": "HumanEval/123", "completion": ""}
+{"task_id": "HumanEval/124", "completion": ""}

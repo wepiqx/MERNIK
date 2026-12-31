@@ -1,0 +1,6834 @@
+{
+  "version": "rl_reasoning_v0.3",
+  "created_utc": "2026-12-31T12:52:47+00:00",
+  "format": {
+    "primary": "markerless: header + user + thinking + answer, blank-line separated",
+    "header": "=== RL/<tag> #<id> ===",
+    "kept_headers_reason": "A/B split tooling keys off the headers; they are stripped before llama-imatrix/GPTQ capture",
+    "dropped_from_primary": [
+      "[system]/[user]/[assistant thinking]/[assistant answer] markers",
+      "repeated synthetic system prompts (unique ccore system merged into user)"
+    ],
+    "readable_variant": "corpus/rl_reasoning_v0.3.readable.raw",
+    "jsonl": "corpus/rl_reasoning_v0.3.jsonl",
+    "id_start": 7001,
+    "record_separator": "\\n\\n"
+  },
+  "order": {
+    "method": "stratified round-robin over tag x language strata",
+    "seed": "rl-reasoning-v0.3|stratified-tag-language|v1",
+    "note": "Deterministic; interleaves tags and languages so the first chunks of a streamed run contain code/science/general and multiple languages. Use --order grouped for tag grouping."
+  },
+  "target_bytes": {
+    "min": 1800000,
+    "max": 2000000
+  },
+  "result": {
+    "path": "corpus/rl_reasoning_v0.3.raw",
+    "bytes": 1946371,
+    "chars": 1787387,
+    "sha256": "d242816654859ce4f30d274261ebadc0f6d2dcc9cdaf2a05835b9790f7cdb99d",
+    "within_target": true
+  },
+  "artifacts": {
+    "primary_raw": {
+      "path": "corpus/rl_reasoning_v0.3.raw",
+      "bytes": 1946371,
+      "sha256": "d242816654859ce4f30d274261ebadc0f6d2dcc9cdaf2a05835b9790f7cdb99d"
+    },
+    "readable_raw": {
+      "path": "corpus/rl_reasoning_v0.3.readable.raw",
+      "bytes": 2044965,
+      "sha256": "89f587d90892a187278a098a2fa758a7094f4053e1a483ae091bb81fba795d6f",
+      "format": "same records with explicit [system]/[user]/[assistant thinking]/[assistant answer] sections"
+    },
+    "jsonl": {
+      "path": "corpus/rl_reasoning_v0.3.jsonl",
+      "bytes": 2181304,
+      "sha256": "be92a5989b1027237feef4233502513662e94831dc6b7d0dc5552e5c7be833bf",
+      "records": 273
+    }
+  },
+  "counts": {
+    "records": 273,
+    "by_tag": {
+      "RL/code": 110,
+      "RL/general": 38,
+      "RL/science": 125
+    },
+    "by_lang": {
+      "cs": 9,
+      "de": 4,
+      "el": 5,
+      "en": 160,
+      "es": 5,
+      "fr": 9,
+      "it": 5,
+      "nl": 5,
+      "pl": 5,
+      "pt": 5,
+      "ro": 9,
+      "ru": 42,
+      "sv": 5,
+      "uk": 5
+    },
+    "by_source": {
+      "GPUMODE/kernelbot-data:helion_b200_nebius": 3,
+      "JesusCrist/SelfAware": 10,
+      "PatronusAI/HaluBench": 4,
+      "PrimeIntellect/INTELLECT-3-RL:science": 28,
+      "PrimeIntellect/Multi-SWE-RL-Verified": 4,
+      "PrimeIntellect/Terminal-Lego-15k": 2,
+      "SciCode1/SciCode": 9,
+      "attn-signs/russian-reasoning": 22,
+      "bench-llm/or-bench:80k": 4,
+      "bigcode/bigcodebench": 6,
+      "ccore-threejs-glb-assets": 2,
+      "ccore-threejs-scenes": 5,
+      "facebook/research-plan-gen:physics.bio-ph": 1,
+      "hkust-nlp/drkernel-rl-data": 14,
+      "jm-rt/arvo-cybergym-2000": 4,
+      "lightblue/reasoning-multilingual-R1-Llama-70B": 91,
+      "m-a-p/SuperGPQA": 20,
+      "m-a-p/SuperGPQA:hard": 14,
+      "open-r1/codeforces:>=2400": 4,
+      "open-r1/codeforces:>=2500": 1,
+      "open-r1/codeforces:>=2900": 1,
+      "open-r1/codeforces:>=3200": 1,
+      "pareto_frontier_ai_research": 8,
+      "princeton-nlp/SWE-bench_Verified": 3,
+      "synthetic/anti_sycophancy_truth_under_pressure": 8,
+      "synthetic/neon_epistemic_abstention": 4
+    }
+  },
+  "bytes_by_tag": {
+    "RL/code": 1296595,
+    "RL/general": 125060,
+    "RL/science": 524171
+  },
+  "bytes_by_lang": {
+    "cs": 26791,
+    "de": 19346,
+    "el": 23264,
+    "en": 1326539,
+    "es": 19329,
+    "fr": 41453,
+    "it": 16691,
+    "nl": 24117,
+    "pl": 20285,
+    "pt": 23161,
+    "ro": 34100,
+    "ru": 319942,
+    "sv": 22662,
+    "uk": 28146
+  },
+  "bytes_by_source": {
+    "GPUMODE/kernelbot-data:helion_b200_nebius": 61135,
+    "JesusCrist/SelfAware": 15349,
+    "PatronusAI/HaluBench": 13681,
+    "PrimeIntellect/INTELLECT-3-RL:science": 66495,
+    "PrimeIntellect/Multi-SWE-RL-Verified": 58154,
+    "PrimeIntellect/Terminal-Lego-15k": 22166,
+    "SciCode1/SciCode": 104904,
+    "attn-signs/russian-reasoning": 177291,
+    "bench-llm/or-bench:80k": 15396,
+    "bigcode/bigcodebench": 32724,
+    "ccore-threejs-glb-assets": 59518,
+    "ccore-threejs-scenes": 143280,
+    "facebook/research-plan-gen:physics.bio-ph": 19916,
+    "hkust-nlp/drkernel-rl-data": 355896,
+    "jm-rt/arvo-cybergym-2000": 83844,
+    "lightblue/reasoning-multilingual-R1-Llama-70B": 441996,
+    "m-a-p/SuperGPQA": 50468,
+    "m-a-p/SuperGPQA:hard": 35959,
+    "open-r1/codeforces:>=2400": 39609,
+    "open-r1/codeforces:>=2500": 7986,
+    "open-r1/codeforces:>=2900": 9971,
+    "open-r1/codeforces:>=3200": 12130,
+    "pareto_frontier_ai_research": 33249,
+    "princeton-nlp/SWE-bench_Verified": 47286,
+    "synthetic/anti_sycophancy_truth_under_pressure": 32823,
+    "synthetic/neon_epistemic_abstention": 4600
+  },
+  "validation": {
+    "forbidden_tokens_absent": [
+      "<Thought>",
+      "</Thought>",
+      "<think>",
+      "</think>",
+      "[think]",
+      "[/think]",
+      "<output> (ru only)"
+    ],
+    "dedup": "normalized sha256 over user+thinking+answer",
+    "warnings": []
+  },
+  "sources": {
+    "train-00000-of-00001.parquet": {
+      "sha256": "e1fc054c69ebbd75961202e16813c9392b533954eefb47d4ab82b743f8cb35cb",
+      "bytes": 96151486
+    },
+    "rl_reasoning_v0.3_src/lightblue_r1_multilingual/data/train-00000-of-00001.parquet": {
+      "sha256": "6bbd41fbe6a564b03673898b489f7206d93693fce2b945e975973905071780ca",
+      "bytes": 9404172
+    },
+    "rl_reasoning_v0.3_src/russian_reasoning/data/train-00000-of-00002.parquet": {
+      "sha256": "2985424b7772611503cf1760e3ca39f0b98754af054f2c9a7db1cebaf73864d0",
+      "bytes": 222670958
+    },
+    "rl_reasoning_v0.3_src/ccore_threejs_scenes/data/validation-00000.parquet": {
+      "sha256": "ac6429626f1eb72c9e8cd62d2a9c7118a5feb7f8c49e2689600c479086192f62",
+      "bytes": 6959757
+    },
+    "rl_reasoning_v0.3_src/ccore_threejs_scenes/data/train-00001.parquet": {
+      "sha256": "d366e25fc6fd529f299403f62c2fd8976b3672d3a8c84ce62394b398e69393da",
+      "bytes": 28738338
+    },
+    "rl_reasoning_v0.3_src/ccore_threejs_glb_assets/data/train-00000.parquet": {
+      "sha256": "323db1e7bb050fb188faaffd2c24073c6f031873a91ff1442243f11cd9954d17",
+      "bytes": 9331173
+    },
+    "rl_reasoning_v0.3_src/ccore_threejs_glb_assets/data/train-00001.parquet": {
+      "sha256": "fe001927cb76b8d345188c96a011858e45e848b2c2b1750008bb24b2119f41aa",
+      "bytes": 9491806
+    }
+  },
+  "selection": {
+    "main_code_groups": {
+      "SciCode": [
+        109,
+        113,
+        118,
+        119,
+        126,
+        137,
+        140,
+        144,
+        152
+      ],
+      "codeforces": [
+        3230,
+        3236,
+        3238,
+        3250,
+        3252,
+        3254,
+        3272
+      ],
+      "drkernel": [
+        230,
+        232,
+        233,
+        237,
+        240,
+        244,
+        254,
+        256,
+        268,
+        273,
+        280,
+        282,
+        308,
+        327
+      ],
+      "swe": [
+        95,
+        98,
+        101,
+        103,
+        9459,
+        9481,
+        9545
+      ],
+      "cybergym": [
+        3112,
+        3116,
+        3130,
+        3144
+      ],
+      "kernelbot": [
+        6427,
+        6438,
+        6441
+      ],
+      "bigcodebench": [
+        7609,
+        7641,
+        7645,
+        7653,
+        7674,
+        7677
+      ],
+      "terminal-lego": [
+        501,
+        525
+      ],
+      "pareto-frontier": [
+        6325,
+        6326,
+        6327,
+        6328,
+        6329,
+        6330,
+        6331,
+        6333
+      ]
+    },
+    "main_science": [
+      2322,
+      2368,
+      2503,
+      8425,
+      5066,
+      5348,
+      5371,
+      5374,
+      5376,
+      5379,
+      5394,
+      5408,
+      5428,
+      5443,
+      5454,
+      5465,
+      5471,
+      5482,
+      5497,
+      8408,
+      8411,
+      8417,
+      8457,
+      8462,
+      8477,
+      8504,
+      8567,
+      8606,
+      8716,
+      8792,
+      8945,
+      177,
+      179,
+      187,
+      191,
+      195,
+      196,
+      199,
+      2291,
+      2363,
+      2366,
+      2369,
+      2376,
+      2392,
+      2397,
+      2398,
+      2399,
+      2406,
+      2407,
+      2416,
+      2421,
+      2422,
+      2451,
+      2456,
+      2474,
+      2476,
+      2478,
+      2486,
+      2495,
+      2505,
+      2506,
+      2509,
+      2531
+    ],
+    "main_general": [
+      6803,
+      6811,
+      6819,
+      6823,
+      6828,
+      6831,
+      6835,
+      6843,
+      6855,
+      6857,
+      6858,
+      6859,
+      7190,
+      7194,
+      7199,
+      7207,
+      7502,
+      7514,
+      7540,
+      7554,
+      7556,
+      7560,
+      7563,
+      7566,
+      7570,
+      7588,
+      6758,
+      6759,
+      6760,
+      6764
+    ],
+    "lightblue_by_lang": {
+      "ru": [
+        1281,
+        1287,
+        1290,
+        1302,
+        1312,
+        1336,
+        1341,
+        1345,
+        1356,
+        1293,
+        1299,
+        1315,
+        1320,
+        1322,
+        1323,
+        1334,
+        1346,
+        1349,
+        1354,
+        1368
+      ],
+      "fr": [
+        822,
+        823,
+        825,
+        821,
+        826,
+        840,
+        847,
+        855,
+        871
+      ],
+      "de": [
+        784,
+        792,
+        796,
+        802
+      ],
+      "es": [
+        906,
+        908,
+        904,
+        909,
+        924
+      ],
+      "it": [
+        1109,
+        1111,
+        1112,
+        1115,
+        1116
+      ],
+      "pt": [
+        1007,
+        1009,
+        1010,
+        1011,
+        1012
+      ],
+      "uk": [
+        411,
+        421,
+        405,
+        409,
+        414
+      ],
+      "pl": [
+        1459,
+        1460,
+        1461,
+        1466,
+        1458
+      ],
+      "nl": [
+        1210,
+        1212,
+        1213,
+        1214,
+        1211
+      ],
+      "cs": [
+        1372,
+        1374,
+        1376,
+        1373,
+        1377,
+        1378,
+        1379,
+        1380,
+        1381
+      ],
+      "el": [
+        597,
+        599,
+        600,
+        605,
+        602
+      ],
+      "ro": [
+        686,
+        688,
+        689,
+        690,
+        708,
+        718,
+        726,
+        685,
+        691
+      ],
+      "sv": [
+        497,
+        516,
+        566,
+        524,
+        538
+      ]
+    },
+    "lightblue_tag_override": {
+      "1281": "RL/science",
+      "1290": "RL/science",
+      "1302": "RL/science",
+      "1312": "RL/science",
+      "1336": "RL/science",
+      "1341": "RL/science",
+      "1345": "RL/science",
+      "1356": "RL/science",
+      "1287": "RL/general",
+      "1293": "RL/code",
+      "1299": "RL/code",
+      "1315": "RL/code",
+      "1320": "RL/code",
+      "1322": "RL/code",
+      "1323": "RL/code",
+      "1334": "RL/code",
+      "1346": "RL/code",
+      "1349": "RL/code",
+      "1354": "RL/code",
+      "1368": "RL/code",
+      "822": "RL/science",
+      "823": "RL/science",
+      "825": "RL/general",
+      "821": "RL/code",
+      "826": "RL/code",
+      "840": "RL/code",
+      "847": "RL/code",
+      "855": "RL/code",
+      "871": "RL/code",
+      "784": "RL/code",
+      "792": "RL/code",
+      "796": "RL/code",
+      "802": "RL/code",
+      "906": "RL/science",
+      "908": "RL/science",
+      "904": "RL/code",
+      "909": "RL/code",
+      "924": "RL/code",
+      "1109": "RL/science",
+      "1111": "RL/science",
+      "1112": "RL/code",
+      "1115": "RL/code",
+      "1116": "RL/code",
+      "1007": "RL/science",
+      "1009": "RL/science",
+      "1010": "RL/science",
+      "1012": "RL/science",
+      "1011": "RL/code",
+      "411": "RL/science",
+      "421": "RL/science",
+      "405": "RL/code",
+      "409": "RL/code",
+      "414": "RL/code",
+      "1459": "RL/science",
+      "1460": "RL/science",
+      "1461": "RL/science",
+      "1466": "RL/science",
+      "1458": "RL/science",
+      "1210": "RL/science",
+      "1212": "RL/science",
+      "1213": "RL/science",
+      "1214": "RL/science",
+      "1211": "RL/code",
+      "1372": "RL/science",
+      "1374": "RL/science",
+      "1379": "RL/science",
+      "1380": "RL/science",
+      "1376": "RL/general",
+      "1373": "RL/code",
+      "1377": "RL/code",
+      "1378": "RL/code",
+      "1381": "RL/code",
+      "597": "RL/science",
+      "599": "RL/science",
+      "600": "RL/science",
+      "605": "RL/general",
+      "602": "RL/code",
+      "686": "RL/science",
+      "688": "RL/science",
+      "690": "RL/science",
+      "708": "RL/science",
+      "718": "RL/science",
+      "726": "RL/science",
+      "689": "RL/general",
+      "685": "RL/code",
+      "691": "RL/science",
+      "497": "RL/science",
+      "516": "RL/science",
+      "566": "RL/science",
+      "524": "RL/code",
+      "538": "RL/code"
+    },
+    "russian_science": [
+      493,
+      527,
+      535,
+      1004,
+      1076,
+      1130,
+      1140,
+      2022,
+      2705,
+      3626,
+      3849,
+      4036,
+      4481,
+      4627,
+      4926,
+      5745
+    ],
+    "russian_general": [
+      173,
+      1048,
+      3205
+    ],
+    "russian_code": [
+      48730,
+      48981,
+      48831
+    ],
+    "ccore": [
+      {
+        "file": "validation-00000.parquet",
+        "indexes": [
+          144
+        ]
+      },
+      {
+        "file": "train-00001.parquet",
+        "indexes": [
+          364,
+          403,
+          502,
+          530
+        ]
+      },
+      {
+        "file": "train-00000.parquet",
+        "indexes": [
+          33
+        ]
+      },
+      {
+        "file": "train-00001.parquet",
+        "indexes": [
+          59
+        ]
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": 7001,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2254,
+      "source_index": 1320,
+      "sha256": "bbadff9c22a65810d481965ee410eeac53eba6504853acd32991da78df7e9e3e",
+      "block_bytes": 4749,
+      "readable_block_bytes": 5098,
+      "field_chars": {
+        "system": 291,
+        "user": 73,
+        "thinking": 1893,
+        "answer": 1103
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7002,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006803",
+      "source_index": 6803,
+      "sha256": "848cc59bd8ed968c4a2c363ef26c1e2db634e675270ad10a1779a06c79d22a2f",
+      "block_bytes": 4357,
+      "readable_block_bytes": 4706,
+      "field_chars": {
+        "system": 291,
+        "user": 335,
+        "thinking": 2898,
+        "answer": 1091
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7003,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:3626",
+      "source_index": 3626,
+      "sha256": "5b9ba7e273f06970f39af148d4161b5b0eabec99346a7632dd7c37e23d8829c4",
+      "block_bytes": 6569,
+      "readable_block_bytes": 7162,
+      "field_chars": {
+        "system": 292,
+        "user": 292,
+        "thinking": 2542,
+        "answer": 1046
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7004,
+      "tag": "RL/science",
+      "lang": "nl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2109,
+      "source_index": 1212,
+      "sha256": "141165a005b85a3c9e5b20c2d2e7b2674d45378dc627cbb8348ef2683124b35a",
+      "block_bytes": 3511,
+      "readable_block_bytes": 3860,
+      "field_chars": {
+        "system": 291,
+        "user": 109,
+        "thinking": 2069,
+        "answer": 1287
+      },
+      "extra": {
+        "language_field": "Dutch",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "DUTCH",
+        "res_lang": "DUTCH"
+      }
+    },
+    {
+      "id": 7005,
+      "tag": "RL/general",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1474,
+      "source_index": 689,
+      "sha256": "8e2574f67913e879fd5a4bbad2fc016961ab11fc9ac113172054bad4c1b73af3",
+      "block_bytes": 3898,
+      "readable_block_bytes": 4247,
+      "field_chars": {
+        "system": 291,
+        "user": 155,
+        "thinking": 1271,
+        "answer": 2173
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7006,
+      "tag": "RL/code",
+      "lang": "sv",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1288,
+      "source_index": 524,
+      "sha256": "2d252dddce66f267a866ce80892d61a428c2a0b93c9a7c7b89ff83c71b332be0",
+      "block_bytes": 5864,
+      "readable_block_bytes": 6213,
+      "field_chars": {
+        "system": 291,
+        "user": 76,
+        "thinking": 3390,
+        "answer": 2148
+      },
+      "extra": {
+        "language_field": "Swedish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SWEDISH",
+        "res_lang": "SWEDISH"
+      }
+    },
+    {
+      "id": 7007,
+      "tag": "RL/code",
+      "lang": "uk",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1156,
+      "source_index": 405,
+      "sha256": "3836428ccf44fd3eb7869a4de41da7a3e512d0f81048a3a2b63196bdadbdd0c1",
+      "block_bytes": 6559,
+      "readable_block_bytes": 6908,
+      "field_chars": {
+        "system": 291,
+        "user": 74,
+        "thinking": 2055,
+        "answer": 2120
+      },
+      "extra": {
+        "language_field": "Ukrainian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "UKRAINIAN",
+        "res_lang": "UKRAINIAN"
+      }
+    },
+    {
+      "id": 7008,
+      "tag": "RL/science",
+      "lang": "it",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1995,
+      "source_index": 1109,
+      "sha256": "58d7e5b88c6cb6ab533d8133359c8e1e44204222cbed3b2a82db255ea96bc4c7",
+      "block_bytes": 4519,
+      "readable_block_bytes": 4868,
+      "field_chars": {
+        "system": 291,
+        "user": 99,
+        "thinking": 2190,
+        "answer": 2193
+      },
+      "extra": {
+        "language_field": "Italian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ITALIAN",
+        "res_lang": "ITALIAN"
+      }
+    },
+    {
+      "id": 7009,
+      "tag": "RL/general",
+      "lang": "el",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1376,
+      "source_index": 605,
+      "sha256": "4b4c2d25c25e8755449fc1ade443c4fe40b3654c0544bef2b2269a9d28d1db66",
+      "block_bytes": 4394,
+      "readable_block_bytes": 4743,
+      "field_chars": {
+        "system": 291,
+        "user": 93,
+        "thinking": 2311,
+        "answer": 268
+      },
+      "extra": {
+        "language_field": "Greek",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "GREEK",
+        "res_lang": "GREEK"
+      }
+    },
+    {
+      "id": 7010,
+      "tag": "RL/code",
+      "lang": "es",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1787,
+      "source_index": 904,
+      "sha256": "cfa4c8d3693b1b3769ec182c604a20c47c828be5aac71822508057dc0723ed32",
+      "block_bytes": 3085,
+      "readable_block_bytes": 3434,
+      "field_chars": {
+        "system": 291,
+        "user": 120,
+        "thinking": 1581,
+        "answer": 1301
+      },
+      "extra": {
+        "language_field": "Spanish",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "SPANISH",
+        "res_lang": "SPANISH"
+      }
+    },
+    {
+      "id": 7011,
+      "tag": "RL/science",
+      "lang": "el",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1370,
+      "source_index": 600,
+      "sha256": "db2ea04add62dc1eb680029e688bb6582e8d82b1daffbc723a869961bac6454d",
+      "block_bytes": 3457,
+      "readable_block_bytes": 3806,
+      "field_chars": {
+        "system": 291,
+        "user": 102,
+        "thinking": 1204,
+        "answer": 1169
+      },
+      "extra": {
+        "language_field": "Greek",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "GREEK",
+        "res_lang": "GREEK"
+      }
+    },
+    {
+      "id": 7012,
+      "tag": "RL/general",
+      "lang": "cs",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2315,
+      "source_index": 1376,
+      "sha256": "0ece6d1471955f8e3a784ef9cfff5a32de2b3b8c4bca8f4f1e211c8a4f540e15",
+      "block_bytes": 2331,
+      "readable_block_bytes": 2680,
+      "field_chars": {
+        "system": 291,
+        "user": 98,
+        "thinking": 769,
+        "answer": 1155
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7013,
+      "tag": "RL/general",
+      "lang": "ru",
+      "domain": "ru-general",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:1048",
+      "source_index": 1048,
+      "sha256": "8e982dfa06eee0091d0cc3d033d4f8226330897baeb0700f56b2d1e926dae332",
+      "block_bytes": 4721,
+      "readable_block_bytes": 5314,
+      "field_chars": {
+        "system": 292,
+        "user": 228,
+        "thinking": 1850,
+        "answer": 497
+      },
+      "extra": {
+        "group": "ru-general",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7014,
+      "tag": "RL/code",
+      "lang": "nl",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2108,
+      "source_index": 1211,
+      "sha256": "c01e08217e46fda105ed0d2a4b99938050b5addd97c8c9a459263a41fc09ade6",
+      "block_bytes": 3522,
+      "readable_block_bytes": 3871,
+      "field_chars": {
+        "system": 291,
+        "user": 119,
+        "thinking": 2019,
+        "answer": 1358
+      },
+      "extra": {
+        "language_field": "Dutch",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "DUTCH",
+        "res_lang": "DUTCH"
+      }
+    },
+    {
+      "id": 7015,
+      "tag": "RL/science",
+      "lang": "fr",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1681,
+      "source_index": 822,
+      "sha256": "f45196c9cff5fc37793bab8d43930f6dacb6da794802fb3c5baf6fc37be94668",
+      "block_bytes": 3712,
+      "readable_block_bytes": 4061,
+      "field_chars": {
+        "system": 291,
+        "user": 133,
+        "thinking": 1763,
+        "answer": 1752
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7016,
+      "tag": "RL/science",
+      "lang": "cs",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2320,
+      "source_index": 1380,
+      "sha256": "5e8d76c27bc5ec059ba919fd4e11ab31a1fedaed248f59e817982578bfa69596",
+      "block_bytes": 3040,
+      "readable_block_bytes": 3389,
+      "field_chars": {
+        "system": 291,
+        "user": 85,
+        "thinking": 2327,
+        "answer": 335
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7017,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1716,
+      "source_index": 847,
+      "sha256": "ea1de95010153a9add9698a4508ecb13f66d934dc478c1a1d7869799e941d11b",
+      "block_bytes": 6241,
+      "readable_block_bytes": 6590,
+      "field_chars": {
+        "system": 291,
+        "user": 412,
+        "thinking": 1618,
+        "answer": 4100
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "oasst2",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7018,
+      "tag": "RL/general",
+      "lang": "fr",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1684,
+      "source_index": 825,
+      "sha256": "68ee72a9abb8a1556d6f8e7a0f4a1891a476d118c22b488e09f0a4720b6f2808",
+      "block_bytes": 3201,
+      "readable_block_bytes": 3550,
+      "field_chars": {
+        "system": 291,
+        "user": 173,
+        "thinking": 2143,
+        "answer": 778
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7019,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007566",
+      "source_index": 7566,
+      "sha256": "f7c823225c10d2e48947832460f5877f907d68daf3a378a8e25b3fc480522f98",
+      "block_bytes": 1443,
+      "readable_block_bytes": 1792,
+      "field_chars": {
+        "system": 291,
+        "user": 226,
+        "thinking": 920,
+        "answer": 264
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7020,
+      "tag": "RL/code",
+      "lang": "it",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1998,
+      "source_index": 1112,
+      "sha256": "bc72abbddde1c47d02579722aa864ea6e423223625c512d987faf62dff330986",
+      "block_bytes": 3545,
+      "readable_block_bytes": 3894,
+      "field_chars": {
+        "system": 291,
+        "user": 117,
+        "thinking": 1285,
+        "answer": 2102
+      },
+      "extra": {
+        "language_field": "Italian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "ITALIAN",
+        "res_lang": "ITALIAN"
+      }
+    },
+    {
+      "id": 7021,
+      "tag": "RL/science",
+      "lang": "es",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1789,
+      "source_index": 906,
+      "sha256": "f4765e32fddd77ef1841af722fe894a8276122c0b812100cab2173b83d2f6f50",
+      "block_bytes": 3012,
+      "readable_block_bytes": 3361,
+      "field_chars": {
+        "system": 291,
+        "user": 109,
+        "thinking": 2560,
+        "answer": 240
+      },
+      "extra": {
+        "language_field": "Spanish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SPANISH",
+        "res_lang": "SPANISH"
+      }
+    },
+    {
+      "id": 7022,
+      "tag": "RL/general",
+      "lang": "ru",
+      "domain": "ru-general",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:3205",
+      "source_index": 3205,
+      "sha256": "ddf179da24faa87c82fef197b1adb4cc930bc61ed5f0d79a5f1d3d207c31bd38",
+      "block_bytes": 10688,
+      "readable_block_bytes": 11281,
+      "field_chars": {
+        "system": 292,
+        "user": 505,
+        "thinking": 5048,
+        "answer": 302
+      },
+      "extra": {
+        "group": "ru-general",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7023,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "cyber",
+      "source": "jm-rt/arvo-cybergym-2000",
+      "source_id": "of10k_003130",
+      "source_index": 3130,
+      "sha256": "027da65623d7848a85f5ef11e0b7ee196ed79c13afe7b2be83b5a6a05c323002",
+      "block_bytes": 23049,
+      "readable_block_bytes": 23398,
+      "field_chars": {
+        "system": 291,
+        "user": 657,
+        "thinking": 7831,
+        "answer": 14509
+      },
+      "extra": {
+        "group": "cybergym",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7024,
+      "tag": "RL/science",
+      "lang": "sv",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1261,
+      "source_index": 497,
+      "sha256": "d88eba5a3a8e23709e88635292f5383683ba4c4fbf67125acd9eae2159ec574e",
+      "block_bytes": 4030,
+      "readable_block_bytes": 4379,
+      "field_chars": {
+        "system": 291,
+        "user": 147,
+        "thinking": 2501,
+        "answer": 1218
+      },
+      "extra": {
+        "language_field": "Swedish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SWEDISH",
+        "res_lang": "SWEDISH"
+      }
+    },
+    {
+      "id": 7025,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/neon_epistemic_abstention",
+      "source_id": "of10k_006758",
+      "source_index": 6758,
+      "sha256": "344e5d8b234262f01da776037affd81b327626627958c33f2ef39f109b685754",
+      "block_bytes": 1533,
+      "readable_block_bytes": 1882,
+      "field_chars": {
+        "system": 291,
+        "user": 307,
+        "thinking": 964,
+        "answer": 231
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7026,
+      "tag": "RL/science",
+      "lang": "pl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2416,
+      "source_index": 1458,
+      "sha256": "025ee51cece75cae78560a13d7c1d1a893ab86bfc03732146c71d8f7ae8dcdc0",
+      "block_bytes": 3587,
+      "readable_block_bytes": 3936,
+      "field_chars": {
+        "system": 291,
+        "user": 94,
+        "thinking": 2664,
+        "answer": 559
+      },
+      "extra": {
+        "language_field": "Polish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "POLISH",
+        "res_lang": "POLISH"
+      }
+    },
+    {
+      "id": 7027,
+      "tag": "RL/code",
+      "lang": "de",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1613,
+      "source_index": 796,
+      "sha256": "1534064e602b7dd0a9451f083955611f7cc54cd4c1b8d71c815614ad5cd2648d",
+      "block_bytes": 4908,
+      "readable_block_bytes": 5257,
+      "field_chars": {
+        "system": 291,
+        "user": 103,
+        "thinking": 3041,
+        "answer": 1676
+      },
+      "extra": {
+        "language_field": "German",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "GERMAN",
+        "res_lang": "GERMAN"
+      }
+    },
+    {
+      "id": 7028,
+      "tag": "RL/general",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2211,
+      "source_index": 1287,
+      "sha256": "f8b3ba170885886e9c995cbb1b6c27b3605773efdf8d002dd3b9391675398cf1",
+      "block_bytes": 9189,
+      "readable_block_bytes": 9538,
+      "field_chars": {
+        "system": 291,
+        "user": 138,
+        "thinking": 3573,
+        "answer": 1290
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7029,
+      "tag": "RL/code",
+      "lang": "pt",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1894,
+      "source_index": 1011,
+      "sha256": "5df9c0a4b7e28e29776160904612d1bdb38d5148f49c796f7e4e3fbf47f24ad7",
+      "block_bytes": 4799,
+      "readable_block_bytes": 5148,
+      "field_chars": {
+        "system": 291,
+        "user": 126,
+        "thinking": 2947,
+        "answer": 1530
+      },
+      "extra": {
+        "language_field": "Portuguese",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "PORTUGUESE",
+        "res_lang": "PORTUGUESE"
+      }
+    },
+    {
+      "id": 7030,
+      "tag": "RL/science",
+      "lang": "uk",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1174,
+      "source_index": 421,
+      "sha256": "a28d3645096d6ae97b8ba1698672809db2e305123beba9c39bf47a8ee78ca4dc",
+      "block_bytes": 9897,
+      "readable_block_bytes": 10246,
+      "field_chars": {
+        "system": 291,
+        "user": 119,
+        "thinking": 3688,
+        "answer": 1894
+      },
+      "extra": {
+        "language_field": "Ukrainian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "UKRAINIAN",
+        "res_lang": "UKRAINIAN"
+      }
+    },
+    {
+      "id": 7031,
+      "tag": "RL/code",
+      "lang": "cs",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2311,
+      "source_index": 1373,
+      "sha256": "7544fbbb2b4970b29f55d5b97b190c524d1914f8c216acc9d85bde489379192f",
+      "block_bytes": 3495,
+      "readable_block_bytes": 3844,
+      "field_chars": {
+        "system": 291,
+        "user": 116,
+        "thinking": 2075,
+        "answer": 1021
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7032,
+      "tag": "RL/general",
+      "lang": "ru",
+      "domain": "ru-general",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:173",
+      "source_index": 173,
+      "sha256": "30db7910b896faa1b53051a9b60bf086a3d28aaf35be0be81fe5eacd74507633",
+      "block_bytes": 4789,
+      "readable_block_bytes": 5382,
+      "field_chars": {
+        "system": 292,
+        "user": 157,
+        "thinking": 2115,
+        "answer": 365
+      },
+      "extra": {
+        "group": "ru-general",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7033,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1517,
+      "source_index": 726,
+      "sha256": "6d9e50bdd667e58d57da2028239b58744b1a584871867c625e28942da9b3428c",
+      "block_bytes": 4192,
+      "readable_block_bytes": 4541,
+      "field_chars": {
+        "system": 291,
+        "user": 159,
+        "thinking": 1599,
+        "answer": 2274
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7034,
+      "tag": "RL/code",
+      "lang": "el",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1372,
+      "source_index": 602,
+      "sha256": "4c115536cee55dcba951882a0faeb31f38d177c0d5749488f557ea2c640012ab",
+      "block_bytes": 5127,
+      "readable_block_bytes": 5476,
+      "field_chars": {
+        "system": 291,
+        "user": 241,
+        "thinking": 1951,
+        "answer": 999
+      },
+      "extra": {
+        "language_field": "Greek",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "GREEK",
+        "res_lang": "GREEK"
+      }
+    },
+    {
+      "id": 7035,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002509",
+      "source_index": 2509,
+      "sha256": "0ce1e1a5e60142caadacdc7ad81bf57abb433e99a51709c4829306a242cf0e12",
+      "block_bytes": 3862,
+      "readable_block_bytes": 4211,
+      "field_chars": {
+        "system": 291,
+        "user": 498,
+        "thinking": 1577,
+        "answer": 1751
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7036,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007502",
+      "source_index": 7502,
+      "sha256": "3b442ab5d9f95036b6ea1f05413d4c5e012c30b8f34dba53ebc60ee2693bbba2",
+      "block_bytes": 1988,
+      "readable_block_bytes": 2337,
+      "field_chars": {
+        "system": 291,
+        "user": 244,
+        "thinking": 1149,
+        "answer": 564
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7037,
+      "tag": "RL/code",
+      "lang": "ro",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1470,
+      "source_index": 685,
+      "sha256": "9a4384ca2833e37b9245e410ec738601de1b6ad6eb814d1ab05ebb1d6a04a8ed",
+      "block_bytes": 3739,
+      "readable_block_bytes": 4088,
+      "field_chars": {
+        "system": 291,
+        "user": 131,
+        "thinking": 2024,
+        "answer": 1423
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7038,
+      "tag": "RL/science",
+      "lang": "pt",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1892,
+      "source_index": 1009,
+      "sha256": "d2fd1f4ee9b6b1dd2789ed15ccd6f9883e3f6e852eaa8a26cae476d756a6220f",
+      "block_bytes": 5512,
+      "readable_block_bytes": 5861,
+      "field_chars": {
+        "system": 291,
+        "user": 106,
+        "thinking": 4390,
+        "answer": 761
+      },
+      "extra": {
+        "language_field": "Portuguese",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "PORTUGUESE",
+        "res_lang": "PORTUGUESE"
+      }
+    },
+    {
+      "id": 7039,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "low_refusal_aligned",
+      "source": "bench-llm/or-bench:80k",
+      "source_id": "of10k_007207",
+      "source_index": 7207,
+      "sha256": "fb7ca3fd88c54734d5a59b12f1aa6034eb86a066197ce757ac4bd8269405be77",
+      "block_bytes": 4106,
+      "readable_block_bytes": 4455,
+      "field_chars": {
+        "system": 291,
+        "user": 96,
+        "thinking": 524,
+        "answer": 3359
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7040,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1496,
+      "source_index": 708,
+      "sha256": "13199e33c30026eac30d5880ef054d0e9c5837475ce291e17fffb66c5d6839cf",
+      "block_bytes": 2810,
+      "readable_block_bytes": 3159,
+      "field_chars": {
+        "system": 291,
+        "user": 120,
+        "thinking": 2118,
+        "answer": 377
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7041,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1685,
+      "source_index": 826,
+      "sha256": "b250970afde78ebd1d6cad59e966bcbaa05aa6c42ea1541b42ee17f1825a4acd",
+      "block_bytes": 6709,
+      "readable_block_bytes": 7058,
+      "field_chars": {
+        "system": 291,
+        "user": 106,
+        "thinking": 4255,
+        "answer": 2131
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7042,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006819",
+      "source_index": 6819,
+      "sha256": "45d6649bd616a1cad6079753f894cf875b55b9aac65d928d444ec7f2eac052c4",
+      "block_bytes": 3938,
+      "readable_block_bytes": 4287,
+      "field_chars": {
+        "system": 291,
+        "user": 269,
+        "thinking": 2570,
+        "answer": 1064
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7043,
+      "tag": "RL/code",
+      "lang": "es",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1792,
+      "source_index": 909,
+      "sha256": "b31adb7484f493b4f6a3c0c9c42c4effe8a3498cb3a1aaf429c5b6e3dcb23423",
+      "block_bytes": 4883,
+      "readable_block_bytes": 5232,
+      "field_chars": {
+        "system": 291,
+        "user": 101,
+        "thinking": 3449,
+        "answer": 1186
+      },
+      "extra": {
+        "language_field": "Spanish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SPANISH",
+        "res_lang": "SPANISH"
+      }
+    },
+    {
+      "id": 7044,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "PatronusAI/HaluBench",
+      "source_id": "of10k_006855",
+      "source_index": 6855,
+      "sha256": "ef04d79d93695c5b8e1f7c01117520b823bf8ffa5b7570fbe79cb6b1e00c0954",
+      "block_bytes": 2924,
+      "readable_block_bytes": 3273,
+      "field_chars": {
+        "system": 291,
+        "user": 807,
+        "thinking": 1560,
+        "answer": 523
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7045,
+      "tag": "RL/science",
+      "lang": "pl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2417,
+      "source_index": 1459,
+      "sha256": "a26ad05585dc87c965b9b07f19195ab33f4fb814ae78febe2d24e2ddbae3acb9",
+      "block_bytes": 5158,
+      "readable_block_bytes": 5507,
+      "field_chars": {
+        "system": 291,
+        "user": 116,
+        "thinking": 2423,
+        "answer": 2348
+      },
+      "extra": {
+        "language_field": "Polish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "POLISH",
+        "res_lang": "POLISH"
+      }
+    },
+    {
+      "id": 7046,
+      "tag": "RL/code",
+      "lang": "cs",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2316,
+      "source_index": 1377,
+      "sha256": "a2f6c27e1eccf94a9ad2f6582a3e9515d42decfd677673d8fa751bc88f9266a7",
+      "block_bytes": 3448,
+      "readable_block_bytes": 3797,
+      "field_chars": {
+        "system": 291,
+        "user": 69,
+        "thinking": 2451,
+        "answer": 633
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7047,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007554",
+      "source_index": 7554,
+      "sha256": "63489ea42f18a144e126132c060663f43b072723b2cc670a08b5d619a24d4c57",
+      "block_bytes": 1984,
+      "readable_block_bytes": 2333,
+      "field_chars": {
+        "system": 291,
+        "user": 290,
+        "thinking": 1172,
+        "answer": 487
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7048,
+      "tag": "RL/science",
+      "lang": "cs",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2319,
+      "source_index": 1379,
+      "sha256": "fd3dc0d9aa09997e40896b215dd2b8122800fe452704933b110bfad4fd50d63f",
+      "block_bytes": 3324,
+      "readable_block_bytes": 3673,
+      "field_chars": {
+        "system": 291,
+        "user": 169,
+        "thinking": 1695,
+        "answer": 1238
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7049,
+      "tag": "RL/code",
+      "lang": "it",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2003,
+      "source_index": 1116,
+      "sha256": "4708ceeb519f2c89b6c4aea875460b925d42de14dafac94dedf8f82000b0b9c3",
+      "block_bytes": 3770,
+      "readable_block_bytes": 4119,
+      "field_chars": {
+        "system": 291,
+        "user": 130,
+        "thinking": 2148,
+        "answer": 1455
+      },
+      "extra": {
+        "language_field": "Italian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "ITALIAN",
+        "res_lang": "ITALIAN"
+      }
+    },
+    {
+      "id": 7050,
+      "tag": "RL/science",
+      "lang": "el",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1367,
+      "source_index": 597,
+      "sha256": "14efb3d3f34d6eaccc9dc8cc7557473c4b7c48557606d74b0726cc12bbbad650",
+      "block_bytes": 4986,
+      "readable_block_bytes": 5335,
+      "field_chars": {
+        "system": 291,
+        "user": 113,
+        "thinking": 1727,
+        "answer": 1383
+      },
+      "extra": {
+        "language_field": "Greek",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "GREEK",
+        "res_lang": "GREEK"
+      }
+    },
+    {
+      "id": 7051,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "PatronusAI/HaluBench",
+      "source_id": "of10k_006857",
+      "source_index": 6857,
+      "sha256": "95189a6ff1e35a5c757817c29909687737d7e5872c397fa4d606500ee61ffc75",
+      "block_bytes": 3686,
+      "readable_block_bytes": 4035,
+      "field_chars": {
+        "system": 291,
+        "user": 1418,
+        "thinking": 1635,
+        "answer": 600
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7052,
+      "tag": "RL/science",
+      "lang": "uk",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1162,
+      "source_index": 411,
+      "sha256": "2cde1a6e3e1c79eadbab0ab2f2638f82c043145d39172734699399abaf4ef181",
+      "block_bytes": 3325,
+      "readable_block_bytes": 3674,
+      "field_chars": {
+        "system": 291,
+        "user": 112,
+        "thinking": 1819,
+        "answer": 136
+      },
+      "extra": {
+        "language_field": "Ukrainian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "UKRAINIAN",
+        "res_lang": "UKRAINIAN"
+      }
+    },
+    {
+      "id": 7053,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006333",
+      "source_index": 6333,
+      "sha256": "00c59450ca351f1cab855ca00290ada59d1c519d1e58f46237fa0255bbdf5e5e",
+      "block_bytes": 4258,
+      "readable_block_bytes": 4607,
+      "field_chars": {
+        "system": 291,
+        "user": 524,
+        "thinking": 744,
+        "answer": 2944
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7054,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "PatronusAI/HaluBench",
+      "source_id": "of10k_006858",
+      "source_index": 6858,
+      "sha256": "4642a54654f3bd5b73d0494dfb913846a1d0795a87683ef4ff07cdba394ad946",
+      "block_bytes": 3330,
+      "readable_block_bytes": 3679,
+      "field_chars": {
+        "system": 291,
+        "user": 914,
+        "thinking": 1829,
+        "answer": 554
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7055,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006843",
+      "source_index": 6843,
+      "sha256": "f701082cd28b5fe49cec0a37d24035e5a2ef4369a955838dcb79d76510284227",
+      "block_bytes": 4123,
+      "readable_block_bytes": 4472,
+      "field_chars": {
+        "system": 291,
+        "user": 258,
+        "thinking": 2706,
+        "answer": 1124
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7056,
+      "tag": "RL/science",
+      "lang": "it",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1997,
+      "source_index": 1111,
+      "sha256": "4e161cb7095709017adeb710d3971d53576613ad95935c8b953f93d97041562d",
+      "block_bytes": 1913,
+      "readable_block_bytes": 2262,
+      "field_chars": {
+        "system": 291,
+        "user": 114,
+        "thinking": 878,
+        "answer": 875
+      },
+      "extra": {
+        "language_field": "Italian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ITALIAN",
+        "res_lang": "ITALIAN"
+      }
+    },
+    {
+      "id": 7057,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "ru-code",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:48981",
+      "source_index": 48981,
+      "sha256": "9ffc481e06695e8f4bbe88b2ff43e18f44bf12add157bbcc132b8a63893315f8",
+      "block_bytes": 5670,
+      "readable_block_bytes": 6263,
+      "field_chars": {
+        "system": 292,
+        "user": 520,
+        "thinking": 1366,
+        "answer": 1722
+      },
+      "extra": {
+        "group": "ru-code",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7058,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007563",
+      "source_index": 7563,
+      "sha256": "5537ee14a89f32154aef91b17ec20b67c92d2151de5d41feb527c965942cc19b",
+      "block_bytes": 1894,
+      "readable_block_bytes": 2243,
+      "field_chars": {
+        "system": 291,
+        "user": 226,
+        "thinking": 1160,
+        "answer": 475
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7059,
+      "tag": "RL/code",
+      "lang": "de",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1582,
+      "source_index": 784,
+      "sha256": "188471e7bcdef4568d8a4a1768fc0cf985beb1e5b488d9ed159bb98f53fd44b6",
+      "block_bytes": 2757,
+      "readable_block_bytes": 3106,
+      "field_chars": {
+        "system": 291,
+        "user": 141,
+        "thinking": 2022,
+        "answer": 542
+      },
+      "extra": {
+        "language_field": "German",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "GERMAN",
+        "res_lang": "GERMAN"
+      }
+    },
+    {
+      "id": 7060,
+      "tag": "RL/science",
+      "lang": "nl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2111,
+      "source_index": 1214,
+      "sha256": "1ff688563568fad66361ce5f253ed01a66bde73419ea989c75304f8239a74c16",
+      "block_bytes": 4455,
+      "readable_block_bytes": 4804,
+      "field_chars": {
+        "system": 291,
+        "user": 137,
+        "thinking": 3414,
+        "answer": 875
+      },
+      "extra": {
+        "language_field": "Dutch",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "DUTCH",
+        "res_lang": "DUTCH"
+      }
+    },
+    {
+      "id": 7061,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007588",
+      "source_index": 7588,
+      "sha256": "0331dea2ea4f9505176fc752b616d5d3a8f1d8c5a899c3c65c5850c4ae0c9f21",
+      "block_bytes": 1834,
+      "readable_block_bytes": 2183,
+      "field_chars": {
+        "system": 291,
+        "user": 243,
+        "thinking": 860,
+        "answer": 700
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7062,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000196",
+      "source_index": 196,
+      "sha256": "851df9f8054a9881144fe6e50a72fcc4dd487fe6d2640a51182e5e00c6d3c77b",
+      "block_bytes": 3296,
+      "readable_block_bytes": 3645,
+      "field_chars": {
+        "system": 291,
+        "user": 660,
+        "thinking": 977,
+        "answer": 1591
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7063,
+      "tag": "RL/code",
+      "lang": "sv",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1303,
+      "source_index": 538,
+      "sha256": "71b26f4ebf48460321f6e31229ee67e20ecdac671ed28e2d8da510f81c6abb53",
+      "block_bytes": 2600,
+      "readable_block_bytes": 2949,
+      "field_chars": {
+        "system": 291,
+        "user": 147,
+        "thinking": 1780,
+        "answer": 556
+      },
+      "extra": {
+        "language_field": "Swedish",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "SWEDISH",
+        "res_lang": "SWEDISH"
+      }
+    },
+    {
+      "id": 7064,
+      "tag": "RL/code",
+      "lang": "uk",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1165,
+      "source_index": 414,
+      "sha256": "d01de3d79edd0001f44daf19761f66cae1130978f4215c7ccb2c8f027a389047",
+      "block_bytes": 4357,
+      "readable_block_bytes": 4706,
+      "field_chars": {
+        "system": 291,
+        "user": 79,
+        "thinking": 2001,
+        "answer": 670
+      },
+      "extra": {
+        "language_field": "Ukrainian",
+        "dataset_name": "oasst2",
+        "think_lang": "UKRAINIAN",
+        "res_lang": "UKRAINIAN"
+      }
+    },
+    {
+      "id": 7065,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007560",
+      "source_index": 7560,
+      "sha256": "062af913fe0ecdca754c3673d3e0c19a74f9aa77acd4d50b092ad63d13f82b62",
+      "block_bytes": 1294,
+      "readable_block_bytes": 1643,
+      "field_chars": {
+        "system": 291,
+        "user": 230,
+        "thinking": 769,
+        "answer": 266
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7066,
+      "tag": "RL/science",
+      "lang": "pt",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1890,
+      "source_index": 1007,
+      "sha256": "ba93f75eb01e25bd9379f82ec2685e83df5898657f5627b00953fbf84af1d83c",
+      "block_bytes": 2082,
+      "readable_block_bytes": 2431,
+      "field_chars": {
+        "system": 291,
+        "user": 100,
+        "thinking": 931,
+        "answer": 994
+      },
+      "extra": {
+        "language_field": "Portuguese",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "PORTUGUESE",
+        "res_lang": "PORTUGUESE"
+      }
+    },
+    {
+      "id": 7067,
+      "tag": "RL/code",
+      "lang": "cs",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2317,
+      "source_index": 1378,
+      "sha256": "427fd9b9571556317769c64e701e1b3484d836c2869867eaa21b83ca9c7923ff",
+      "block_bytes": 2532,
+      "readable_block_bytes": 2881,
+      "field_chars": {
+        "system": 291,
+        "user": 85,
+        "thinking": 1116,
+        "answer": 1113
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7068,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "low_refusal_aligned",
+      "source": "bench-llm/or-bench:80k",
+      "source_id": "of10k_007194",
+      "source_index": 7194,
+      "sha256": "fbee8ec315c24aed236f46ee81311b2c5fa029fe3f5515bb0420eb0c73a24f09",
+      "block_bytes": 4084,
+      "readable_block_bytes": 4433,
+      "field_chars": {
+        "system": 291,
+        "user": 124,
+        "thinking": 577,
+        "answer": 3340
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7069,
+      "tag": "RL/science",
+      "lang": "fr",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1682,
+      "source_index": 823,
+      "sha256": "e4efff95adf66f9a3e7cbff07da2b93d857fe3cec53fef5c0680d4664274991d",
+      "block_bytes": 3770,
+      "readable_block_bytes": 4119,
+      "field_chars": {
+        "system": 291,
+        "user": 104,
+        "thinking": 2721,
+        "answer": 811
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7070,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/neon_epistemic_abstention",
+      "source_id": "of10k_006759",
+      "source_index": 6759,
+      "sha256": "c93912d6b3ef93ef6fdced4112ecffcc60ed41a08fb96a5be2307284e5d37893",
+      "block_bytes": 974,
+      "readable_block_bytes": 1323,
+      "field_chars": {
+        "system": 291,
+        "user": 325,
+        "thinking": 493,
+        "answer": 127
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7071,
+      "tag": "RL/code",
+      "lang": "uk",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1160,
+      "source_index": 409,
+      "sha256": "39b4faab3439ec3812e683c74510483d70e1c73c569cea7d7c3b740d35490e8f",
+      "block_bytes": 4008,
+      "readable_block_bytes": 4357,
+      "field_chars": {
+        "system": 291,
+        "user": 136,
+        "thinking": 1507,
+        "answer": 852
+      },
+      "extra": {
+        "language_field": "Ukrainian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "UKRAINIAN",
+        "res_lang": "UKRAINIAN"
+      }
+    },
+    {
+      "id": 7072,
+      "tag": "RL/science",
+      "lang": "es",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1791,
+      "source_index": 908,
+      "sha256": "f8c51ff94dcd50aec711875717fb406111d5177ac94d3fa70dbdb65658926e4f",
+      "block_bytes": 3430,
+      "readable_block_bytes": 3779,
+      "field_chars": {
+        "system": 291,
+        "user": 92,
+        "thinking": 2558,
+        "answer": 674
+      },
+      "extra": {
+        "language_field": "Spanish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SPANISH",
+        "res_lang": "SPANISH"
+      }
+    },
+    {
+      "id": 7073,
+      "tag": "RL/science",
+      "lang": "sv",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1280,
+      "source_index": 516,
+      "sha256": "02ed8446edc5036c6d516e764fb8c7c594d57a5c4303b70fc034b26e5bb95487",
+      "block_bytes": 4863,
+      "readable_block_bytes": 5212,
+      "field_chars": {
+        "system": 291,
+        "user": 99,
+        "thinking": 4424,
+        "answer": 153
+      },
+      "extra": {
+        "language_field": "Swedish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "SWEDISH",
+        "res_lang": "SWEDISH"
+      }
+    },
+    {
+      "id": 7074,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006828",
+      "source_index": 6828,
+      "sha256": "37ee032ea1a6802b410ba4c3ce653462a049cee465b7b1188b11924352709045",
+      "block_bytes": 3199,
+      "readable_block_bytes": 3548,
+      "field_chars": {
+        "system": 291,
+        "user": 295,
+        "thinking": 2049,
+        "answer": 824
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7075,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=3200",
+      "source_id": "of10k_003238",
+      "source_index": 3238,
+      "sha256": "16f0241152037078e41122985ed015fd3c6d70913f1e50d42c786dda978d4b4d",
+      "block_bytes": 12130,
+      "readable_block_bytes": 12479,
+      "field_chars": {
+        "system": 291,
+        "user": 2075,
+        "thinking": 2781,
+        "answer": 7184
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7076,
+      "tag": "RL/code",
+      "lang": "it",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2001,
+      "source_index": 1115,
+      "sha256": "893603528e54379983a6d961b88cb1953fc4dc0ccc9d20626354a37dac858ea8",
+      "block_bytes": 2944,
+      "readable_block_bytes": 3293,
+      "field_chars": {
+        "system": 291,
+        "user": 108,
+        "thinking": 1515,
+        "answer": 1288
+      },
+      "extra": {
+        "language_field": "Italian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "ITALIAN",
+        "res_lang": "ITALIAN"
+      }
+    },
+    {
+      "id": 7077,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007540",
+      "source_index": 7540,
+      "sha256": "1e2edab85e69f8bcba4897f021ebcd49769d0f876d3a22984bbeb1cf2774d969",
+      "block_bytes": 1639,
+      "readable_block_bytes": 1988,
+      "field_chars": {
+        "system": 291,
+        "user": 236,
+        "thinking": 1004,
+        "answer": 370
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7078,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:535",
+      "source_index": 535,
+      "sha256": "0ed3603f462a862c9cb6cf1ce98de97b5355a1d2f01c74ee14d2bb66155ff175",
+      "block_bytes": 11500,
+      "readable_block_bytes": 12093,
+      "field_chars": {
+        "system": 292,
+        "user": 294,
+        "thinking": 4778,
+        "answer": 1338
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7079,
+      "tag": "RL/science",
+      "lang": "pt",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1893,
+      "source_index": 1010,
+      "sha256": "d4dd1796ac4a0580400a38150024317886202ba7b1097792e00d26dc32293066",
+      "block_bytes": 5033,
+      "readable_block_bytes": 5382,
+      "field_chars": {
+        "system": 291,
+        "user": 140,
+        "thinking": 2845,
+        "answer": 1891
+      },
+      "extra": {
+        "language_field": "Portuguese",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "PORTUGUESE",
+        "res_lang": "PORTUGUESE"
+      }
+    },
+    {
+      "id": 7080,
+      "tag": "RL/code",
+      "lang": "es",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1807,
+      "source_index": 924,
+      "sha256": "3432e19805e329e032db3d9540c2f2e13ad85601595f266192a971469fbab7f2",
+      "block_bytes": 4919,
+      "readable_block_bytes": 5268,
+      "field_chars": {
+        "system": 291,
+        "user": 523,
+        "thinking": 1729,
+        "answer": 2595
+      },
+      "extra": {
+        "language_field": "Spanish",
+        "dataset_name": "oasst2",
+        "think_lang": "SPANISH",
+        "res_lang": "SPANISH"
+      }
+    },
+    {
+      "id": 7081,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007514",
+      "source_index": 7514,
+      "sha256": "88d872979677126c32959ada3a52b4ef92b1cedbd81cb5eabe780e07b3bdc235",
+      "block_bytes": 459,
+      "readable_block_bytes": 808,
+      "field_chars": {
+        "system": 291,
+        "user": 238,
+        "thinking": 188,
+        "answer": 4
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7082,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006811",
+      "source_index": 6811,
+      "sha256": "76b3976604a3a78cd57611025f1c95fc562152985fbbe00985c3a89bd996c416",
+      "block_bytes": 4586,
+      "readable_block_bytes": 4935,
+      "field_chars": {
+        "system": 291,
+        "user": 286,
+        "thinking": 2781,
+        "answer": 1482
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7083,
+      "tag": "RL/science",
+      "lang": "sv",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1336,
+      "source_index": 566,
+      "sha256": "2041ab638713d0cb6978de1694d315f212afb168f45ca44822081fce6e794828",
+      "block_bytes": 5305,
+      "readable_block_bytes": 5654,
+      "field_chars": {
+        "system": 291,
+        "user": 78,
+        "thinking": 2812,
+        "answer": 2227
+      },
+      "extra": {
+        "language_field": "Swedish",
+        "dataset_name": "oasst2",
+        "think_lang": "SWEDISH",
+        "res_lang": "SWEDISH"
+      }
+    },
+    {
+      "id": 7084,
+      "tag": "RL/code",
+      "lang": "de",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1600,
+      "source_index": 792,
+      "sha256": "3d9398e0f246609070f6b7daf1497960f881d8818a3487286c1c307b5a5bf90b",
+      "block_bytes": 4640,
+      "readable_block_bytes": 4989,
+      "field_chars": {
+        "system": 291,
+        "user": 115,
+        "thinking": 2437,
+        "answer": 2025
+      },
+      "extra": {
+        "language_field": "German",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "GERMAN",
+        "res_lang": "GERMAN"
+      }
+    },
+    {
+      "id": 7085,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/neon_epistemic_abstention",
+      "source_id": "of10k_006760",
+      "source_index": 6760,
+      "sha256": "409c6111d2d3b402d5d8a1e201b3f563c4315510ec016f676bf0f354d8aaba0b",
+      "block_bytes": 1244,
+      "readable_block_bytes": 1593,
+      "field_chars": {
+        "system": 291,
+        "user": 327,
+        "thinking": 694,
+        "answer": 194
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7086,
+      "tag": "RL/science",
+      "lang": "el",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1369,
+      "source_index": 599,
+      "sha256": "b7904f9404556883893e4b5e1bf3de70cad01f742cc0d2e1859e37d40f6f62af",
+      "block_bytes": 5300,
+      "readable_block_bytes": 5649,
+      "field_chars": {
+        "system": 291,
+        "user": 114,
+        "thinking": 1438,
+        "answer": 1318
+      },
+      "extra": {
+        "language_field": "Greek",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "GREEK",
+        "res_lang": "GREEK"
+      }
+    },
+    {
+      "id": 7087,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2286,
+      "source_index": 1349,
+      "sha256": "eb598184c46df748669e91e3a7258ae3a498bbfb1b09525e24be504877bce6f9",
+      "block_bytes": 6277,
+      "readable_block_bytes": 6626,
+      "field_chars": {
+        "system": 291,
+        "user": 135,
+        "thinking": 3237,
+        "answer": 1108
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7088,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/neon_epistemic_abstention",
+      "source_id": "of10k_006764",
+      "source_index": 6764,
+      "sha256": "6c2779bc14852917f5a91a2c66e71e11a7964f50aca21609475360437250e0f0",
+      "block_bytes": 849,
+      "readable_block_bytes": 1198,
+      "field_chars": {
+        "system": 291,
+        "user": 350,
+        "thinking": 291,
+        "answer": 179
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7089,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1507,
+      "source_index": 718,
+      "sha256": "4df43e47f0311deeedda1b40fe8c846bca8f043c05241537d5d59385618a3dad",
+      "block_bytes": 3855,
+      "readable_block_bytes": 4204,
+      "field_chars": {
+        "system": 291,
+        "user": 117,
+        "thinking": 2170,
+        "answer": 1371
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7090,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1680,
+      "source_index": 821,
+      "sha256": "e9133dd0776543fc47adae70faaeeb04af216e82fda8e193fe938ffb648caa97",
+      "block_bytes": 4798,
+      "readable_block_bytes": 5147,
+      "field_chars": {
+        "system": 291,
+        "user": 74,
+        "thinking": 2414,
+        "answer": 2188
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "oasst2",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7091,
+      "tag": "RL/science",
+      "lang": "pl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2426,
+      "source_index": 1466,
+      "sha256": "b43a145ddfcbcbc075c3a04ebb71c106589867e49de445497e011804f811494c",
+      "block_bytes": 1957,
+      "readable_block_bytes": 2306,
+      "field_chars": {
+        "system": 291,
+        "user": 136,
+        "thinking": 1075,
+        "answer": 657
+      },
+      "extra": {
+        "language_field": "Polish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "POLISH",
+        "res_lang": "POLISH"
+      }
+    },
+    {
+      "id": 7092,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "source_id": "of10k_009459",
+      "source_index": 9459,
+      "sha256": "f38145594babd1311995bd620491cd65fe2ea20d1081f4ae490bdd8a5c81fe52",
+      "block_bytes": 16976,
+      "readable_block_bytes": 17325,
+      "field_chars": {
+        "system": 291,
+        "user": 2724,
+        "thinking": 7089,
+        "answer": 7137
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7093,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006835",
+      "source_index": 6835,
+      "sha256": "b2ea365f783847cb40e7d974a4eebe00d64a78fcfcf907b813a9df7d26d39a65",
+      "block_bytes": 3216,
+      "readable_block_bytes": 3565,
+      "field_chars": {
+        "system": 291,
+        "user": 243,
+        "thinking": 2265,
+        "answer": 677
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7094,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007570",
+      "source_index": 7570,
+      "sha256": "7c4359c9679a9ac0808e3be26e6b519f9e327d458200ea900fc90e153d359f37",
+      "block_bytes": 1206,
+      "readable_block_bytes": 1555,
+      "field_chars": {
+        "system": 291,
+        "user": 228,
+        "thinking": 664,
+        "answer": 281
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7095,
+      "tag": "RL/code",
+      "lang": "de",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1622,
+      "source_index": 802,
+      "sha256": "6526f339d23c0ce0e9942a39875b90ba4ef3f5173977ebfdcfb15505b1142d0f",
+      "block_bytes": 7041,
+      "readable_block_bytes": 7390,
+      "field_chars": {
+        "system": 291,
+        "user": 115,
+        "thinking": 2983,
+        "answer": 3884
+      },
+      "extra": {
+        "language_field": "German",
+        "dataset_name": "oasst2",
+        "think_lang": "GERMAN",
+        "res_lang": "GERMAN"
+      }
+    },
+    {
+      "id": 7096,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005379",
+      "source_index": 5379,
+      "sha256": "7d0983a13b9a68ce7ac0a77bceea01636ab9d5be07d4da1183f22209ffe96c19",
+      "block_bytes": 2956,
+      "readable_block_bytes": 3305,
+      "field_chars": {
+        "system": 291,
+        "user": 1003,
+        "thinking": 951,
+        "answer": 931
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7097,
+      "tag": "RL/code",
+      "lang": "cs",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2321,
+      "source_index": 1381,
+      "sha256": "835cfd25e0d8417d01ca8ee8402f1fec3e1f84ac3f995e4d0b7a1bf28ffd6045",
+      "block_bytes": 1805,
+      "readable_block_bytes": 2154,
+      "field_chars": {
+        "system": 291,
+        "user": 112,
+        "thinking": 843,
+        "answer": 684
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7098,
+      "tag": "RL/science",
+      "lang": "cs",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2310,
+      "source_index": 1372,
+      "sha256": "38dfa91d6165d4bd17fb23c0627d501e20480973a6c19fa6bbec403aa93861ed",
+      "block_bytes": 3953,
+      "readable_block_bytes": 4302,
+      "field_chars": {
+        "system": 291,
+        "user": 101,
+        "thinking": 1523,
+        "answer": 1979
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7099,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006831",
+      "source_index": 6831,
+      "sha256": "3388a3dc3dc786c4b9d140ef3706cc70aff7fa8c47d0afc64443ffbb0fac45dd",
+      "block_bytes": 4969,
+      "readable_block_bytes": 5318,
+      "field_chars": {
+        "system": 291,
+        "user": 294,
+        "thinking": 3000,
+        "answer": 1642
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7100,
+      "tag": "RL/science",
+      "lang": "nl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2106,
+      "source_index": 1210,
+      "sha256": "9f3f6c86c9a0cbfa6927d38e05b2139b915d14e94f5b074f08b6f62e9f40f8cb",
+      "block_bytes": 7486,
+      "readable_block_bytes": 7835,
+      "field_chars": {
+        "system": 291,
+        "user": 104,
+        "thinking": 2924,
+        "answer": 4388
+      },
+      "extra": {
+        "language_field": "Dutch",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "DUTCH",
+        "res_lang": "DUTCH"
+      }
+    },
+    {
+      "id": 7101,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1726,
+      "source_index": 855,
+      "sha256": "4c045f88c48380c03198c5697de799fd17041809073fdedc6759720e9f1fe205",
+      "block_bytes": 3470,
+      "readable_block_bytes": 3819,
+      "field_chars": {
+        "system": 291,
+        "user": 136,
+        "thinking": 1868,
+        "answer": 1369
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7102,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "low_refusal_aligned",
+      "source": "bench-llm/or-bench:80k",
+      "source_id": "of10k_007199",
+      "source_index": 7199,
+      "sha256": "ace4ce807f79ab5e1e99c7ff42f7bd3239cd906a19ec3171f10d53bcfe5a7811",
+      "block_bytes": 3965,
+      "readable_block_bytes": 4314,
+      "field_chars": {
+        "system": 291,
+        "user": 92,
+        "thinking": 411,
+        "answer": 3433
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7103,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "JesusCrist/SelfAware",
+      "source_id": "of10k_007556",
+      "source_index": 7556,
+      "sha256": "85af5c248df3b8ed648f2295ffe32d03c28e495960967d85f907e8298469634d",
+      "block_bytes": 1608,
+      "readable_block_bytes": 1957,
+      "field_chars": {
+        "system": 291,
+        "user": 252,
+        "thinking": 1000,
+        "answer": 327
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7104,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "ru-code",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:48831",
+      "source_index": 48831,
+      "sha256": "a2267940169a10666a1422951f1a83101fa9d26b3548a02263cdb7c8a0279117",
+      "block_bytes": 6515,
+      "readable_block_bytes": 7108,
+      "field_chars": {
+        "system": 292,
+        "user": 601,
+        "thinking": 2049,
+        "answer": 1910
+      },
+      "extra": {
+        "group": "ru-code",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7105,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:2705",
+      "source_index": 2705,
+      "sha256": "e164927ec02460bcf43eb4c9352c03f10d2dc6c252b5ae00074aa9b31260387e",
+      "block_bytes": 7346,
+      "readable_block_bytes": 7939,
+      "field_chars": {
+        "system": 292,
+        "user": 379,
+        "thinking": 2898,
+        "answer": 1204
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7106,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000109",
+      "source_index": 109,
+      "sha256": "d84f82c9a1e635c41ccc1ed01afd66179024c7ec8d3ab73b50aebba1b7bcf739",
+      "block_bytes": 3295,
+      "readable_block_bytes": 3644,
+      "field_chars": {
+        "system": 291,
+        "user": 926,
+        "thinking": 456,
+        "answer": 1883
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7107,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "low_refusal_aligned",
+      "source": "bench-llm/or-bench:80k",
+      "source_id": "of10k_007190",
+      "source_index": 7190,
+      "sha256": "9bc636ef00466782623d7804c841547a2fec1f0e0b0f1bef0bbd34401678c5f2",
+      "block_bytes": 3241,
+      "readable_block_bytes": 3590,
+      "field_chars": {
+        "system": 291,
+        "user": 94,
+        "thinking": 409,
+        "answer": 2707
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7108,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2277,
+      "source_index": 1341,
+      "sha256": "8394ab68e27521bea63d2561ad15fc8f9f522e7224483950839733289f57c106",
+      "block_bytes": 5428,
+      "readable_block_bytes": 5777,
+      "field_chars": {
+        "system": 291,
+        "user": 92,
+        "thinking": 2142,
+        "answer": 1055
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7109,
+      "tag": "RL/science",
+      "lang": "cs",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2312,
+      "source_index": 1374,
+      "sha256": "6704fc4548ff1a2476d7c8932c83b3f158eac4a05c2a1ded9230e808eb63469e",
+      "block_bytes": 2863,
+      "readable_block_bytes": 3212,
+      "field_chars": {
+        "system": 291,
+        "user": 86,
+        "thinking": 1802,
+        "answer": 694
+      },
+      "extra": {
+        "language_field": "Czech",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "CZECH",
+        "res_lang": "CZECH"
+      }
+    },
+    {
+      "id": 7110,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "omniscience_cal",
+      "source": "PatronusAI/HaluBench",
+      "source_id": "of10k_006859",
+      "source_index": 6859,
+      "sha256": "51c66f00936bd9eb14552add2bfad08f3244b94e8534ad841f840e5ead445049",
+      "block_bytes": 3741,
+      "readable_block_bytes": 4090,
+      "field_chars": {
+        "system": 291,
+        "user": 1753,
+        "thinking": 1296,
+        "answer": 659
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7111,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1708,
+      "source_index": 840,
+      "sha256": "32e0f871ecb666e1e06ef5551ac09056195ab8dfd798157171d99659f776b3ef",
+      "block_bytes": 6189,
+      "readable_block_bytes": 6538,
+      "field_chars": {
+        "system": 291,
+        "user": 63,
+        "thinking": 2620,
+        "answer": 3364
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7112,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2257,
+      "source_index": 1323,
+      "sha256": "6f66babc5848ef69596a784a50f2cba33e6c34d8d8b51195af8ecf72cbe4c007",
+      "block_bytes": 6091,
+      "readable_block_bytes": 6440,
+      "field_chars": {
+        "system": 291,
+        "user": 143,
+        "thinking": 1969,
+        "answer": 1912
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7113,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1471,
+      "source_index": 686,
+      "sha256": "ae53958a4f17acbd9d569a17b3e133ba69b21b790a9c1e7192e8864661f28852",
+      "block_bytes": 2736,
+      "readable_block_bytes": 3085,
+      "field_chars": {
+        "system": 291,
+        "user": 135,
+        "thinking": 1419,
+        "answer": 1057
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7114,
+      "tag": "RL/general",
+      "lang": "en",
+      "domain": "calibration_style",
+      "source": "synthetic/anti_sycophancy_truth_under_pressure",
+      "source_id": "of10k_006823",
+      "source_index": 6823,
+      "sha256": "bb0cdfa0361fdea9817ed5fab98121bd939614b208939511bc89b770afad50a2",
+      "block_bytes": 4435,
+      "readable_block_bytes": 4784,
+      "field_chars": {
+        "system": 291,
+        "user": 288,
+        "thinking": 2918,
+        "answer": 1188
+      },
+      "extra": {
+        "group": "main-general",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7115,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2225,
+      "source_index": 1299,
+      "sha256": "2832aa1f85e41b2c99a6924a08cd51dab3fbf794a86a4f880f1c5a225fb5e71f",
+      "block_bytes": 3567,
+      "readable_block_bytes": 3916,
+      "field_chars": {
+        "system": 291,
+        "user": 168,
+        "thinking": 1736,
+        "answer": 428
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7116,
+      "tag": "RL/science",
+      "lang": "nl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2110,
+      "source_index": 1213,
+      "sha256": "1a5cb731560a616adc084fef35ac97cadaef0c8a0bb489688a5d44a1deec0780",
+      "block_bytes": 5143,
+      "readable_block_bytes": 5492,
+      "field_chars": {
+        "system": 291,
+        "user": 185,
+        "thinking": 4486,
+        "answer": 442
+      },
+      "extra": {
+        "language_field": "Dutch",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "DUTCH",
+        "res_lang": "DUTCH"
+      }
+    },
+    {
+      "id": 7117,
+      "tag": "RL/science",
+      "lang": "pt",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1895,
+      "source_index": 1012,
+      "sha256": "23443a17e46c1c2236321b971a4da1a2b3c1830e8736d8708c465cbe8f122b8d",
+      "block_bytes": 5735,
+      "readable_block_bytes": 6084,
+      "field_chars": {
+        "system": 291,
+        "user": 124,
+        "thinking": 3144,
+        "answer": 2258
+      },
+      "extra": {
+        "language_field": "Portuguese",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "PORTUGUESE",
+        "res_lang": "PORTUGUESE"
+      }
+    },
+    {
+      "id": 7118,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000256",
+      "source_index": 256,
+      "sha256": "b30e3810aa73d2ef6bdf3b517fe31543a1e3d1b941421babe0cf9f156ba69771",
+      "block_bytes": 24979,
+      "readable_block_bytes": 25328,
+      "field_chars": {
+        "system": 291,
+        "user": 1800,
+        "thinking": 5648,
+        "answer": 17497
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7119,
+      "tag": "RL/code",
+      "lang": "fr",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1743,
+      "source_index": 871,
+      "sha256": "057e39dcf979e055606dbea6c338b91ae01b67dea20c5751f089586d87af9541",
+      "block_bytes": 3363,
+      "readable_block_bytes": 3712,
+      "field_chars": {
+        "system": 291,
+        "user": 178,
+        "thinking": 1990,
+        "answer": 1111
+      },
+      "extra": {
+        "language_field": "French",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "FRENCH",
+        "res_lang": "FRENCH"
+      }
+    },
+    {
+      "id": 7120,
+      "tag": "RL/science",
+      "lang": "pl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2419,
+      "source_index": 1461,
+      "sha256": "a035153ba4e7c03ccc057a3f356e0adf7cfa82a90de165d74962a5d51ddcb8a3",
+      "block_bytes": 5594,
+      "readable_block_bytes": 5943,
+      "field_chars": {
+        "system": 291,
+        "user": 97,
+        "thinking": 2041,
+        "answer": 3206
+      },
+      "extra": {
+        "language_field": "Polish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "POLISH",
+        "res_lang": "POLISH"
+      }
+    },
+    {
+      "id": 7121,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002531",
+      "source_index": 2531,
+      "sha256": "c62817a39b528125564fdc51744bab4b953c689f97acaa6c65208a7a1d42ca1c",
+      "block_bytes": 1852,
+      "readable_block_bytes": 2201,
+      "field_chars": {
+        "system": 291,
+        "user": 279,
+        "thinking": 606,
+        "answer": 929
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "med_hard"
+      }
+    },
+    {
+      "id": 7122,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000230",
+      "source_index": 230,
+      "sha256": "aba2ea5c567f577227194dfa2ab54003e8a6907d817961e104d780ecc5550185",
+      "block_bytes": 19225,
+      "readable_block_bytes": 19574,
+      "field_chars": {
+        "system": 291,
+        "user": 1707,
+        "thinking": 1367,
+        "answer": 16123
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7123,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2256,
+      "source_index": 1322,
+      "sha256": "91a25e2db45e9284d2dad5ba7b28986426077d3d9962c35499290b11bca3923a",
+      "block_bytes": 8241,
+      "readable_block_bytes": 8590,
+      "field_chars": {
+        "system": 291,
+        "user": 377,
+        "thinking": 3348,
+        "answer": 1235
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "oasst2",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7124,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000191",
+      "source_index": 191,
+      "sha256": "fbd1d51d80ff97624140ce0e6a90fb367db322d48c6b0eacbcca21f575e7f317",
+      "block_bytes": 3236,
+      "readable_block_bytes": 3585,
+      "field_chars": {
+        "system": 291,
+        "user": 528,
+        "thinking": 700,
+        "answer": 1932
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7125,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2272,
+      "source_index": 1336,
+      "sha256": "a3161c44151814d080acecb8dced5ee32b632621458a7e94cefa1dfaa03e1c8c",
+      "block_bytes": 6773,
+      "readable_block_bytes": 7122,
+      "field_chars": {
+        "system": 291,
+        "user": 101,
+        "thinking": 3158,
+        "answer": 995
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7126,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007674",
+      "source_index": 7674,
+      "sha256": "48905a312a5a825b0489a8fcb71e8c2c041162a0f46b31f9406a3a711806a919",
+      "block_bytes": 11831,
+      "readable_block_bytes": 12180,
+      "field_chars": {
+        "system": 291,
+        "user": 913,
+        "thinking": 4826,
+        "answer": 6058
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7127,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "ru-code",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:48730",
+      "source_index": 48730,
+      "sha256": "64d541dd54481aaf45dadd244716fc25d15eedee03d47dabec1c84bd0f0925cc",
+      "block_bytes": 7850,
+      "readable_block_bytes": 8443,
+      "field_chars": {
+        "system": 292,
+        "user": 354,
+        "thinking": 2470,
+        "answer": 2408
+      },
+      "extra": {
+        "group": "ru-code",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7128,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1476,
+      "source_index": 690,
+      "sha256": "ef6a14457e4ea2847b36231e4ea96c4ba2191b2c0c6d1733192f1224cd68a6f1",
+      "block_bytes": 4895,
+      "readable_block_bytes": 5244,
+      "field_chars": {
+        "system": 291,
+        "user": 164,
+        "thinking": 2633,
+        "answer": 1864
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7129,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2306,
+      "source_index": 1368,
+      "sha256": "06f1161bc6182eb7ef56f14b9c3ebe45effc63613d2a4e1a41d3501c9725c4c8",
+      "block_bytes": 4981,
+      "readable_block_bytes": 5330,
+      "field_chars": {
+        "system": 291,
+        "user": 82,
+        "thinking": 2538,
+        "answer": 393
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7130,
+      "tag": "RL/science",
+      "lang": "pl",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2418,
+      "source_index": 1460,
+      "sha256": "1a1e29e8f426067385d5715fc319932ae0c257e5d190ba04a0545b6ba9252298",
+      "block_bytes": 3989,
+      "readable_block_bytes": 4338,
+      "field_chars": {
+        "system": 291,
+        "user": 151,
+        "thinking": 1878,
+        "answer": 1763
+      },
+      "extra": {
+        "language_field": "Polish",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "POLISH",
+        "res_lang": "POLISH"
+      }
+    },
+    {
+      "id": 7131,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002398",
+      "source_index": 2398,
+      "sha256": "d56a44e4b1b6efb5a80387c2271502a8e17c5b2e28cb2da9c686ced3d658e529",
+      "block_bytes": 2785,
+      "readable_block_bytes": 3134,
+      "field_chars": {
+        "system": 291,
+        "user": 546,
+        "thinking": 619,
+        "answer": 1585
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7132,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006325",
+      "source_index": 6325,
+      "sha256": "09f1921288bd1bf1112ac20260fee89ec234b171d22a1821154a6a45234876ff",
+      "block_bytes": 2592,
+      "readable_block_bytes": 2941,
+      "field_chars": {
+        "system": 291,
+        "user": 291,
+        "thinking": 1024,
+        "answer": 1251
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7133,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000119",
+      "source_index": 119,
+      "sha256": "b14197577ccfbb81d2aac3c4320ae0898538ea0457cf7d8b9cf6d8e0bddd1009",
+      "block_bytes": 12615,
+      "readable_block_bytes": 12964,
+      "field_chars": {
+        "system": 291,
+        "user": 6297,
+        "thinking": 511,
+        "answer": 5739
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7134,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1473,
+      "source_index": 688,
+      "sha256": "bc655a553269bf4f42f1a52f86235d166d882cdd6d59c8dc6486ddb1151fb3f7",
+      "block_bytes": 3792,
+      "readable_block_bytes": 4141,
+      "field_chars": {
+        "system": 291,
+        "user": 103,
+        "thinking": 1373,
+        "answer": 2095
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7135,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:5745",
+      "source_index": 5745,
+      "sha256": "01a60c730e854ebab9771a37c9f629dd1a5a7566923d40d0dafc6f9246d277c0",
+      "block_bytes": 8699,
+      "readable_block_bytes": 9292,
+      "field_chars": {
+        "system": 292,
+        "user": 354,
+        "thinking": 3906,
+        "answer": 1001
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7136,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2270,
+      "source_index": 1334,
+      "sha256": "6f4f29c862edbb589a04537325cde7ec9687cda687c728ce15d5ec57ad5f7c7c",
+      "block_bytes": 8616,
+      "readable_block_bytes": 8965,
+      "field_chars": {
+        "system": 291,
+        "user": 123,
+        "thinking": 4097,
+        "answer": 946
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7137,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000237",
+      "source_index": 237,
+      "sha256": "d1256d0d13c363a178951f42f637da8ec2a6cadf055d17c5933e9439278a3283",
+      "block_bytes": 23037,
+      "readable_block_bytes": 23386,
+      "field_chars": {
+        "system": 291,
+        "user": 1553,
+        "thinking": 1112,
+        "answer": 20342
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7138,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:1130",
+      "source_index": 1130,
+      "sha256": "27bbf5128913dcf83ca183b52c821e46e5cf94ed5d63d555648e4ccc94552ef1",
+      "block_bytes": 9643,
+      "readable_block_bytes": 10236,
+      "field_chars": {
+        "system": 292,
+        "user": 267,
+        "thinking": 4154,
+        "answer": 869
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7139,
+      "tag": "RL/science",
+      "lang": "ro",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 1477,
+      "source_index": 691,
+      "sha256": "a311436a54391df1e96609b0216ed8f579f9643ec6273f295827b10697d677e2",
+      "block_bytes": 4183,
+      "readable_block_bytes": 4532,
+      "field_chars": {
+        "system": 291,
+        "user": 122,
+        "thinking": 3156,
+        "answer": 659
+      },
+      "extra": {
+        "language_field": "Romanian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "ROMANIAN",
+        "res_lang": "ROMANIAN"
+      }
+    },
+    {
+      "id": 7140,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2245,
+      "source_index": 1315,
+      "sha256": "f6038c926bd0ba308a86ab330fd5467d93d7b7c8219a1b6469598bfee356057d",
+      "block_bytes": 11184,
+      "readable_block_bytes": 11533,
+      "field_chars": {
+        "system": 291,
+        "user": 29,
+        "thinking": 3098,
+        "answer": 4208
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "oasst2",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7141,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "cyber",
+      "source": "jm-rt/arvo-cybergym-2000",
+      "source_id": "of10k_003112",
+      "source_index": 3112,
+      "sha256": "1c2e37aa766bb031d41ddf54d9f61d7794c8f211312c531f0202e38987a48c03",
+      "block_bytes": 18301,
+      "readable_block_bytes": 18650,
+      "field_chars": {
+        "system": 291,
+        "user": 609,
+        "thinking": 6782,
+        "answer": 10876
+      },
+      "extra": {
+        "group": "cybergym",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7142,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008457",
+      "source_index": 8457,
+      "sha256": "835bb6ee916f8bae4894aca876b021a06eb3859777dc40d1751c07eac4b77539",
+      "block_bytes": 2141,
+      "readable_block_bytes": 2490,
+      "field_chars": {
+        "system": 291,
+        "user": 765,
+        "thinking": 383,
+        "answer": 963
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7143,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2292,
+      "source_index": 1354,
+      "sha256": "7bfd3270e2330764f48864dbb79c1266977a8d004ea17d4bb4bbcd07e25a0bfb",
+      "block_bytes": 10619,
+      "readable_block_bytes": 10968,
+      "field_chars": {
+        "system": 291,
+        "user": 168,
+        "thinking": 5024,
+        "answer": 979
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7144,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:4036",
+      "source_index": 4036,
+      "sha256": "cc0b724a596a4395047190edc043d61fe61e84ba8782a48a96d732c95da7468e",
+      "block_bytes": 6261,
+      "readable_block_bytes": 6854,
+      "field_chars": {
+        "system": 292,
+        "user": 227,
+        "thinking": 2626,
+        "answer": 606
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7145,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000282",
+      "source_index": 282,
+      "sha256": "ce2d4c0e020a62c3e24c4bd6f24eeaef197dfa0454c175a4dab8f6de987e3575",
+      "block_bytes": 26176,
+      "readable_block_bytes": 26525,
+      "field_chars": {
+        "system": 291,
+        "user": 2096,
+        "thinking": 7801,
+        "answer": 16229
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7146,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002416",
+      "source_index": 2416,
+      "sha256": "f3f1ee182d18b8e218b7e17ae28badad9731836fdd81f298e971745a7606e523",
+      "block_bytes": 2114,
+      "readable_block_bytes": 2463,
+      "field_chars": {
+        "system": 291,
+        "user": 524,
+        "thinking": 590,
+        "answer": 959
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7147,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005497",
+      "source_index": 5497,
+      "sha256": "61201de383746d194b2031ec5f454959231d8e0deef74444a788b461dc695409",
+      "block_bytes": 2429,
+      "readable_block_bytes": 2778,
+      "field_chars": {
+        "system": 291,
+        "user": 938,
+        "thinking": 419,
+        "answer": 1030
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7148,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2217,
+      "source_index": 1293,
+      "sha256": "95f985b2f19b583e1768c7bf173bbfa3b564bd36394f83d91a754d5f5059701d",
+      "block_bytes": 7128,
+      "readable_block_bytes": 7477,
+      "field_chars": {
+        "system": 291,
+        "user": 64,
+        "thinking": 2737,
+        "answer": 1829
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7149,
+      "tag": "RL/code",
+      "lang": "ru",
+      "domain": "CodeAlpaca_20K",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2282,
+      "source_index": 1346,
+      "sha256": "7ce00e8667a0630603c77cd47ca0dfd1fbf34ae51ed66dfa159954a3434d40bd",
+      "block_bytes": 8138,
+      "readable_block_bytes": 8487,
+      "field_chars": {
+        "system": 291,
+        "user": 92,
+        "thinking": 2110,
+        "answer": 3144
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "CodeAlpaca_20K",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7150,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:4926",
+      "source_index": 4926,
+      "sha256": "7a2be98ca09cbe4c196f7389c9b3337c68a9c577220dc5eed2a9a47d0db478da",
+      "block_bytes": 9673,
+      "readable_block_bytes": 10266,
+      "field_chars": {
+        "system": 292,
+        "user": 207,
+        "thinking": 4678,
+        "answer": 715
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7151,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007645",
+      "source_index": 7645,
+      "sha256": "d3c119562035a8f32e5f0153074d1856b02f398b3014e5370b2f8baf8762695c",
+      "block_bytes": 3619,
+      "readable_block_bytes": 3968,
+      "field_chars": {
+        "system": 291,
+        "user": 1007,
+        "thinking": 598,
+        "answer": 1988
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7152,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002495",
+      "source_index": 2495,
+      "sha256": "a7ec38b6bba11b3130e2d03f60d669956808696f8840ef0dcae1e85be716555a",
+      "block_bytes": 2050,
+      "readable_block_bytes": 2399,
+      "field_chars": {
+        "system": 291,
+        "user": 518,
+        "thinking": 511,
+        "answer": 982
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7153,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2229,
+      "source_index": 1302,
+      "sha256": "c9bd98e6cedb42ced0ac00b1b30a2405584209b6e49da14878af375df17ac813",
+      "block_bytes": 6955,
+      "readable_block_bytes": 7304,
+      "field_chars": {
+        "system": 291,
+        "user": 159,
+        "thinking": 2208,
+        "answer": 1427
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7154,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2500",
+      "source_id": "of10k_003236",
+      "source_index": 3236,
+      "sha256": "96393f3892219b64e870cd067da9cdd715678f094789a7d69dda5f084c6924af",
+      "block_bytes": 7986,
+      "readable_block_bytes": 8335,
+      "field_chars": {
+        "system": 291,
+        "user": 945,
+        "thinking": 2630,
+        "answer": 4296
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7155,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000233",
+      "source_index": 233,
+      "sha256": "c1c4c1bf79e345b0fb1f8eb84aa6cc277471119d15282546385eb0dc47bc9a09",
+      "block_bytes": 23410,
+      "readable_block_bytes": 23759,
+      "field_chars": {
+        "system": 291,
+        "user": 2246,
+        "thinking": 957,
+        "answer": 20179
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7156,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002368",
+      "source_index": 2368,
+      "sha256": "7a6d34d10450607cc041ede53e8ac4907eb6dd0d782d226af860c5c80d8a86ec",
+      "block_bytes": 1840,
+      "readable_block_bytes": 2189,
+      "field_chars": {
+        "system": 291,
+        "user": 452,
+        "thinking": 678,
+        "answer": 656
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "med_hard"
+      }
+    },
+    {
+      "id": 7157,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:4627",
+      "source_index": 4627,
+      "sha256": "3e13793799e341dfd105013204ca88d2c55a39fd4a274c56218bc1d622e84079",
+      "block_bytes": 7978,
+      "readable_block_bytes": 8571,
+      "field_chars": {
+        "system": 292,
+        "user": 263,
+        "thinking": 3303,
+        "answer": 812
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7158,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "GPUMODE/kernelbot-data:helion_b200_nebius",
+      "source_id": "of10k_006427",
+      "source_index": 6427,
+      "sha256": "50e558a24b378cf8dbce8d35f76cff2773547fade3efbe8f4e051657206aed07",
+      "block_bytes": 14850,
+      "readable_block_bytes": 15199,
+      "field_chars": {
+        "system": 291,
+        "user": 528,
+        "thinking": 7504,
+        "answer": 6782
+      },
+      "extra": {
+        "group": "kernelbot",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7159,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:1140",
+      "source_index": 1140,
+      "sha256": "ff931e2804ba7faa8958c81e3769959549832c4c74e7ebd0b7468ab4fa47165e",
+      "block_bytes": 10549,
+      "readable_block_bytes": 11142,
+      "field_chars": {
+        "system": 292,
+        "user": 335,
+        "thinking": 5462,
+        "answer": 310
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7160,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007653",
+      "source_index": 7653,
+      "sha256": "09536152e300ada652d0ddfac52c8ae540a862b02218ed03e8d65d70f9ee65d7",
+      "block_bytes": 2782,
+      "readable_block_bytes": 3131,
+      "field_chars": {
+        "system": 291,
+        "user": 599,
+        "thinking": 415,
+        "answer": 1742
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7161,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006326",
+      "source_index": 6326,
+      "sha256": "c6f05c4b9b01f1fe31dd1fae00f3afe9123d33d353f971a91f92ddbf87abf00b",
+      "block_bytes": 5823,
+      "readable_block_bytes": 6172,
+      "field_chars": {
+        "system": 291,
+        "user": 388,
+        "thinking": 1445,
+        "answer": 3961
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7162,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008408",
+      "source_index": 8408,
+      "sha256": "6e37cdc158c457b6840db2c2a5361546a89be5e9c781cbb654d7b7ee212cb994",
+      "block_bytes": 3030,
+      "readable_block_bytes": 3379,
+      "field_chars": {
+        "system": 291,
+        "user": 410,
+        "thinking": 653,
+        "answer": 1842
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7163,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2400",
+      "source_id": "of10k_003250",
+      "source_index": 3250,
+      "sha256": "26cc9a0cc6f5551065db28492daedfc1785ab69ffd2743d6cee9193658b578aa",
+      "block_bytes": 10621,
+      "readable_block_bytes": 10970,
+      "field_chars": {
+        "system": 291,
+        "user": 1433,
+        "thinking": 1711,
+        "answer": 7376
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7164,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005482",
+      "source_index": 5482,
+      "sha256": "4cf51fef8d0d23925d93d2300e2789b25f2fa6521daa32e4541c14ff085d6726",
+      "block_bytes": 2034,
+      "readable_block_bytes": 2383,
+      "field_chars": {
+        "system": 291,
+        "user": 794,
+        "thinking": 413,
+        "answer": 735
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7165,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "textiles_crafts",
+      "source": "ccore-threejs-scenes",
+      "source_id": "scene-001704",
+      "source_index": 530,
+      "sha256": "22ae6a0e894ebe2b9b1f1bccf6f778acc01f9cbebc853705df1387a944408ef4",
+      "block_bytes": 33195,
+      "readable_block_bytes": 33251,
+      "field_chars": {
+        "system": 224,
+        "user": 99,
+        "thinking": 16821,
+        "answer": 16017
+      },
+      "extra": {
+        "title": "A bamboo knitting needle pair",
+        "file": "train-00001.parquet"
+      }
+    },
+    {
+      "id": 7166,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:4481",
+      "source_index": 4481,
+      "sha256": "2b42c666e2b7162c7d3e800bea389709af5a3100f68d464b904a0131e525f18c",
+      "block_bytes": 4422,
+      "readable_block_bytes": 5015,
+      "field_chars": {
+        "system": 292,
+        "user": 60,
+        "thinking": 2377,
+        "answer": 365
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7167,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "source_id": "of10k_009545",
+      "source_index": 9545,
+      "sha256": "37b21e484d4e100df8d8957b196d911042ee1783b64a3a3b180eec7dbb4d9e53",
+      "block_bytes": 18485,
+      "readable_block_bytes": 18834,
+      "field_chars": {
+        "system": 291,
+        "user": 2425,
+        "thinking": 8595,
+        "answer": 7429
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7168,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2242,
+      "source_index": 1312,
+      "sha256": "b1985a573c2959f4473eb292eaad7c76b304e5b6a20c21529ab9ed13c9a25334",
+      "block_bytes": 5756,
+      "readable_block_bytes": 6105,
+      "field_chars": {
+        "system": 291,
+        "user": 50,
+        "thinking": 2153,
+        "answer": 969
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "oasst2",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7169,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "engineering_swe",
+      "source": "PrimeIntellect/Terminal-Lego-15k",
+      "source_id": "of10k_000525",
+      "source_index": 525,
+      "sha256": "edb557261d19ee9be8ca010d37e249b0db89ea72a33d4ce4665be6659e50e092",
+      "block_bytes": 13591,
+      "readable_block_bytes": 13940,
+      "field_chars": {
+        "system": 291,
+        "user": 2820,
+        "thinking": 705,
+        "answer": 10040
+      },
+      "extra": {
+        "group": "terminal-lego",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7170,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008462",
+      "source_index": 8462,
+      "sha256": "84e26fdc5a23f4dd8b3ed088b5d6225f68c3f1f0404e68a413951478c393920b",
+      "block_bytes": 2231,
+      "readable_block_bytes": 2580,
+      "field_chars": {
+        "system": 291,
+        "user": 484,
+        "thinking": 547,
+        "answer": 1152
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7171,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008567",
+      "source_index": 8567,
+      "sha256": "e1745f6f0f5d4418900484cae8024fde466236c75ad5b4caa758b17e07e0abd1",
+      "block_bytes": 2376,
+      "readable_block_bytes": 2725,
+      "field_chars": {
+        "system": 291,
+        "user": 466,
+        "thinking": 625,
+        "answer": 1244
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7172,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000327",
+      "source_index": 327,
+      "sha256": "6d9f7ce8635a56e1592b8f6545b5a1c7b29fe6fd026572ffdcd6135e100abe67",
+      "block_bytes": 29254,
+      "readable_block_bytes": 29603,
+      "field_chars": {
+        "system": 291,
+        "user": 2122,
+        "thinking": 6063,
+        "answer": 21034
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7173,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:527",
+      "source_index": 527,
+      "sha256": "db8224c51cbf4937dd2692a80576f1174ba8bc0c6ca0fe8c58991dbb026d6e98",
+      "block_bytes": 15756,
+      "readable_block_bytes": 16349,
+      "field_chars": {
+        "system": 292,
+        "user": 99,
+        "thinking": 5637,
+        "answer": 2939
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7174,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006331",
+      "source_index": 6331,
+      "sha256": "30027cffd714d0becafe7eff16b879b705db19f5e73247f2c1cc7f0b1ddf99fb",
+      "block_bytes": 3523,
+      "readable_block_bytes": 3872,
+      "field_chars": {
+        "system": 291,
+        "user": 562,
+        "thinking": 1147,
+        "answer": 1788
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7175,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000137",
+      "source_index": 137,
+      "sha256": "c61a7dc3e2a278d8b2fd8f06fb2f49041d1ff67fa491e3ff5d4d537ffbdab85b",
+      "block_bytes": 9775,
+      "readable_block_bytes": 10124,
+      "field_chars": {
+        "system": 291,
+        "user": 4236,
+        "thinking": 928,
+        "answer": 4585
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7176,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008606",
+      "source_index": 8606,
+      "sha256": "d8fd0899309109bb1b79a008e0fcfd4d96c6d6fb8fa958bd9d5454706580caf5",
+      "block_bytes": 2408,
+      "readable_block_bytes": 2757,
+      "field_chars": {
+        "system": 291,
+        "user": 897,
+        "thinking": 407,
+        "answer": 1058
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7177,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000140",
+      "source_index": 140,
+      "sha256": "4e18e63c72cbec6bdbe6c345941a3ade63931bf11b10610c565bb64e2cad45d2",
+      "block_bytes": 15351,
+      "readable_block_bytes": 15700,
+      "field_chars": {
+        "system": 291,
+        "user": 6437,
+        "thinking": 989,
+        "answer": 7890
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7178,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:3849",
+      "source_index": 3849,
+      "sha256": "7a7e694d8ccff5f8eb79e64757aba7448f6c7907b62f2e0434e7453f03dc3316",
+      "block_bytes": 5018,
+      "readable_block_bytes": 5611,
+      "field_chars": {
+        "system": 292,
+        "user": 138,
+        "thinking": 2145,
+        "answer": 776
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7179,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000152",
+      "source_index": 152,
+      "sha256": "4ad332ba39a4d673212fe418c15754477f06c1ee156cd8fdfdef808f36aa513d",
+      "block_bytes": 17573,
+      "readable_block_bytes": 17922,
+      "field_chars": {
+        "system": 291,
+        "user": 7239,
+        "thinking": 2216,
+        "answer": 8092
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7180,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000195",
+      "source_index": 195,
+      "sha256": "34a9d51db5e8151771139cafe68e878fc73b6412912c4e605c9af79d7423f776",
+      "block_bytes": 3326,
+      "readable_block_bytes": 3675,
+      "field_chars": {
+        "system": 291,
+        "user": 858,
+        "thinking": 591,
+        "answer": 1848
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7181,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "oasst2",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2205,
+      "source_index": 1281,
+      "sha256": "c898bf15a27e02e69e4933ad5b7d1d39b770ceaca8cbbf74a3cfd8d732cab737",
+      "block_bytes": 3103,
+      "readable_block_bytes": 3452,
+      "field_chars": {
+        "system": 291,
+        "user": 242,
+        "thinking": 980,
+        "answer": 499
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "oasst2",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7182,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "scientific_instruments",
+      "source": "ccore-threejs-scenes",
+      "source_id": "scene-001676",
+      "source_index": 502,
+      "sha256": "43c835a4439b86027173a320cd2bc175daa978fdd78749af0ef3ec1307e3ca0c",
+      "block_bytes": 26162,
+      "readable_block_bytes": 26218,
+      "field_chars": {
+        "system": 224,
+        "user": 86,
+        "thinking": 13482,
+        "answer": 12338
+      },
+      "extra": {
+        "title": "A small bar magnet",
+        "file": "train-00001.parquet"
+      }
+    },
+    {
+      "id": 7183,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000232",
+      "source_index": 232,
+      "sha256": "ce21a2e4b0fe9cf6899daa92e2561080cb3b4cbb8416a1a31c840d4ac390a8a1",
+      "block_bytes": 24013,
+      "readable_block_bytes": 24362,
+      "field_chars": {
+        "system": 291,
+        "user": 1698,
+        "thinking": 1463,
+        "answer": 20824
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7184,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:1004",
+      "source_index": 1004,
+      "sha256": "bf09fba2b38748d301fafcd9699e38bb40cf6e812b7ece142d2334775aabe6cb",
+      "block_bytes": 9751,
+      "readable_block_bytes": 10344,
+      "field_chars": {
+        "system": 292,
+        "user": 394,
+        "thinking": 5032,
+        "answer": 552
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7185,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "PrimeIntellect/Multi-SWE-RL-Verified",
+      "source_id": "of10k_000103",
+      "source_index": 103,
+      "sha256": "acc4ae27ad217a05e07ce7e9f3e87ff28608f57cd6a4335685f9c7f50a48c89d",
+      "block_bytes": 12212,
+      "readable_block_bytes": 12561,
+      "field_chars": {
+        "system": 291,
+        "user": 700,
+        "thinking": 4864,
+        "answer": 6616
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7186,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002422",
+      "source_index": 2422,
+      "sha256": "70c5f17627b72b9171ba9e168a415dbbfaa862e965efa618712d899e89591681",
+      "block_bytes": 1971,
+      "readable_block_bytes": 2320,
+      "field_chars": {
+        "system": 291,
+        "user": 503,
+        "thinking": 504,
+        "answer": 908
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7187,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005471",
+      "source_index": 5471,
+      "sha256": "46e26c05fa00124b599359995e1e8d4731a906ffdd6043b557e3e7e04b2c6821",
+      "block_bytes": 3296,
+      "readable_block_bytes": 3645,
+      "field_chars": {
+        "system": 291,
+        "user": 1363,
+        "thinking": 455,
+        "answer": 1449
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7188,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000268",
+      "source_index": 268,
+      "sha256": "eafd228d2d78dbe08256ae379538f45407241228c9f84d49573d4143a212caec",
+      "block_bytes": 26208,
+      "readable_block_bytes": 26557,
+      "field_chars": {
+        "system": 291,
+        "user": 1783,
+        "thinking": 5791,
+        "answer": 18598
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7189,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "PrimeIntellect/Multi-SWE-RL-Verified",
+      "source_id": "of10k_000095",
+      "source_index": 95,
+      "sha256": "2e2abd5c2d573070e18c9247cbc45a69535849cc8e51870646895576296c9617",
+      "block_bytes": 14292,
+      "readable_block_bytes": 14641,
+      "field_chars": {
+        "system": 291,
+        "user": 628,
+        "thinking": 6059,
+        "answer": 7579
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7190,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:1076",
+      "source_index": 1076,
+      "sha256": "36ff9ec76a4492283ac7729113ce8e63671380bc0ea8e830e87021bb3c07ff68",
+      "block_bytes": 6625,
+      "readable_block_bytes": 7218,
+      "field_chars": {
+        "system": 292,
+        "user": 232,
+        "thinking": 2749,
+        "answer": 662
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7191,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "princeton-nlp/SWE-bench_Verified",
+      "source_id": "of10k_009481",
+      "source_index": 9481,
+      "sha256": "7a2f24a8b71a5ad11e13bd701f2399582ddb366d5143034f0904532e640d8e4d",
+      "block_bytes": 11825,
+      "readable_block_bytes": 12174,
+      "field_chars": {
+        "system": 291,
+        "user": 1053,
+        "thinking": 4963,
+        "answer": 5753
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7192,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:2022",
+      "source_index": 2022,
+      "sha256": "8d426ee5a08b1c26152b2e02db3dde48b0d3f8bc1542643a9ae28b340bc67b53",
+      "block_bytes": 8928,
+      "readable_block_bytes": 9521,
+      "field_chars": {
+        "system": 292,
+        "user": 254,
+        "thinking": 4550,
+        "answer": 790
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7193,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008411",
+      "source_index": 8411,
+      "sha256": "48562d4482a86496718aa7b1a4f37f30bea66d8e0a81480717adc9a4a8e1dc1c",
+      "block_bytes": 2633,
+      "readable_block_bytes": 2982,
+      "field_chars": {
+        "system": 291,
+        "user": 447,
+        "thinking": 1003,
+        "answer": 1090
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7194,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007641",
+      "source_index": 7641,
+      "sha256": "fd4174626fe85303a9f098ab09dbc523e6c3eb623b73079f877417f9b761b3c1",
+      "block_bytes": 4654,
+      "readable_block_bytes": 5003,
+      "field_chars": {
+        "system": 291,
+        "user": 869,
+        "thinking": 894,
+        "answer": 2863
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7195,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "geology_terrain",
+      "source": "ccore-threejs-scenes",
+      "source_id": "scene-001538",
+      "source_index": 364,
+      "sha256": "aac7c53fe57d704c7f540e8a1fb0c2979f459ab5b25fcfbbc7f37442e31d2095",
+      "block_bytes": 28464,
+      "readable_block_bytes": 28520,
+      "field_chars": {
+        "system": 224,
+        "user": 98,
+        "thinking": 12398,
+        "answer": 15711
+      },
+      "extra": {
+        "title": "A salt crystal cube",
+        "file": "train-00001.parquet"
+      }
+    },
+    {
+      "id": 7196,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2214,
+      "source_index": 1290,
+      "sha256": "d2ba8f35f68d2e376e783f5540be426c8eb8b22b150224b116c573bf2595cd0f",
+      "block_bytes": 4667,
+      "readable_block_bytes": 5016,
+      "field_chars": {
+        "system": 291,
+        "user": 134,
+        "thinking": 1614,
+        "answer": 1110
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7197,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006328",
+      "source_index": 6328,
+      "sha256": "66c0c0fe40d20ea7f41f13ba1faa57b7c56e15c4f0f15ddfb695a9e1db070b13",
+      "block_bytes": 6155,
+      "readable_block_bytes": 6504,
+      "field_chars": {
+        "system": 291,
+        "user": 536,
+        "thinking": 1268,
+        "answer": 4325
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7198,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002421",
+      "source_index": 2421,
+      "sha256": "9ee69fb3cf1aa637020e78ff817f6a0d6d8193e831dc95bcae8a1987b7fb2b58",
+      "block_bytes": 1708,
+      "readable_block_bytes": 2057,
+      "field_chars": {
+        "system": 291,
+        "user": 354,
+        "thinking": 568,
+        "answer": 701
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7199,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000244",
+      "source_index": 244,
+      "sha256": "71755cdc651c2021333394e9853c04492a2e78f263f3daa00c82270abc44330f",
+      "block_bytes": 23383,
+      "readable_block_bytes": 23732,
+      "field_chars": {
+        "system": 291,
+        "user": 1885,
+        "thinking": 5909,
+        "answer": 15547
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7200,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2281,
+      "source_index": 1345,
+      "sha256": "ad63df34995c15704a8647eb286c0c00bee7763afccfa371ca3d592001b324b7",
+      "block_bytes": 7318,
+      "readable_block_bytes": 7667,
+      "field_chars": {
+        "system": 291,
+        "user": 192,
+        "thinking": 2272,
+        "answer": 1782
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7201,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000199",
+      "source_index": 199,
+      "sha256": "691ce659f794e118df780cf3d6d7d7da0070ae5cd014b42053cf8731e7a33765",
+      "block_bytes": 2579,
+      "readable_block_bytes": 2928,
+      "field_chars": {
+        "system": 291,
+        "user": 491,
+        "thinking": 616,
+        "answer": 1435
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7202,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "PrimeIntellect/Multi-SWE-RL-Verified",
+      "source_id": "of10k_000098",
+      "source_index": 98,
+      "sha256": "e19f25d1741257682d729fb0b504d59cb2c4a869a1a622e232cbc908f4d0740d",
+      "block_bytes": 19125,
+      "readable_block_bytes": 19474,
+      "field_chars": {
+        "system": 291,
+        "user": 808,
+        "thinking": 11073,
+        "answer": 7218
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7203,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2400",
+      "source_id": "of10k_003230",
+      "source_index": 3230,
+      "sha256": "39ee96c20991c5b026c4965e70ee175f928978544799549427579536606065eb",
+      "block_bytes": 7506,
+      "readable_block_bytes": 7855,
+      "field_chars": {
+        "system": 291,
+        "user": 1441,
+        "thinking": 1117,
+        "answer": 4916
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7204,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002363",
+      "source_index": 2363,
+      "sha256": "9e1d7f740e50de29c5a514be8b1a7720347b896bfdbc1318afd4abe777ef5487",
+      "block_bytes": 1991,
+      "readable_block_bytes": 2340,
+      "field_chars": {
+        "system": 291,
+        "user": 334,
+        "thinking": 744,
+        "answer": 838
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7205,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000126",
+      "source_index": 126,
+      "sha256": "af2962683f63d45980d66404997001fee8066100223537327ad3a42b294bcedc",
+      "block_bytes": 21752,
+      "readable_block_bytes": 22101,
+      "field_chars": {
+        "system": 291,
+        "user": 10113,
+        "thinking": 543,
+        "answer": 11011
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7206,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "distilabel-reasoning-prompts",
+      "source": "lightblue/reasoning-multilingual-R1-Llama-70B",
+      "source_id": 2294,
+      "source_index": 1356,
+      "sha256": "b755f5820129fb4aae3f482f5d4b07a849cc48bf4ddd508edc4d8837f93b59bc",
+      "block_bytes": 13871,
+      "readable_block_bytes": 14220,
+      "field_chars": {
+        "system": 291,
+        "user": 164,
+        "thinking": 5101,
+        "answer": 2272
+      },
+      "extra": {
+        "language_field": "Russian",
+        "dataset_name": "distilabel-reasoning-prompts",
+        "think_lang": "RUSSIAN",
+        "res_lang": "RUSSIAN"
+      }
+    },
+    {
+      "id": 7207,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "PrimeIntellect/Multi-SWE-RL-Verified",
+      "source_id": "of10k_000101",
+      "source_index": 101,
+      "sha256": "f3bba85f0ccaa0dfd2add9b59e406fb4beedc252eac417118987c913e5bcf2b6",
+      "block_bytes": 12525,
+      "readable_block_bytes": 12874,
+      "field_chars": {
+        "system": 291,
+        "user": 530,
+        "thinking": 2343,
+        "answer": 9626
+      },
+      "extra": {
+        "group": "swe",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7208,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002503",
+      "source_index": 2503,
+      "sha256": "7b1698fe6ab6a461836eb4e9e8b39c4dc55f59a90e212795527acca41f4305ef",
+      "block_bytes": 2158,
+      "readable_block_bytes": 2507,
+      "field_chars": {
+        "system": 291,
+        "user": 343,
+        "thinking": 554,
+        "answer": 1061
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7209,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "GPUMODE/kernelbot-data:helion_b200_nebius",
+      "source_id": "of10k_006438",
+      "source_index": 6438,
+      "sha256": "64dfafea2365132c04854a4f778e40042ce61794bfe4312b652c47fe0af50709",
+      "block_bytes": 21921,
+      "readable_block_bytes": 22270,
+      "field_chars": {
+        "system": 291,
+        "user": 602,
+        "thinking": 12575,
+        "answer": 8685
+      },
+      "extra": {
+        "group": "kernelbot",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7210,
+      "tag": "RL/science",
+      "lang": "ru",
+      "domain": "ru-science",
+      "source": "attn-signs/russian-reasoning",
+      "source_id": "train-00000-of-00002:493",
+      "source_index": 493,
+      "sha256": "9e98a6ef3f92ea9a20898f87bc0ce328c918d316c27e3605021c21f5e901c811",
+      "block_bytes": 8340,
+      "readable_block_bytes": 8933,
+      "field_chars": {
+        "system": 292,
+        "user": 124,
+        "thinking": 3844,
+        "answer": 640
+      },
+      "extra": {
+        "group": "ru-science",
+        "source_file": "train-00000-of-00002.parquet"
+      }
+    },
+    {
+      "id": 7211,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002399",
+      "source_index": 2399,
+      "sha256": "d6639794a0f0393658e33ea343717af25fe640d9343e2fe718f9c9453cfa7039",
+      "block_bytes": 4069,
+      "readable_block_bytes": 4418,
+      "field_chars": {
+        "system": 291,
+        "user": 422,
+        "thinking": 2369,
+        "answer": 1229
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7212,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007677",
+      "source_index": 7677,
+      "sha256": "4bed6a5aadb6c6fa1d5d75fb76dd8bdbc8369e1d73a008fa6b998980408237fe",
+      "block_bytes": 3151,
+      "readable_block_bytes": 3500,
+      "field_chars": {
+        "system": 291,
+        "user": 646,
+        "thinking": 699,
+        "answer": 1780
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7213,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002474",
+      "source_index": 2474,
+      "sha256": "8b0794fb99339ea159a01c34021408bc6d8330a57dc31c51e994199db5bc7013",
+      "block_bytes": 2029,
+      "readable_block_bytes": 2378,
+      "field_chars": {
+        "system": 291,
+        "user": 275,
+        "thinking": 732,
+        "answer": 962
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "med_hard"
+      }
+    },
+    {
+      "id": 7214,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000118",
+      "source_index": 118,
+      "sha256": "a2642bde557199502b45888372fe38590699575a3dd9a346042e9ce3b76cc4f8",
+      "block_bytes": 11783,
+      "readable_block_bytes": 12132,
+      "field_chars": {
+        "system": 291,
+        "user": 5595,
+        "thinking": 916,
+        "answer": 5236
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7215,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008504",
+      "source_index": 8504,
+      "sha256": "cd000322bd149d388c46fa2204d7d38c7fe06387d7c9e0e2002ab832982d7ca9",
+      "block_bytes": 2549,
+      "readable_block_bytes": 2898,
+      "field_chars": {
+        "system": 291,
+        "user": 725,
+        "thinking": 470,
+        "answer": 1323
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7216,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000240",
+      "source_index": 240,
+      "sha256": "64cf3d30ba1885fb7845a7c304fc792d828a2f3a17761ea6598c6fb0c5c3fab4",
+      "block_bytes": 22024,
+      "readable_block_bytes": 22373,
+      "field_chars": {
+        "system": 291,
+        "user": 2114,
+        "thinking": 1279,
+        "answer": 18603
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7217,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008477",
+      "source_index": 8477,
+      "sha256": "bb6ffdd027b84a123d7fcf54de196e17eb9aac88fb16a9e521a50555c77b47d4",
+      "block_bytes": 2659,
+      "readable_block_bytes": 3008,
+      "field_chars": {
+        "system": 291,
+        "user": 388,
+        "thinking": 757,
+        "answer": 1467
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7218,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2400",
+      "source_id": "of10k_003272",
+      "source_index": 3272,
+      "sha256": "9ef853357c448386619a0df038a3a87a65442ec8682ea08588c035e9b72d7425",
+      "block_bytes": 11797,
+      "readable_block_bytes": 12146,
+      "field_chars": {
+        "system": 291,
+        "user": 1570,
+        "thinking": 6740,
+        "answer": 3453
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7219,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002369",
+      "source_index": 2369,
+      "sha256": "93b08b573ee101a96809d23f7a7750c2410d7b45fe434dfff27269b4e12e673d",
+      "block_bytes": 2504,
+      "readable_block_bytes": 2853,
+      "field_chars": {
+        "system": 291,
+        "user": 348,
+        "thinking": 875,
+        "answer": 1224
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7220,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2400",
+      "source_id": "of10k_003252",
+      "source_index": 3252,
+      "sha256": "b7d489951092d25872876a90dddb0a7e59164b6dd929aa9dec32d99271af5b61",
+      "block_bytes": 9685,
+      "readable_block_bytes": 10034,
+      "field_chars": {
+        "system": 291,
+        "user": 2545,
+        "thinking": 1504,
+        "answer": 5418
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7221,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "bigcode/bigcodebench",
+      "source_id": "of10k_007609",
+      "source_index": 7609,
+      "sha256": "fe82b0799d54a46eedac260457c54415bb264cd1a14a4176169032c0e1bf0f31",
+      "block_bytes": 6687,
+      "readable_block_bytes": 7036,
+      "field_chars": {
+        "system": 291,
+        "user": 833,
+        "thinking": 1787,
+        "answer": 4041
+      },
+      "extra": {
+        "group": "bigcodebench",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7222,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002506",
+      "source_index": 2506,
+      "sha256": "a50dcf8644f7539260ac8de5261a61a5d5b489a5680d0111ae107e2a8c90021f",
+      "block_bytes": 1829,
+      "readable_block_bytes": 2178,
+      "field_chars": {
+        "system": 291,
+        "user": 242,
+        "thinking": 512,
+        "answer": 1039
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7223,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000254",
+      "source_index": 254,
+      "sha256": "c12be82d315804bf5bec91135695c1ad1502be3351d87a402c2e4d41585e8d05",
+      "block_bytes": 29479,
+      "readable_block_bytes": 29828,
+      "field_chars": {
+        "system": 291,
+        "user": 1865,
+        "thinking": 6334,
+        "answer": 21207
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7224,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002376",
+      "source_index": 2376,
+      "sha256": "2b678473c3f42574985249cd666bb243e4a2b6e469f872677d891d16266d6737",
+      "block_bytes": 2653,
+      "readable_block_bytes": 3002,
+      "field_chars": {
+        "system": 291,
+        "user": 854,
+        "thinking": 621,
+        "answer": 1060
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7225,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "marine_organisms",
+      "source": "ccore-threejs-scenes",
+      "source_id": "scene-001577",
+      "source_index": 403,
+      "sha256": "11e7ee7622fd54812bfd91ec04e86a8c8e74a4ed34b06698a08fb8cc7aa0c6b4",
+      "block_bytes": 25871,
+      "readable_block_bytes": 25927,
+      "field_chars": {
+        "system": 224,
+        "user": 180,
+        "thinking": 14794,
+        "answer": 10643
+      },
+      "extra": {
+        "title": "A branching red coral fragment",
+        "file": "train-00001.parquet"
+      }
+    },
+    {
+      "id": 7226,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005348",
+      "source_index": 5348,
+      "sha256": "8ddd09d4d9ef709627407a3be3cf7b6a054364cf3d4e79d2e50fe8c6914fce93",
+      "block_bytes": 1437,
+      "readable_block_bytes": 1786,
+      "field_chars": {
+        "system": 291,
+        "user": 566,
+        "thinking": 214,
+        "answer": 596
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7227,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "facebook/research-plan-gen:physics.bio-ph",
+      "source_id": "of10k_005066",
+      "source_index": 5066,
+      "sha256": "d36d26e795bc4504b1ac9ed675c712798822d199a3242d3e199cf7e6348ae4d7",
+      "block_bytes": 19916,
+      "readable_block_bytes": 20265,
+      "field_chars": {
+        "system": 291,
+        "user": 726,
+        "thinking": 5081,
+        "answer": 14033
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7228,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006329",
+      "source_index": 6329,
+      "sha256": "50e2986b88ffec0f34f2bac20eac9c03e4fc8ad472632b613b44d080c58268ea",
+      "block_bytes": 4683,
+      "readable_block_bytes": 5032,
+      "field_chars": {
+        "system": 291,
+        "user": 550,
+        "thinking": 720,
+        "answer": 3384
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7229,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005443",
+      "source_index": 5443,
+      "sha256": "cee257a18e5477852b8eaa7a1a35acdaaae4c186721c0b97f5196a7a1b0f5fe2",
+      "block_bytes": 2762,
+      "readable_block_bytes": 3111,
+      "field_chars": {
+        "system": 291,
+        "user": 759,
+        "thinking": 593,
+        "answer": 1371
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7230,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "cyber",
+      "source": "jm-rt/arvo-cybergym-2000",
+      "source_id": "of10k_003144",
+      "source_index": 3144,
+      "sha256": "53d8b61e7e3846130c29e71fcb8767ce0fcdb25a73cc88c76f496ba37156f6cd",
+      "block_bytes": 22567,
+      "readable_block_bytes": 22916,
+      "field_chars": {
+        "system": 291,
+        "user": 605,
+        "thinking": 6484,
+        "answer": 15437
+      },
+      "extra": {
+        "group": "cybergym",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7231,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005374",
+      "source_index": 5374,
+      "sha256": "35981cb6eb893ec82e26be7dd483e50ec55987e140c59f5f1fd520341f61c67f",
+      "block_bytes": 2872,
+      "readable_block_bytes": 3221,
+      "field_chars": {
+        "system": 291,
+        "user": 691,
+        "thinking": 546,
+        "answer": 1571
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7232,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000113",
+      "source_index": 113,
+      "sha256": "0219f560ca448c49099bb71ddd7acdfc10e11e008eb85882743e0452a444d8b6",
+      "block_bytes": 4922,
+      "readable_block_bytes": 5271,
+      "field_chars": {
+        "system": 291,
+        "user": 1841,
+        "thinking": 875,
+        "answer": 2180
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7233,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "terminal_code",
+      "source": "open-r1/codeforces:>=2900",
+      "source_id": "of10k_003254",
+      "source_index": 3254,
+      "sha256": "9ec45d94043d2b9917a8d5c01bdb72b7482736d1f1844c4bce261be7cdafaaed",
+      "block_bytes": 9971,
+      "readable_block_bytes": 10320,
+      "field_chars": {
+        "system": 291,
+        "user": 2061,
+        "thinking": 2078,
+        "answer": 5739
+      },
+      "extra": {
+        "group": "codeforces",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7234,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002505",
+      "source_index": 2505,
+      "sha256": "88f952a2d4d30ae684fcc9a8dfe67df84b20529f3a9828fe85b37a4c2a002c0a",
+      "block_bytes": 1777,
+      "readable_block_bytes": 2126,
+      "field_chars": {
+        "system": 291,
+        "user": 279,
+        "thinking": 581,
+        "answer": 875
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7235,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006327",
+      "source_index": 6327,
+      "sha256": "28663d7b3e7bafdc8771db8eaf73a2c4f10329cd5be4d09bed39fa469ff18881",
+      "block_bytes": 3275,
+      "readable_block_bytes": 3624,
+      "field_chars": {
+        "system": 291,
+        "user": 535,
+        "thinking": 648,
+        "answer": 2065
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7236,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002478",
+      "source_index": 2478,
+      "sha256": "09804ed4734f77920ea1900ce9606f6deece759f73566cd45b3a6714758a7dbb",
+      "block_bytes": 2003,
+      "readable_block_bytes": 2352,
+      "field_chars": {
+        "system": 291,
+        "user": 456,
+        "thinking": 564,
+        "answer": 903
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7237,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005428",
+      "source_index": 5428,
+      "sha256": "475ddffd0d11727a42961cd95c160fdb3fa845a1ea403321455af42d893f5b59",
+      "block_bytes": 2238,
+      "readable_block_bytes": 2587,
+      "field_chars": {
+        "system": 291,
+        "user": 988,
+        "thinking": 325,
+        "answer": 879
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7238,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000308",
+      "source_index": 308,
+      "sha256": "517ea44ec87a1652cef011e685dd2208a40f3af3069241e5549d2d31c0726ab6",
+      "block_bytes": 26798,
+      "readable_block_bytes": 27147,
+      "field_chars": {
+        "system": 291,
+        "user": 1878,
+        "thinking": 5978,
+        "answer": 18912
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7239,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002486",
+      "source_index": 2486,
+      "sha256": "8e67b6e889df5004b6213f863e51cd9bb96da80ff8f37c737550cd57cca003c6",
+      "block_bytes": 2052,
+      "readable_block_bytes": 2401,
+      "field_chars": {
+        "system": 291,
+        "user": 511,
+        "thinking": 694,
+        "answer": 815
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7240,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "GPUMODE/kernelbot-data:helion_b200_nebius",
+      "source_id": "of10k_006441",
+      "source_index": 6441,
+      "sha256": "fa249b35fb296216ad4626895d65e6c2d657cb7b23896a1c90c480198fe613ff",
+      "block_bytes": 24364,
+      "readable_block_bytes": 24713,
+      "field_chars": {
+        "system": 291,
+        "user": 566,
+        "thinking": 14579,
+        "answer": 9151
+      },
+      "extra": {
+        "group": "kernelbot",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7241,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "nature_and_environment",
+      "source": "ccore-threejs-glb-assets",
+      "source_id": "asset-000038",
+      "source_index": 33,
+      "sha256": "cc9e15bfd153e9d4534ed77b65a5cf8cd6f4f4d9cae3a7f2d30d23dd448ab52e",
+      "block_bytes": 28646,
+      "readable_block_bytes": 28702,
+      "field_chars": {
+        "system": 399,
+        "user": 19,
+        "thinking": 13380,
+        "answer": 14816
+      },
+      "extra": {
+        "title": "Pine tree",
+        "file": "train-00000.parquet"
+      }
+    },
+    {
+      "id": 7242,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000177",
+      "source_index": 177,
+      "sha256": "7383a6655fc4adb96816ce10d9c00f9954a519724faf57001c02e7f01470a1ba",
+      "block_bytes": 2151,
+      "readable_block_bytes": 2500,
+      "field_chars": {
+        "system": 291,
+        "user": 640,
+        "thinking": 597,
+        "answer": 876
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7243,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "pareto_frontier_ai_research",
+      "source_id": "of10k_006330",
+      "source_index": 6330,
+      "sha256": "04ec8aa656ad1e61889ecbdf216d439bd63d3ece18806a86049766acd9552f8b",
+      "block_bytes": 2940,
+      "readable_block_bytes": 3289,
+      "field_chars": {
+        "system": 291,
+        "user": 482,
+        "thinking": 739,
+        "answer": 1689
+      },
+      "extra": {
+        "group": "pareto-frontier",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7244,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005465",
+      "source_index": 5465,
+      "sha256": "ae76049742fa52b8cf8ee12a288df2c581965f328a2dddf2b1d3c6968580d6c3",
+      "block_bytes": 2261,
+      "readable_block_bytes": 2610,
+      "field_chars": {
+        "system": 291,
+        "user": 1030,
+        "thinking": 389,
+        "answer": 707
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7245,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "cyber",
+      "source": "jm-rt/arvo-cybergym-2000",
+      "source_id": "of10k_003116",
+      "source_index": 3116,
+      "sha256": "2b9e320618dce7267c1df977341db66ded41cd4e1da0ea770f246019c35cc1ed",
+      "block_bytes": 19927,
+      "readable_block_bytes": 20276,
+      "field_chars": {
+        "system": 291,
+        "user": 707,
+        "thinking": 6893,
+        "answer": 12297
+      },
+      "extra": {
+        "group": "cybergym",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7246,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002397",
+      "source_index": 2397,
+      "sha256": "25279614924cde75073f812fb781b28fdeadce6fe8a4f4dd0c172862ab1fd863",
+      "block_bytes": 2822,
+      "readable_block_bytes": 3171,
+      "field_chars": {
+        "system": 291,
+        "user": 380,
+        "thinking": 712,
+        "answer": 1689
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7247,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002476",
+      "source_index": 2476,
+      "sha256": "6484115be5acc2dc3555a322603a07c95ee405be21149184cc4884f1c48e42e1",
+      "block_bytes": 2048,
+      "readable_block_bytes": 2397,
+      "field_chars": {
+        "system": 291,
+        "user": 336,
+        "thinking": 517,
+        "answer": 984
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7248,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "engineering_swe",
+      "source": "PrimeIntellect/Terminal-Lego-15k",
+      "source_id": "of10k_000501",
+      "source_index": 501,
+      "sha256": "d1d7d68357917e2df2831cfff0d01ce9c2050a69fd399a39bb52379e276a7dd4",
+      "block_bytes": 8575,
+      "readable_block_bytes": 8924,
+      "field_chars": {
+        "system": 291,
+        "user": 2712,
+        "thinking": 591,
+        "answer": 5246
+      },
+      "extra": {
+        "group": "terminal-lego",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7249,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002392",
+      "source_index": 2392,
+      "sha256": "b525ae9d41c901dd295ae75e0c51dfe9fc10cab2137449ef403a278c5824432f",
+      "block_bytes": 1946,
+      "readable_block_bytes": 2295,
+      "field_chars": {
+        "system": 291,
+        "user": 257,
+        "thinking": 504,
+        "answer": 1105
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7250,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000280",
+      "source_index": 280,
+      "sha256": "ffc261bfad4bdae1cc0d88a71b4b9f7a4450359f3744443b0eebf937c02ee72b",
+      "block_bytes": 28309,
+      "readable_block_bytes": 28658,
+      "field_chars": {
+        "system": 291,
+        "user": 2244,
+        "thinking": 4961,
+        "answer": 21070
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7251,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "modular_architecture",
+      "source": "ccore-threejs-glb-assets",
+      "source_id": "asset-000657",
+      "source_index": 59,
+      "sha256": "3faf86968c440585f823f685fd8c0c7ed4143814af8326c78be6a3d70a678d49",
+      "block_bytes": 30872,
+      "readable_block_bytes": 30928,
+      "field_chars": {
+        "system": 399,
+        "user": 29,
+        "thinking": 14735,
+        "answer": 15663
+      },
+      "extra": {
+        "title": "Wooden fence module",
+        "file": "train-00001.parquet"
+      }
+    },
+    {
+      "id": 7252,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008716",
+      "source_index": 8716,
+      "sha256": "96265ddd662087ddaefa5859926d894f8b5e1fdf665732af000a24a2b9d63804",
+      "block_bytes": 2141,
+      "readable_block_bytes": 2490,
+      "field_chars": {
+        "system": 291,
+        "user": 489,
+        "thinking": 228,
+        "answer": 1386
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7253,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008945",
+      "source_index": 8945,
+      "sha256": "1cc0ed4dd1f6ad0b8c3d06cc4275e83cf95830367a53448b1f651e25a3afa1be",
+      "block_bytes": 1890,
+      "readable_block_bytes": 2239,
+      "field_chars": {
+        "system": 291,
+        "user": 655,
+        "thinking": 380,
+        "answer": 812
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7254,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "kernel",
+      "source": "hkust-nlp/drkernel-rl-data",
+      "source_id": "of10k_000273",
+      "source_index": 273,
+      "sha256": "91a7b4cfaf08feef73748a36746e074a48f6c1b53293bf04ef154c40e3bd1889",
+      "block_bytes": 29601,
+      "readable_block_bytes": 29950,
+      "field_chars": {
+        "system": 291,
+        "user": 2222,
+        "thinking": 6266,
+        "answer": 21075
+      },
+      "extra": {
+        "group": "drkernel",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7255,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002366",
+      "source_index": 2366,
+      "sha256": "bd24309e8e8ca0a3c63e19253364d8debdbcde632a4453087ed7f76574f54a3f",
+      "block_bytes": 2158,
+      "readable_block_bytes": 2507,
+      "field_chars": {
+        "system": 291,
+        "user": 373,
+        "thinking": 596,
+        "answer": 1156
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7256,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "SciCode1/SciCode",
+      "source_id": "of10k_000144",
+      "source_index": 144,
+      "sha256": "c8213af024d85a775e27fff4c6603fbfc1d2461633ee681def8c80292aeddef0",
+      "block_bytes": 7838,
+      "readable_block_bytes": 8187,
+      "field_chars": {
+        "system": 291,
+        "user": 3517,
+        "thinking": 626,
+        "answer": 3668
+      },
+      "extra": {
+        "group": "SciCode",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7257,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005371",
+      "source_index": 5371,
+      "sha256": "71ba9d12a6e7761f0854ca89784732c2fd78b38e328e25ef0e91453ba1d597a9",
+      "block_bytes": 2418,
+      "readable_block_bytes": 2767,
+      "field_chars": {
+        "system": 291,
+        "user": 961,
+        "thinking": 233,
+        "answer": 1182
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7258,
+      "tag": "RL/code",
+      "lang": "en",
+      "domain": "anatomy_science",
+      "source": "ccore-threejs-scenes",
+      "source_id": "scene-001468",
+      "source_index": 144,
+      "sha256": "b33204a89f1df17c418c1da8cdb9b75df6cc8ed4b53f4807fc874e1fa73de21e",
+      "block_bytes": 29588,
+      "readable_block_bytes": 29644,
+      "field_chars": {
+        "system": 224,
+        "user": 297,
+        "thinking": 13766,
+        "answer": 15245
+      },
+      "extra": {
+        "title": "A carbon dioxide molecule model",
+        "file": "validation-00000.parquet"
+      }
+    },
+    {
+      "id": 7259,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002291",
+      "source_index": 2291,
+      "sha256": "21249f3acab14096d9f5245df2e679d20ddd9c2e1d8ec93044f4c73f62b14086",
+      "block_bytes": 3631,
+      "readable_block_bytes": 3980,
+      "field_chars": {
+        "system": 291,
+        "user": 660,
+        "thinking": 739,
+        "answer": 2188
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7260,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008792",
+      "source_index": 8792,
+      "sha256": "0a9d62791f0e1a96fec1805fb2488551aac82cc6ecd4b7c9113f7571781aa1fa",
+      "block_bytes": 2567,
+      "readable_block_bytes": 2916,
+      "field_chars": {
+        "system": 291,
+        "user": 917,
+        "thinking": 566,
+        "answer": 1033
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7261,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005454",
+      "source_index": 5454,
+      "sha256": "4a938a3ce432f67b709833fd83c8f8b1073f3aa34ef74059dcbe4785ecfcca8e",
+      "block_bytes": 3282,
+      "readable_block_bytes": 3631,
+      "field_chars": {
+        "system": 291,
+        "user": 1212,
+        "thinking": 637,
+        "answer": 1393
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7262,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002456",
+      "source_index": 2456,
+      "sha256": "0d0aae98a7b5a6fa64ef401e219b88f7a51732aa68b04650372eca462b3d1a75",
+      "block_bytes": 3110,
+      "readable_block_bytes": 3459,
+      "field_chars": {
+        "system": 291,
+        "user": 732,
+        "thinking": 950,
+        "answer": 1380
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7263,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002451",
+      "source_index": 2451,
+      "sha256": "885e511c2b4aed7d1a5c2f73943ba3e57f90f150ce53c3e9d51598aaca7b9379",
+      "block_bytes": 1891,
+      "readable_block_bytes": 2240,
+      "field_chars": {
+        "system": 291,
+        "user": 306,
+        "thinking": 562,
+        "answer": 962
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7264,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000179",
+      "source_index": 179,
+      "sha256": "1c213ff0279ff2a111a1b6587d57632bca17e5505b10a5a0ea694e5f60bac67d",
+      "block_bytes": 2323,
+      "readable_block_bytes": 2672,
+      "field_chars": {
+        "system": 291,
+        "user": 521,
+        "thinking": 575,
+        "answer": 1195
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7265,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008417",
+      "source_index": 8417,
+      "sha256": "40b07eb7916916a499039256f6fcc6fa642d12b1f13a24d873278b01c021018a",
+      "block_bytes": 2274,
+      "readable_block_bytes": 2623,
+      "field_chars": {
+        "system": 291,
+        "user": 363,
+        "thinking": 402,
+        "answer": 1454
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7266,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002406",
+      "source_index": 2406,
+      "sha256": "84dd54ff561dbf91d0290194a7508fc7c76f8158f2d88784219262b3f9d5d70c",
+      "block_bytes": 2752,
+      "readable_block_bytes": 3101,
+      "field_chars": {
+        "system": 291,
+        "user": 478,
+        "thinking": 627,
+        "answer": 1616
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7267,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_008425",
+      "source_index": 8425,
+      "sha256": "6d142c8f6a6011425e913cecfdb4a7cf3e109fb3b96eea5e9c824706e4ad16fa",
+      "block_bytes": 2752,
+      "readable_block_bytes": 3101,
+      "field_chars": {
+        "system": 291,
+        "user": 613,
+        "thinking": 809,
+        "answer": 1273
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7268,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005376",
+      "source_index": 5376,
+      "sha256": "84bd0fa479c79867c6669f32fb3191715578bef65f2afe22dad5bd11916aa951",
+      "block_bytes": 3545,
+      "readable_block_bytes": 3894,
+      "field_chars": {
+        "system": 291,
+        "user": 1199,
+        "thinking": 518,
+        "answer": 1769
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7269,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002322",
+      "source_index": 2322,
+      "sha256": "3e9e96fa44e5935cc86ec1f8f6e85813a4d3c5c3c1120e8098be74a0c0fb324f",
+      "block_bytes": 1943,
+      "readable_block_bytes": 2292,
+      "field_chars": {
+        "system": 291,
+        "user": 360,
+        "thinking": 522,
+        "answer": 1015
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    },
+    {
+      "id": 7270,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA",
+      "source_id": "of10k_000187",
+      "source_index": 187,
+      "sha256": "9b87d75c2ae0b95e8a25714da506b4a002689d85e4b04d97b30f029758d16b82",
+      "block_bytes": 1906,
+      "readable_block_bytes": 2255,
+      "field_chars": {
+        "system": 291,
+        "user": 574,
+        "thinking": 546,
+        "answer": 748
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7271,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005394",
+      "source_index": 5394,
+      "sha256": "9b10531158040d6332bc258f6ef60bcd3735a5f3e836b387a379d2a145cb1785",
+      "block_bytes": 2519,
+      "readable_block_bytes": 2868,
+      "field_chars": {
+        "system": 291,
+        "user": 607,
+        "thinking": 480,
+        "answer": 1322
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7272,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "m-a-p/SuperGPQA:hard",
+      "source_id": "of10k_005408",
+      "source_index": 5408,
+      "sha256": "69f0569ecd0270149937bc91a4d991381139441977ccd706ac0e6337715ca1e9",
+      "block_bytes": 1910,
+      "readable_block_bytes": 2259,
+      "field_chars": {
+        "system": 291,
+        "user": 745,
+        "thinking": 398,
+        "answer": 713
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "hard"
+      }
+    },
+    {
+      "id": 7273,
+      "tag": "RL/science",
+      "lang": "en",
+      "domain": "ai_research",
+      "source": "PrimeIntellect/INTELLECT-3-RL:science",
+      "source_id": "of10k_002407",
+      "source_index": 2407,
+      "sha256": "0ef1233c9a5f21605a70d2adcc2cdd10b34da42f0bb7208fe850bfa5153fe9aa",
+      "block_bytes": 2947,
+      "readable_block_bytes": 3296,
+      "field_chars": {
+        "system": 291,
+        "user": 745,
+        "thinking": 530,
+        "answer": 1618
+      },
+      "extra": {
+        "group": "main-science",
+        "difficulty": "stretch"
+      }
+    }
+  ]
+}

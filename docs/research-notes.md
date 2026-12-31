@@ -271,6 +271,42 @@ scorable prefixes. Score prefixes with a matching subset problem file
 and `multiprocessing.set_start_method("fork")` (forkserver fails from
 stdin/`-c`).
 
+**HE prefix comparison, Zaya @3200 (2026-12-31).** Same first-20
+lexicographic HumanEval IDs (`0,1,10,100–115,11` — a fixed arbitrary
+subset, not easy→hard), same Dec sampling (temp .6 / top-p .95 /
+top-k 40 / min-p .05 / ctx 32768 / max 16384), scored with EvalPlus
+on the matching subset problem file:
+
+| Arm | pass@1 (20) | empty/capped | s/task | tok/task |
+|---|---:|---:|---:|---:|
+| policy @3200, no GPTQ | **0.70** | 4 | 140 | 9220 |
+| + GPTQ v0.3 corpus | 0.55 | 7 / 6 capped | 146 | 9641 |
+| + GPTQ rlAB2 (long docs) | 0.45 | 8 / 9 capped | 164 | 10654 |
+| + GPTQ Bartowski-v6 | 0.45* | 10* | 153 | 9999 |
+
+\* Bartowski arm's server was killed after task 15; tasks 16–20 are
+runner-caught connection-error empties, so its 20-row number is
+understated. On the 10 tasks where it actually emitted code the
+ordering was base 1.00 / Bart 0.90 / v0.3 0.80 / rlAB2 0.70 — a
+selection-biased prefix (failures excluded), not a ranking. The five
+missing Bartowski tasks could plausibly have moved its full-prefix
+score either way.
+
+Read of the result: v0.3 (multilingual, short `user` prompts +
+`thinking`/`answer` records) is the best GPTQ calibration of the three
+(0.55, closest speed/token profile to base), supporting the
+domain-mismatch hypothesis, but Q4-only compensation still does not
+beat no-GPTQ at this size. Two non-exclusive explanations: (1) only
+~61k calibration tokens were used — the Dec rlAB2 capture was the same
+budget and GPTQ usually wants more; (2) at ~3.1–3.3 GiB the payload is
+mostly IQ1/IQ2 expert blocks while the apply path compensates only the
+~23 Q4_K tensors, so the dominant error is untouched. Next lever is IQ
+block-GPTQ (`scripts/gptq_ggml.py`) on the expert mass, plus a longer
+v0.3 capture. Corpus `corpus/rl_reasoning_v0.3.{raw,readable.raw,jsonl}`
+(273 records, 14 languages, 136/273 `user` fields <300 chars; `.raw`
+headers stripped before capture) and the HE prefix artifacts are
+committed as evidence.
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.
