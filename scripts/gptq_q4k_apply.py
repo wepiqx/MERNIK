@@ -61,6 +61,12 @@ def main():
         name = tb.name
         ts = Ts[name]
         _shape = [int(d) for d in ts.shape]
+        if len(_shape) != 3:
+            # Dense (non-expert) Q4_K tensor, e.g. token_embd at small
+            # budgets: keep the baseline payload (no expert Grams for it).
+            print(f"[{ti+1}/{len(targets)}] {name}: skip non-expert "
+                  f"shape={_shape}", flush=True)
+            continue
         cols, rows, n_expert = _shape[0], _shape[1], _shape[2]
         slice_bytes = (rows * (cols // 256)) * 144
         assert slice_bytes * n_expert == int(tb.n_bytes), name
