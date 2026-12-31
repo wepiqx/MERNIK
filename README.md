@@ -113,7 +113,9 @@ Optional second stage on top of any allocation: Gram matrices are captured
 by a patched `llama-imatrix` (GPU accumulation, MoE-expert aware), GPTQ
 compensation runs in Python, and codes are packed directly into native
 `Q4_K`/`Q6_K` payloads — or any IQ type via ggml's own quantizer
-(`ggml_quantize_chunk`). No transformers stack: calibration runs on the
+(`ggml_quantize_chunk`). Only Gram capture needs the patched
+`llama-imatrix`; compensation/packing and serving run on stock
+llama.cpp (see the GPTQ build doc for the stage-by-stage breakdown). No transformers stack: calibration runs on the
 same llama.cpp binaries used for serving, including on hardware where
 torch GPTQ stacks cannot run. Build, capture rules and measured results:
 [GPTQ build & pipeline](docs/gptq-build.md).

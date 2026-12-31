@@ -41,6 +41,26 @@ Scripts default to binaries in `~/llama.cpp/build/bin/`
 (`llama-imatrix`, `llama-perplexity`, `llama-quantize`, `llama-server`)
 and `libggml-base.so` in the same directory (`gptq_ggml.py: LIB_PATH`).
 
+## What requires the patch (and what doesn't)
+
+Only **Gram capture** needs the patched `llama-imatrix` — and only once,
+when capturing calibration Grams. Everything downstream of existing Gram
+dumps runs on stock tooling with no patched binaries involved:
+
+| Stage | Needs patch? |
+|---|---|
+| Gram capture (`LLAMA_IMATRIX_GRAM_*`) | **Yes** — patched `llama-imatrix` (this repo's patch, §1 below) |
+| Compensation + packing (`gptq_q4k_apply.py`, `gptq_apply_dense.py`, sequential driver) | No — pure Python (gptq-venv) over standard GGUF files |
+| Serving / scoring the resulting quant | No — stock llama.cpp, any recent build (payloads are native `Q4_K`/`Q6_K`/IQ blocks) |
+
+So a normal llama.cpp checkout is enough to serve and evaluate GPTQ
+quants, and to apply compensation to an allocation once Grams exist.
+Capturing new Grams is the only step that needs a patched build.
+Note the patch instruments `GGML_OP_MUL_MAT`/`MUL_MAT_ID` nodes only:
+embedding lookup (`token_embd`, a `get_rows` node) produces no Gram,
+so dense embedding tensors keep their baseline payload in the apply
+step — their lever is allocation tier, not compensation.
+
 ## 1. Build llama.cpp with the Gram patch
 
 The patch touches only `tools/imatrix/imatrix.cpp` (+451) and
