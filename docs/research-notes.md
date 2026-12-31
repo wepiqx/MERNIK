@@ -204,6 +204,73 @@ on 2B (token_embd Q5→Q4, output Q4→Q5) with ≤7% churn on rl17. No
 harmful cross-model interference in the tested additions — retrains
 with new families look safe to ship once build-KLD calibration passes.
 
+## 2026-12-30/31 lab log: build exam, MoE zero-shot, ultra-small, GPTQ calibration
+
+**Build exam closed** (`scripts/policy_exam.py`, wiki KLD vs BF16 ref):
+v5.3.2 wins tight Spark-1.7B budgets (0.278 vs v531 0.310 @1000;
+0.211 vs 0.250 @1080) and large MiniCPM5-2B budgets (0.039 vs 0.048
+@1900), ties 2B@1700, loses Spark @1160 (0.207 vs free-pins 0.163).
+v531/v531fp saturate on 2B (caps 1592/1470 MiB) while policy tracks
+target within ~5 MiB. Policy max-KLD tails on 2B are 3.3–3.6 vs
+5.1–8.2. `--pin-small-tier` default switched F16→Q8_0 after the
+matched A/B (2B mean 0.0623→0.0561 @1500, 0.0479→0.0455 @1700,
+0.0394→0.0339 @1900; Spark neutral/lossy mean but better tail @1160);
+F16 stays as the ultra-large-budget switch. Exam harness now starts
+each cell with a fresh log/build, parses the last KLD block, and warns
+on size mismatch.
+
+**First unseen-MoE policy result (Zaya1.5-8B-Diffusion, family
+`ling_moe`):** allocation-only v5.3.2 (no GPTQ) beats v5.3.1 and stock
+quants on the Q8-reference wiki protocol: @5200 mean 0.4376 vs v531
+0.5597 / Q4_K_M 1.2006; @6140 0.3258 vs v531 0.4334 / Q5_K_M 0.4737
+(bigger file). Wiki single-chunk max is a reference artifact for this
+arch (336.9/144.2): on a 64-chunk rl_reasoning slice against the same
+Q8 ref, max is 68.6/52.7 with no outlier (mean 0.738/0.639, same-top
+69.2/74.4). Details in `docs/zaya1.5-8b-diffusion-quants.draft.md`.
+
+**Ultra-small budgets:** policy projection aborted below the all-Q4
+base because `Q4_K→IQ4_NL` saves exactly 0 MiB on 128M-element expert
+tensors and single-rung repair treated that as a wall. Repair now jumps
+zero-saving rungs to the nearest cumulative-saving tier (regression
+test `tests/test_project_repair.py`). Zaya @3200 (actual 3313 MiB)
+then builds: wiki mean 2.914 / same-top 20.2% vs stock IQ2_M 3.193 /
+17.8% (3094 MiB) — "not collapsed", but both arms are near-dead by
+KLD. Failure mode at this size is **thinking rumination**, not gibberish:
+HumanEval/0 re-derives the same trivial solution repeatedly and hits
+the token cap without a final answer; HE pace drops from ~59 s/task
+(@5200, Dec) to ~140–160 s/task with 4–8/20 capped at 16384 tokens,
+so full batteries are impractical there.
+
+**GPTQ on a tiny budget did not help HE.** Q4-only compensation
+(rlAB2 Grams, damp 0.1, shrink 256) on the Zaya @3200 allocation:
+paired first-20 HE pass@1 base 0.70 vs GPTQ 0.45 (base-only wins 5,
+GPTQ-only 0), with 4 vs 8 empty/capped. First-8 prefix: base 0.75,
+Bartowski-v6-calibrated GPTQ 0.50, rlAB2-GPTQ 0.375 — n=8 noise, but
+no positive signal. Caveat: calibration corpora are long reasoning
+documents while HE prompts are short code tasks; the new
+`corpus/rl_reasoning_v0.3.{raw,jsonl}` (273 records, 14 languages,
+separate short `user` fields — 136/273 <300 chars — plus
+`thinking`/`answer`) is meant to close that mismatch. The `.raw` keeps
+`=== RL/<tag> #id ===` headers for A/B tooling; strip them
+(`HEADER_RE`) before imatrix/GPTQ capture.
+
+**Gram-capture tooling note:** only Gram capture needs the patched
+`llama-imatrix`; apply/pack and serving run on stock llama.cpp. Newer
+llama.cpp writes split suffixes into Gram keys
+(`blk.N.ffn_x_exps.weight#s30.expE`); `load_expert_manifests` expects
+the bare tensor name, so normalize `re.sub(r"#s\\d+", "", key)` and
+build a flat symlink dir with a merged manifest before
+`gptq_q4k_apply.py`. Embedding lookup (`token_embd`, `get_rows`)
+produces no Gram — compensation is a matmul-only mechanism; the embd
+lever remains its allocation tier.
+
+**HE runner streaming:** `scripts/run_humaneval.py` now appends each
+result and a `<out>.generations.log` sidecar (reasoning + content +
+elapsed + completion tokens) per task, so killed batteries leave
+scorable prefixes. Score prefixes with a matching subset problem file
+and `multiprocessing.set_start_method("fork")` (forkserver fails from
+stdin/`-c`).
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.

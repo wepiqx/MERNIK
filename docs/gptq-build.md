@@ -61,6 +61,18 @@ embedding lookup (`token_embd`, a `get_rows` node) produces no Gram,
 so dense embedding tensors keep their baseline payload in the apply
 step — their lever is allocation tier, not compensation.
 
+### Newer llama.cpp split-name suffixes (`#sNN`)
+
+Recent llama.cpp builds name captured Grams with split suffixes, e.g.
+`blk.14.ffn_gate_up_exps.weight#s30.exp1.gram.f32`. The apply scripts'
+manifest parser expects the bare tensor name
+(`blk.14.ffn_gate_up_exps.weight.exp1`), so a raw new-style Gram dir
+loads `experts=0 skipped=16` and silently writes an uncompensated copy.
+Normalize before applying: strip `#s\d+` from each manifest key, create
+a flat dir of symlinks with the cleaned file names, and merge the
+manifests (one row per Gram). Verified 2026-12-31 on Zaya1.5 (1596
+Grams, 1:1 key mapping, no collisions).
+
 ## 1. Build llama.cpp with the Gram patch
 
 The patch touches only `tools/imatrix/imatrix.cpp` (+451) and
