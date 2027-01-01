@@ -359,6 +359,15 @@ both MERNIK @5500 arms beat it clearly. Q4_K_M `--dry-run` type map is
 identical with/without `--imatrix` (imatrix changes values, not tier
 assignment).
 
+Null A/B: on Zaya1.5-8B @5200 the mean and multi repair produced
+**byte-identical** GGUFs (same md5; 1203 tensors = 77 Q4_K + 1 Q5_K +
+361 Q8_0 + 40 F16 + 722 F32) and identical wiki-64 KLD (0.4546 mean /
+0.0817 median / 8.78 p99 / 64.12 same-top). At that size the MoE map is
+mostly pinned Q8 experts + Q4 floor, so repair ordering has no freedom
+to change tiers — multi is neutral there, not harmful. The earlier
+v5.3.2 Zaya numbers (0.4376 @5200, 0.3258 @6140) used the full wiki pass
+and the older artifact; the two protocols are not directly comparable.
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.
