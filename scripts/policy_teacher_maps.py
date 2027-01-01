@@ -40,6 +40,10 @@ FAMILIES = {
                  ["ling_moe_q4_rankonly_2026-10-29.jsonl"]),
     "lfm3": ("LFM3-1.7B-BF16.gguf", "LFM3-rl-raw.imatrix",
              ["damage_lfm3_q4_rankonly_2026-10-30.jsonl"]),
+    # rl9b = Qwen3.5-9B / Ornith-1.5-9B heretic family (same qwen35 geometry;
+    # labels measured on Ornith, BF16 geometry from the Qwen3.5 base).
+    "rl9b": ("Qwen3.5-9B-base-BF16.gguf", "Qwen3.5-9B-v03-imatrix.gguf",
+             ["ornith_q4_rankonly_2026-10-30.jsonl"]),
 }
 LING_IMATRIX_ENV = "MERNIK_LING_IMATRIX"
 BUDGET_FRACS = [0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.88, 1.0]

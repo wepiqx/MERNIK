@@ -171,6 +171,40 @@ policy, exact-size projection in `project()`), and `--doctor` /
 dry-run checks are the same as for every other path. v5.3.1
 `--netpred` remains fully supported for reproducing shipped quants.
 
+### Adding a family to the policy (teacher maps)
+
+Teacher allocation maps (`scripts/policy_teacher_maps.py`, `FAMILIES`)
+need three things per family:
+
+1. **Model geometry** — a GGUF of the architecture. Only tensor names,
+   shapes, tied groups and the pin law are read, so a quantized GGUF is
+   enough for the teacher step; a BF16 GGUF is needed separately to build
+   the v54 feature file (`gnom/build_features.py` reads weight statistics).
+   A fine-tune of the same architecture (e.g. Ornith heretic vs Qwen3.5
+   base) shares geometry — labels measured on one can use the other's
+   GGUF.
+2. **Imatrix** — the same one used for the target quant.
+3. **Measured damage labels** in `$MERNIK_DATA_ROOT/assets/labels`
+   (rows with `unit` + `damage_kld`; `BASELINE` is skipped).
+
+Then: build `--schema v54` features, add the family to `FAMILIES`
+(model/imatrix/label filenames), run the teacher script, point the
+family's pool spec (`gnom/pool_fracture_v532.json`) at the real v54 npz
+instead of a zero-padded placeholder, and retrain
+(`scripts/train_policy_gnom.py --teacher <all teacher_maps*.jsonl>`).
+rl9b (Qwen3.5-9B / Ornith family) was added this way on 2026-12-31
+(138 groups, 103 measured units, val tier acc 0.944 / damage Spearman
+0.820). Mellum labels exist (`mellum_mtp_q4_kld*.jsonl`) but its model
+weights are off-disk, so its teacher map waits for a GGUF.
+
+Projection note: `policy_predict.project()` enforces a Q4_K floor when
+the target fits the all-Q4 map plus mandatory pins — repair undoes
+upgrades first and never barbellizes cheap units into IQ tiers at
+comfortable budgets. Sub-Q4 rungs are only used below the Q4 floor.
+The MTP/nextn block deploys at Q8_0 since 2026-12-31 (was F16; the F16
+MTP block cost ~464 MiB on Qwen3.5-9B and squeezed main layers into
+IQ1 at 5500 MiB).
+
 ## What is trained
 
 Targets are **measured KLD-family damage**, not PPL-only damage. Current teacher fields include:

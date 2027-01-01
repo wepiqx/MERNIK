@@ -36,7 +36,7 @@
   "family": "rl4b"
  },
  {
-  "features": "gnom/features/ornith_v54p.npz",
+  "features": "gnom/features/qwen35_9b_v54.npz",
   "labels": "${MERNIK_DATA_ROOT}/assets/labels/ornith_q4_rankonly_2026-10-30.jsonl",
   "model": "rl9b_q4",
   "base_bpw": 5.5,

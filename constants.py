@@ -70,7 +70,11 @@ ALLOW_LOWER_FLOOR = "IQ2_XXS"  # first fallback when the Q4_K floor does not fit
 EXTREME_FLOOR = "IQ1_M"        # last resort for budgets below the IQ2 floor; IQ1_S is dominated by IQ1_M and removed from the ladder
 
 # Tier for MTP head deployment
-MTP_DEPLOY_TIER = "F16"
+# MTP/nextn block deploy tier. Was F16 until 2026-12-31: on Qwen3.5-9B the
+# F16 MTP block cost ~464 MiB and squeezed the main layers into IQ1 at a
+# 5500 MiB target. Q8_0 keeps the head high-precision (~half the bytes);
+# override per-release in the allocator if a model needs F16 MTP.
+MTP_DEPLOY_TIER = "Q8_0"
 
 # Sub-4-bit toxicity: tensors sitting below 4.0 real bpw poison PPL far worse
 # than the theoretical MSE suggests (verified empirically). Their effective

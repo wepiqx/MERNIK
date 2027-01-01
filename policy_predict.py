@@ -184,18 +184,29 @@ def project(groups, tiers, dmgs, prep, imp, model, target_mib,
             assignments[n] = gs["tier"]
 
     size = size_of(assignments, prep)
+    # Q4 floor protection: when the target still fits the all-Q4_K map plus
+    # mandatory pins, repair must undo upgrades first and never push a unit
+    # below Q4_K. Sub-Q4 rungs are only for budgets under the Q4 floor
+    # (same rule the classic allocator enforces; without this the greedy
+    # damage/byte repair barbellizes a few cheap units into IQ1/IQ2 even at
+    # comfortable budgets — observed on Qwen3.5-9B @5500, floor ~4946 MiB).
+    q4_floor_size = size_of(fixed, prep) + sum(gbytes(gs, "Q4_K") for gs in gstate)
+    floor_idx = lidx["Q4_K"] if target_mib >= q4_floor_size - 1.0 else 0
     for _ in range(4000):
         if size > target_mib:
             best = best_score = best_delta = best_step = None
             for gs in gstate:
                 i = lidx[gs["tier"]]
+                if i <= floor_idx:
+                    continue
                 # Some rungs save nothing (Q4_K -> IQ4_NL is 72.0 -> 72.0
                 # MiB on a 128M-element expert tensor); a single-rung view
                 # walls the repair off from every saving rung below.
-                # Jump to the nearest rung with cumulative saving > 0.
+                # Jump to the nearest rung with cumulative saving > 0,
+                # never crossing the Q4 floor.
                 saved = 0.0
                 j = i
-                while j > 0:
+                while j > floor_idx:
                     j -= 1
                     saved = gbytes(gs, gs["tier"]) - gbytes(gs, ladder[j])
                     if saved > 0:

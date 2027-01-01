@@ -39,6 +39,22 @@ def test_repair_crosses_zero_saving_rung():
     assert assignments["w"] != "Q4_K", assignments
 
 
+def test_q4_floor_holds_when_target_above_floor():
+    # 128M elements: Q4_K ~72 MiB, Q8_0 ~136 MiB. Target 100 is above the
+    # all-Q4 floor, so an over-budget Q8 unit must stop at Q4_K, never
+    # descend into IQ rungs (observed barbell on Qwen3.5-9B @5500).
+    groups = [{"tag": "ffn_down@0", "tensors": ["w"]}]
+    tiers = {"ffn_down@0": "Q8_0"}
+    dmgs = {"ffn_down@0": 0.001}
+    prep = _prep()
+    assignments, _ = project(groups, tiers, dmgs, prep, {}, {}, 100.0,
+                             pin_small=0.0)
+    # The exact resting rung depends on Q5/Q6 sizes, but it must never
+    # cross the Q4 floor into an IQ type.
+    assert assignments["w"] in {"Q4_K", "Q5_K", "Q6_K", "Q8_0"}, assignments["w"]
+
+
 if __name__ == "__main__":
     test_repair_crosses_zero_saving_rung()
+    test_q4_floor_holds_when_target_above_floor()
     print("test_project_repair: ok")
