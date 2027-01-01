@@ -205,6 +205,16 @@ The MTP/nextn block deploys at Q8_0 since 2026-12-31 (was F16; the F16
 MTP block cost ~464 MiB on Qwen3.5-9B and squeezed main layers into
 IQ1 at 5500 MiB).
 
+**v533 metric heads + v533.1 repair risk:** `gnom_policy_v533_metrics`
+adds auxiliary heads for `damage_kld_max/median`, `damage_dp_rms` and
+`damage_same_top`. `--policy-risk multi` (**default since 2027-01-01**)
+ranks repair steps by a standardized composite of all heads instead of
+mean `damage_kld` alone; `--policy-risk mean` restores the old signal.
+Paired build/KLD A/B on Qwen3.5-9B and Spark17 showed multi improves
+mean/median/p99/same-top at every tested budget, with the largest gains
+under pressure (see `docs/research-notes.md` 2027-01-01 table). The
+composite weights are first-test values pending calibration.
+
 ## What is trained
 
 Targets are **measured KLD-family damage**, not PPL-only damage. Current teacher fields include:

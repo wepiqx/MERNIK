@@ -213,11 +213,12 @@ def main():
                         help="v54 features .npz for --policy "
                              "(gnom/build_features.py --schema v54)")
     parser.add_argument("--policy-risk", choices=["mean", "multi"],
-                        default="mean",
+                        default="multi",
                         help="Repair ordering signal for --policy: "
-                             "'mean' = damage_kld head only (default); "
-                             "'multi' = v533.1 experimental composite of "
-                             "mean/max/median KLD, dp_rms and same-top heads")
+                             "'multi' (default since 2027-01-01) = composite "
+                             "of mean/max/median KLD, dp_rms and same-top "
+                             "heads; 'mean' = damage_kld head only "
+                             "(pre-v533.1 behaviour)")
     parser.add_argument("--hinge-w", type=float, default=0.0,
                         help=argparse.SUPPRESS)
     parser.add_argument("--huber-delta", type=float, default=3e-4,

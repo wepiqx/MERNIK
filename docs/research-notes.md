@@ -308,6 +308,56 @@ Corpus `corpus/rl_reasoning_v0.3.{raw,readable.raw,jsonl}`
 headers stripped before capture) and the HE prefix artifacts are
 committed as evidence.
 
+### 2027-01-01: v533 metric heads + v533.1 multi-risk repair (A/B KLD wins)
+
+Policy v533 (`gnom_policy_v533_metrics.safetensors`) adds auxiliary
+regression heads for the other measured label metrics
+(`damage_kld_max`, `damage_kld_median`, `damage_dp_rms`,
+`damage_same_top`) alongside the original mean `damage_kld` head.
+Aux-head validation Spearman on the 6-family pool: median 0.876,
+same-top 0.760, dp_rms 0.650, max 0.495 (tail is noisy); mean-damage
+head improved 0.820 -> 0.849, tier acc 0.944 -> 0.950.
+
+v533.1 is a **repair-ordering** change only (same artifact):
+`predict_map(..., risk_mode="multi")` / `--policy-risk multi` builds a
+standardized composite risk
+`z_mean + 0.5 z_max + 0.5 z_median + 0.3 z_dp_rms - 0.3 z_same_top`,
+passed through `exp` for positivity; the greedy repair then ranks
+units by composite risk/byte. The mean-only path stays available via
+`--policy-risk mean`; **multi became the default after the A/B wins
+below** (composite weights are first-test values, not calibrated).
+
+Paired build+KLD A/B, same v533 artifact, same imatrix, wiki first 64
+chunks (`-c 1024 -b 2048 -ub 2048 -s 7`); Qwen ref = Q8_0 wiki64,
+Spark ref = BF16 wiki:
+
+| Cell | Risk | Mean | Median | p99 | Max | Same-top |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen3.5-9B @5500 (5508 MiB) | mean | 0.03024 | 0.01390 | 0.1748 | 22.73 | 92.45% |
+| Qwen3.5-9B @5500 | **multi** | **0.02650** | **0.01061** | **0.1674** | 22.10 | **93.35%** |
+| Spark-X2.5-1.7B @1000 | mean | 0.3064 | 0.1862 | 1.970 | 12.51 | 74.46% |
+| Spark-X2.5-1.7B @1000 | **multi** | **0.2822** | **0.1697** | **1.838** | **11.52** | **75.46%** |
+| Qwen3.5-9B @4500 | mean | 0.1592 | 0.0829 | 1.408 | **17.47** | 83.24% |
+| Qwen3.5-9B @4500 | **multi** | **0.0989** | **0.0536** | **0.817** | 21.31 | **85.90%** |
+| Spark-X2.5-1.7B @600 | mean | 2.7239 | 2.3125 | 9.149 | **15.98** | 31.82% |
+| Spark-X2.5-1.7B @600 | **multi** | **2.1847** | **1.8439** | **8.220** | 17.10 | **38.36%** |
+
+Multi wins mean/median/p99/same-top on all four pairs; gains grow as
+the budget tightens (Spark @600 same-top +6.5 pp). Mechanism visible in
+dry-run tier counts: multi shifts IQ1 -> IQ2 and protects tail units
+(Qwen4500 IQ1 22->4 / IQ2 26->41; Spark600 IQ1 61->49 / IQ2 13->29).
+The single max chunk can be slightly worse at sub-Q4 budgets even when
+p99 improves — tail outlier remains an open issue. At the extreme
+Spark @400 dry-run multi collapses all units to IQ1 (140 tensors, Q4=0)
+vs mean keeping 22 Q4 — greedy repair pathology under deep descent,
+not yet built/scored.
+
+Reference points: stock Q4_K_M (quantized without imatrix, 5562 MiB)
+on Qwen3.5-9B wiki64 = mean 0.04419 / p99 0.298 / same-top 91.75%, so
+both MERNIK @5500 arms beat it clearly. Q4_K_M `--dry-run` type map is
+identical with/without `--imatrix` (imatrix changes values, not tier
+assignment).
+
 ## Historical corrections
 
 - Gnom-0.1 vs v5 schemas differ; old "150 params" does not describe production v5 k-fold. Old `gnom/README` itself has earlier negative Gnom-0.2 experiments; current production section in this repo says v5.3.1 artifacts merged; use actual shipped artifact metadata + generated `netpred`, not historical FAIL headings.
