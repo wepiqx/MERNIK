@@ -10,3 +10,7 @@ nohup.out
 AGENTS.md
 provenance/
 all.log
+
+# local release/convert run artifacts (stale pids/logs)
+*.pid
+/sensenova_*.log

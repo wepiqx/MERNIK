@@ -98,8 +98,11 @@ artifact metadata):
   Q3_K, IQ3_S for embd legs), log-linear in bpw between points,
   log-linear extrapolation below the lowest point. Units without a
   measured Q4 leg are excluded from regret sums (coverage reported).
-- Start bars: Spearman ≥ 0.45, core regret@mid ≤ 1.25 (calibration
-  against build KLD in progress — see research notes).
+- Start bars: Spearman ≥ 0.45, core regret@mid ≤ 1.25. Build-KLD
+  calibration completed 2026-12-30 (results in `docs/gnom.md` and the
+  lab log in `docs/research-notes.md`); the Spearman bar itself was
+  not met by the v5.3.2 holdouts (0.30–0.37), so the tier maps, not
+  the damage head, remain the shipped product.
 - LOFO (leave-one-file-out, the old `train_gnom` units exam) is a
   different, weaker exam: files of one model share unit tags.
 
