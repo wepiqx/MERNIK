@@ -1,0 +1,46 @@
+{
+  "battery_min": 53.4,
+  "dirty": false,
+  "empties": 6,
+  "env_overrides": {
+    "HE_CHUNK": "0,20",
+    "HE_CTX": "32768",
+    "HE_MAX_TOKENS": "16384",
+    "HE_MIN_P": "0.05",
+    "HE_PRESENCE": "0.0",
+    "HE_TEMP": "0.6",
+    "HE_TOP_K": "40",
+    "HE_TOP_P": "0.95"
+  },
+  "finished": "2027-01-01T02:49:59",
+  "git_sha": "e8093e3",
+  "n_tasks": 20,
+  "out": "humaneval_zaya_v5323200gptqv03long_t06.jsonl",
+  "platform": "Linux-7.3.10-artix1-1-x86_64-with-glibc2.44",
+  "python": "3.14.10",
+  "s_per_task": 160.1,
+  "sample": {
+    "max_tokens": 16384,
+    "min_p": 0.05,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.0,
+    "temperature": 0.6,
+    "top_k": 40,
+    "top_p": 0.95
+  },
+  "serve_model": "/home/wepiqx/MERNIK-SSD/work/Zaya1.5-MERNIK-Gnom-v532-3200-gptq4k-v03long.gguf",
+  "serve_sha256": "e003a811cdb6e0ba4d744a42294bc737a911116244e3e0803f5c0c779779a2c2",
+  "server_args": [
+    "-ngl",
+    "99",
+    "-c",
+    "8192",
+    "--jinja",
+    "--log-disable",
+    "--cache-ram",
+    "1024"
+  ],
+  "server_bin": "/home/wepiqx/llama.cpp/build/bin/llama-server",
+  "server_url": "http://127.0.0.1:28082",
+  "started": "2027-01-01T01:56:36"
+}

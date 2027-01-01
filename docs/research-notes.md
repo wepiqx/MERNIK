@@ -280,6 +280,7 @@ on the matching subset problem file:
 | Arm | pass@1 (20) | empty/capped | s/task | tok/task |
 |---|---:|---:|---:|---:|
 | policy @3200, no GPTQ | **0.70** | 4 | 140 | 9220 |
+| + GPTQ v0.3 long (~262k tok capture) | 0.65 | 6 / 6 capped | 160 | 10529 |
 | + GPTQ v0.3 corpus | 0.55 | 7 / 6 capped | 146 | 9641 |
 | + GPTQ rlAB2 (long docs) | 0.45 | 8 / 9 capped | 164 | 10654 |
 | + GPTQ Bartowski-v6 | 0.45* | 10* | 153 | 9999 |
@@ -292,17 +293,17 @@ selection-biased prefix (failures excluded), not a ranking. The five
 missing Bartowski tasks could plausibly have moved its full-prefix
 score either way.
 
-Read of the result: v0.3 (multilingual, short `user` prompts +
-`thinking`/`answer` records) is the best GPTQ calibration of the three
-(0.55, closest speed/token profile to base), supporting the
-domain-mismatch hypothesis, but Q4-only compensation still does not
-beat no-GPTQ at this size. Two non-exclusive explanations: (1) only
-~61k calibration tokens were used — the Dec rlAB2 capture was the same
-budget and GPTQ usually wants more; (2) at ~3.1–3.3 GiB the payload is
-mostly IQ1/IQ2 expert blocks while the apply path compensates only the
-~23 Q4_K tensors, so the dominant error is untouched. Next lever is IQ
-block-GPTQ (`scripts/gptq_ggml.py`) on the expert mass, plus a longer
-v0.3 capture. Corpus `corpus/rl_reasoning_v0.3.{raw,readable.raw,jsonl}`
+Read of the result: the 262k-token v0.3 capture (85 chunks × 3072)
+improved the GPTQ arm to 0.65 — best GPTQ result, still below the
+no-GPTQ base (0.70) — and cut empties vs the 61k run, supporting both
+the domain-mismatch hypothesis (v0.3: multilingual records, short
+`user` fields + `thinking`/`answer` records) and "more calibration
+tokens help". **Scope note: every GPTQ arm in this table is Q4_K-only
+compensation** (`scripts/gptq_q4k_apply.py`, ~22–23 expert tensors);
+the IQ1/IQ2 expert mass that dominates a 3200 MiB file is untouched,
+so these numbers bound the Q4-only variant, not GPTQ in general. Next
+lever is IQ block-GPTQ (`scripts/gptq_ggml.py`) on the expert mass.
+Corpus `corpus/rl_reasoning_v0.3.{raw,readable.raw,jsonl}`
 (273 records, 14 languages, 136/273 `user` fields <300 chars; `.raw`
 headers stripped before capture) and the HE prefix artifacts are
 committed as evidence.
