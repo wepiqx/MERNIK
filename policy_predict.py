@@ -45,13 +45,19 @@ def load_policy(path):
     net.load_state_dict(strip("trunk", net))
     head_t.load_state_dict(strip("head_tier", head_t))
     head_d.load_state_dict(strip("head_dmg", head_d))
-    for m in (net, head_t, head_d):
-        m.eval()
-    return (net, head_t, head_d), meta
+    head_m = None
+    if any(k.startswith("head_metrics") for k in sd):
+        n_met = len(meta.get("metric_names", [])) or 4
+        head_m = nn.Linear(hidden, n_met)
+        head_m.load_state_dict(strip("head_metrics", head_m))
+    for m in (net, head_t, head_d, head_m):
+        if m is not None:
+            m.eval()
+    return (net, head_t, head_d, head_m), meta
 
 
 def predict_map(artifact_path, features_path, model_path, imatrix_path,
-                target_mib, bundle=None):
+                target_mib, bundle=None, risk_mode="mean"):
     """Returns (groups, tiers, dmg, prep, model, imp, tied).
 
     tiers/dmg are dicts keyed by unit tag. `bundle` optionally carries
@@ -59,7 +65,7 @@ def predict_map(artifact_path, features_path, model_path, imatrix_path,
     (exam harnesses evaluating many budgets/artifacts)."""
     import torch
 
-    (net, head_t, head_d), meta = load_policy(artifact_path)
+    (net, head_t, head_d, head_m), meta = load_policy(artifact_path)
     if bundle is None:
         groups, model, imp, tied, prep = allocator_groups(model_path,
                                                           imatrix_path)
@@ -93,9 +99,23 @@ def predict_map(artifact_path, features_path, model_path, imatrix_path,
     with torch.no_grad():
         h = net(torch.tensor(Xs, dtype=torch.float32))
         cls = head_t(h).argmax(1).numpy()
-        dmg = head_d(h).squeeze(-1).numpy() * meta["dmg_sd"] + meta["dmg_mu"]
+        z_d = head_d(h).squeeze(-1).numpy()
+        dmg = z_d * meta["dmg_sd"] + meta["dmg_mu"]
+        z_m = head_m(h).numpy() if head_m is not None else None
     tiers = {g["tag"]: meta["classes"][int(c)] for g, c in zip(groups, cls)}
-    dmgs = {g["tag"]: float(v) for g, v in zip(groups, dmg)}
+    if risk_mode == "multi" and z_m is not None:
+        # v533.1 test: composite standardized risk from every metric head.
+        # Columns: damage_kld_max, damage_kld_median, damage_dp_rms,
+        # damage_same_top (higher same-top is GOOD -> negative weight).
+        # Greedy repair only compares risk/byte ratios, so a common positive
+        # multiplicative scale is irrelevant; exp() keeps values positive.
+        comp = (z_d
+                + 0.5 * z_m[:, 0] + 0.5 * z_m[:, 1]
+                + 0.3 * z_m[:, 2] - 0.3 * z_m[:, 3])
+        risk = np.exp(comp - float(comp.max()))
+        dmgs = {g["tag"]: float(v) for g, v in zip(groups, risk)}
+    else:
+        dmgs = {g["tag"]: float(v) for g, v in zip(groups, dmg)}
     return groups, tiers, dmgs, prep, model, imp, tied
 
 

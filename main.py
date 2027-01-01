@@ -120,7 +120,7 @@ def _policy_assignments(args, target_mib):
         sys.exit(1)
     groups, tiers, dmgs, prep, _model, _imp, _tied = predict_map(
         args.policy, args.policy_features, args.model, args.imatrix[0],
-        target_mib)
+        target_mib, risk_mode=args.policy_risk)
     assignments, padded = project(
         groups, tiers, dmgs, prep, _imp, _model, target_mib,
         args.pin_small, args.pin_small_tier)
@@ -212,6 +212,12 @@ def main():
     parser.add_argument("--policy-features", default=None,
                         help="v54 features .npz for --policy "
                              "(gnom/build_features.py --schema v54)")
+    parser.add_argument("--policy-risk", choices=["mean", "multi"],
+                        default="mean",
+                        help="Repair ordering signal for --policy: "
+                             "'mean' = damage_kld head only (default); "
+                             "'multi' = v533.1 experimental composite of "
+                             "mean/max/median KLD, dp_rms and same-top heads")
     parser.add_argument("--hinge-w", type=float, default=0.0,
                         help=argparse.SUPPRESS)
     parser.add_argument("--huber-delta", type=float, default=3e-4,
