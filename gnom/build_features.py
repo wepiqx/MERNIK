@@ -23,6 +23,8 @@ Schemas:
 orthogonal to KLD/PPL — kept only to reproduce archival features byte-for-byte.
 """
 import argparse
+import ctypes
+import gc
 import json
 import os
 import sys
@@ -92,25 +94,47 @@ def _expert_summary(norms):
     return [cv, ent, top1, gini, max_mean]
 
 
-def w_stats_stream(arr, n_experts=0, chunk_rows=1024):
+def w_stats_stream(arr, n_experts=0, chunk_elems=1 << 20):
     """Weight stats in bounded RAM; also per-expert norms for MoE tensors.
 
     Returns (ws, ms): ws = 4 weight-stat columns exactly as featurize; ms =
     5 expert-dispersion scalars or None. The expert axis is only searched
     when n_experts > 0, so dense tensors pay no extra cost.
+
+    Blocks are capped by element count (not rows): a 1024-row block of a
+    248320-wide embedding is 2 GB as float64, and repeated large temporaries
+    grew RSS past 11 GB (glibc arena retention) until OOM on Qwen3.5-9B.
+    Stats are order-independent sums, so flat 1M-element blocks are exact
+    (up to fp summation order) for the dense path; the expert path keeps
+    row-block slicing but caps rows by the same element budget.
     """
-    two_d = arr.ndim > 1
-    rows = arr.shape[0] if two_d else 1
-    step = max(1, int(chunk_rows))
     exp_axis = _find_expert_axis(arr.shape, n_experts)
     exp_ssq = np.zeros(int(n_experts), dtype=np.float64) \
         if exp_axis is not None else None
     m1 = m2 = m3 = m4 = amax = asum = 0.0
     nn = 0
-    for i in range(0, rows, step):
-        blk_raw = np.asarray(arr[i:i + step] if two_d else arr,
-                             dtype=np.float64)
-        if exp_ssq is not None:
+
+    def _accum(blk32):
+        nonlocal m1, m2, m3, m4, amax, asum, nn
+        blk = blk32.astype(np.float64, copy=False).ravel()
+        blk2 = blk * blk
+        m1 += float(blk.sum(dtype=np.float64))
+        m2 += float(blk2.sum(dtype=np.float64))
+        m3 += float((blk2 * blk).sum(dtype=np.float64))
+        m4 += float((blk2 * blk2).sum(dtype=np.float64))
+        a = np.abs(blk)
+        am = float(a.max()) if a.size else 0.0
+        if am > amax:
+            amax = am
+        asum += float(a.sum(dtype=np.float64))
+        nn += blk.size
+
+    if exp_ssq is not None and arr.ndim > 1:
+        rows = arr.shape[0]
+        per_row = int(np.prod(arr.shape[1:])) or 1
+        step = max(1, int(chunk_elems) // per_row)
+        for i in range(0, rows, step):
+            blk_raw = np.asarray(arr[i:i + step], dtype=np.float64)
             if exp_axis == 0:
                 s = blk_raw * blk_raw
                 s = s.sum(axis=tuple(range(1, blk_raw.ndim)))
@@ -118,18 +142,13 @@ def w_stats_stream(arr, n_experts=0, chunk_rows=1024):
             else:
                 axes = tuple(j for j in range(blk_raw.ndim) if j != exp_axis)
                 exp_ssq += (blk_raw * blk_raw).sum(axis=axes)
-        blk = blk_raw.ravel()
-        blk2 = blk * blk
-        m1 += float(blk.sum())
-        m2 += float(blk2.sum())
-        m3 += float((blk2 * blk).sum())
-        m4 += float((blk2 * blk2).sum())
-        a = np.abs(blk)
-        am = float(a.max())
-        if am > amax:
-            amax = am
-        asum += float(a.sum())
-        nn += blk.size
+            _accum(blk_raw.astype(np.float32, copy=False))
+            del blk_raw
+    else:
+        flat = arr.ravel()
+        for i in range(0, flat.size, int(chunk_elems)):
+            _accum(np.asarray(flat[i:i + int(chunk_elems)],
+                               dtype=np.float32))
     if nn == 0:
         return None
     mean = m1 / nn
@@ -141,9 +160,20 @@ def w_stats_stream(arr, n_experts=0, chunk_rows=1024):
     mxm = amax / (asum / nn + 1e-12)
     thr = 6.0 * (std + 1e-12)
     cnt = 0
-    for i in range(0, rows, step):
-        blk = np.asarray(arr[i:i + step] if two_d else arr, dtype=np.float32)
-        cnt += int(np.count_nonzero(np.abs(blk) > thr))
+    if exp_ssq is not None and arr.ndim > 1:
+        rows = arr.shape[0]
+        per_row = int(np.prod(arr.shape[1:])) or 1
+        step = max(1, int(chunk_elems) // per_row)
+        for i in range(0, rows, step):
+            blk = np.asarray(arr[i:i + step], dtype=np.float32)
+            cnt += int(np.count_nonzero(np.abs(blk) > thr))
+            del blk
+    else:
+        flat = arr.ravel()
+        for i in range(0, flat.size, int(chunk_elems)):
+            blk = np.asarray(flat[i:i + int(chunk_elems)], dtype=np.float32)
+            cnt += int(np.count_nonzero(np.abs(blk) > thr))
+            del blk
     outl = cnt / nn
     ws = (float(np.log10(std + 1e-12)),
           float(np.clip(kurt, -2, 50)) / 10.0,
@@ -286,6 +316,11 @@ def main():
         kept.append(n)
         if (idx + 1) % 32 == 0 or idx + 1 == len(names):
             print(f"  [{idx + 1}/{len(names)}] {n}", flush=True)
+            gc.collect()
+            try:
+                ctypes.CDLL("libc.so.6").malloc_trim(0)
+            except Exception:
+                pass
     X = np.array(X, dtype=np.float64)
     if args.schema in ("v53", "v54"):
         X = append_layer_relative(X, kept)
