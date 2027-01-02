@@ -201,9 +201,11 @@ Projection note: `policy_predict.project()` enforces a Q4_K floor when
 the target fits the all-Q4 map plus mandatory pins — repair undoes
 upgrades first and never barbellizes cheap units into IQ tiers at
 comfortable budgets. Sub-Q4 rungs are only used below the Q4 floor.
-The MTP/nextn block deploys at Q8_0 since 2026-12-31 (was F16; the F16
-MTP block cost ~464 MiB on Qwen3.5-9B and squeezed main layers into
-IQ1 at 5500 MiB).
+The MTP/nextn block deploys at Q5_K since 2027-01-01 (F16 until
+2026-12-31, then Q8_0 for a day: the F16 MTP block cost ~464 MiB on
+Qwen3.5-9B and squeezed main layers into IQ1 at 5500 MiB; the Q5_K A/B
+showed unchanged main-model KLD and no draft-acceptance loss on a
+single probe prompt).
 
 **v533 metric heads + v533.1 repair risk:** `gnom_policy_v533_metrics`
 adds auxiliary heads for `damage_kld_max/median`, `damage_dp_rms` and
